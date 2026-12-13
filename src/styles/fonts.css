@@ -1,0 +1,55 @@
+/* Polices embarquées : licences dans public/licences/polices/ */
+
+@font-face {
+  font-family: 'Anita';
+  src: url('../assets/fonts/anita.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow';
+  src: url('../assets/fonts/barlow-latin.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Boogaloo';
+  src: url('../assets/fonts/boogaloo.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fredoka';
+  src: url('../assets/fonts/FredokaOne-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Merriweather';
+  src: url('../assets/fonts/merriweather-latin.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mirza';
+  src: url('../assets/fonts/mirza400.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenSans';
+  src: url('../assets/fonts/open-sans.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rochester';
+  src: url('../assets/fonts/rochester.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SourceSans';
+  src: url('../assets/fonts/source-sans-pro.woff2') format('woff2');
+  font-display: swap;
+}

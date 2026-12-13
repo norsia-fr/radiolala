@@ -1,0 +1,36 @@
+name: Vérifications
+
+# Formatage, lint, types, tests unitaires et tests de bout en bout.
+# Branche v3 pendant la refonte ; à étendre à main lors de la fusion.
+on:
+  push:
+    branches: [v3]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Formatage, lint, types, tests unitaires
+        run: npm run check
+
+      - name: Navigateur pour les tests de bout en bout
+        run: npx playwright install --with-deps chromium
+
+      - name: Tests de bout en bout
+        run: npm run test:e2e
