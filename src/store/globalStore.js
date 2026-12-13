@@ -62,6 +62,16 @@ export const COLOR_KEYS = [
 const GLOBAL_KEYS = ['optionsDark', 'optionsOpacity']
 export const STYLE_KEYS = THEME_KEYS.filter(k => !COLOR_KEYS.includes(k) && !GLOBAL_KEYS.includes(k))
 
+// Polices retirées en 2.0.2 (licence incompatible) → remplaçantes libres,
+// pour que les réglages et thèmes déjà enregistrés restent cohérents.
+const REMOVED_FONTS = { Conthrax: 'Orbitron', Budmo: 'BungeeInline' }
+const renameRemovedFonts = (opts) => {
+  if (!opts) return
+  for (const key of ['playerFontFamily', 'listRadioNameFont']) {
+    if (REMOVED_FONTS[opts[key]]) opts[key] = REMOVED_FONTS[opts[key]]
+  }
+}
+
 const DEFAULT_OPTIONS = {
   currentRadio: '003baf55-9ac9-4352-bceb-375ee4203133',
   currentPlaylist: 'l01',
@@ -73,7 +83,7 @@ const DEFAULT_OPTIONS = {
   playerBgColor: '#2e0264',
   playerBgGradient: false,
   playerElmtsColor: '#a3a3a3',
-  playerFontFamily: 'Conthrax',
+  playerFontFamily: 'Orbitron',
   playerFontSize: '1.8',
   playerFontBold: false,
   playerTitleColor: '#ceb40d',
@@ -216,6 +226,8 @@ export const useGlobalStore = defineStore('global', () => {
     } else {
       options.value = { ...DEFAULT_OPTIONS, ...options.value }
     }
+    renameRemovedFonts(options.value)
+    themesPersos.value.forEach(t => renameRemovedFonts(t.options))
     document.body.style.backgroundColor = options.value.bgColor
   }
 

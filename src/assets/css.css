@@ -34,8 +34,8 @@
 }
 
 @font-face {
-    font-family: 'Budmo';
-    src: url(./fonts/budmo.woff2) format('woff2');
+    font-family: 'BungeeInline';
+    src: url(./fonts/bungee-inline.woff2) format('woff2');
     font-weight: normal;
     font-style: normal;
     font-display: swap;
@@ -82,14 +82,14 @@
 }
 
 @font-face {
-    font-family: 'Conthrax';
-    src: url(./fonts/conthrax.woff2) format('woff2');
+    font-family: 'Orbitron';
+    src: url(./fonts/orbitron.woff2) format('woff2');
     font-weight: normal;
     font-style: normal;
     font-display: swap;
 }
-.conthrax {
-    font-family: 'Conthrax', Arial, Helvetica, sans-serif !important;
+.orbitron {
+    font-family: 'Orbitron', Arial, Helvetica, sans-serif !important;
 }
 
 @font-face {

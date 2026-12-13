@@ -8,7 +8,7 @@
         </div>
         <div class="offcanvas-body">
             <header class="text-center">
-                <h2 class="conthrax mt-2 text-shadows-1">Radiolala</h2>
+                <h2 class="orbitron mt-2 text-shadows-1">Radiolala</h2>
                 <p class="courier small">Radios player minimaliste personnalisable</p>
             </header>
             <hr>

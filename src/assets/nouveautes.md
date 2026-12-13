@@ -1,8 +1,13 @@
 # Radiolala
 
-Version actuelle : **2.0.1**
+Version actuelle : **2.0.2**
 
 ---  
+
+### Version 2.0.2 — décembre 2026
+
+- **Polices** : Conthrax et Budmo sont retirées, car leur licence n'autorise pas leur diffusion dans une application web. Elles sont remplacées par des polices libres proches : **Orbitron** (titre du thème « Néon nuit ») et **Bungee Inline**. Vos réglages et vos thèmes personnels qui les utilisaient basculent automatiquement sur les remplaçantes.
+- **Licences** : les licences de toutes les polices sont désormais fournies avec l'application (dossier `licences/polices`).
 
 ### Version 2.0.1 — décembre 2026
 

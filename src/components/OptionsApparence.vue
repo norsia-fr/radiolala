@@ -698,7 +698,7 @@ const { showToast } = useToast()
 const { promptDialog } = useDialog()
 
 const options = computed(() => store.options)
-const listePolice = ['Anita', 'Appopaint', 'Barlow', 'Boogaloo', 'Budmo', 'Conthrax', 'Fredoka', 'Merriweather', 'Rochester', 'Mirza', 'SourceSans']
+const listePolice = ['Anita', 'Appopaint', 'Barlow', 'Boogaloo', 'BungeeInline', 'Orbitron', 'Fredoka', 'Merriweather', 'Rochester', 'Mirza', 'SourceSans']
 const listRadioBgColor = ref('#f8f9fa')
 
 function updateOptions(id, val) {
