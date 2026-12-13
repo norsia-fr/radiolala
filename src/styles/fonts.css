@@ -53,3 +53,15 @@
   src: url('../assets/fonts/source-sans-pro.woff2') format('woff2');
   font-display: swap;
 }
+
+@font-face {
+  font-family: 'BungeeInline';
+  src: url('../assets/fonts/bungee-inline.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  src: url('../assets/fonts/orbitron.woff2') format('woff2');
+  font-display: swap;
+}
