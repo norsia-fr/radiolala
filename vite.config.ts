@@ -61,7 +61,7 @@ export default defineConfig({
         lang: 'fr',
         start_url: './',
         scope: './',
-        display: 'standalone',
+        display: 'fullscreen',
         background_color: '#04051a',
         theme_color: '#04051a',
         icons: [

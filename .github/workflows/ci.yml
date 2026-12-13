@@ -1,10 +1,10 @@
 name: Vérifications
 
 # Formatage, lint, types, tests unitaires et tests de bout en bout.
-# Branche v3 pendant la refonte ; à étendre à main lors de la fusion.
+# La v3 est développée sur le Pi : ce workflow s'active une fois fusionnée dans main.
 on:
   push:
-    branches: [v3]
+    branches: [main]
   pull_request:
 
 permissions:
