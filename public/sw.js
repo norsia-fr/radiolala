@@ -1,5 +1,5 @@
 const BASE_PATH = new URL('./', self.location.href).pathname;
-const CACHE_NAME = 'radiolala-cache-v2';
+const CACHE_NAME = 'radiolala-cache-v3';
 
 // Installation : on pré-cache uniquement la page d'entrée
 self.addEventListener('install', event => {
@@ -10,12 +10,13 @@ self.addEventListener('install', event => {
   );
 });
 
-// Activation : suppression des anciens caches
+// Activation : suppression des anciens caches de Radiolala uniquement
+// (l'origine peut être partagée avec d'autres applications, ex. GitHub Pages)
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(names => Promise.all(
-        names.filter(n => n !== CACHE_NAME).map(n => caches.delete(n))
+        names.filter(n => n.startsWith('radiolala-') && n !== CACHE_NAME).map(n => caches.delete(n))
       ))
       .then(() => self.clients.claim())
   );

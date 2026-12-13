@@ -71,6 +71,7 @@ import { computed } from 'vue'
 import { useGlobalStore } from '@/store/globalStore'
 import { useToast } from '@/composables/useToast'
 import { useDialog } from '@/composables/useDialog'
+import { escapeHtml } from '@/utils/security'
 
 const store = useGlobalStore()
 const { showToast } = useToast()
@@ -90,7 +91,7 @@ function duplicateList(id) {
         date: Date.now(),
         radios: store.playlistes[id].radios
     }
-    showToast(`Liste <strong>${store.playlistes[id].name}</strong> dupliquée`, 'success')
+    showToast(`Liste <strong>${escapeHtml(store.playlistes[id].name)}</strong> dupliquée`, 'success')
 }
 
 function newEmptyList() {
@@ -118,7 +119,7 @@ function loadPlaylist(playlistId) {
     const pl = store.playlistes[playlistId]
     if (pl && pl.radios) {
         store.updateOption('currentPlaylist', playlistId)
-        showToast(`La playlist "<strong>${pl.name}</strong>" a été mise en place.`, 'success')
+        showToast(`La playlist "<strong>${escapeHtml(pl.name)}</strong>" a été mise en place.`, 'success')
     }
 }
 
@@ -132,14 +133,14 @@ async function deletePlaylist(playlistId) {
     })
     if (ok) {
         delete store.playlistes[playlistId]
-        showToast(`La liste "<strong>${leNom}</strong>" a été supprimée !`, 'warning')
+        showToast(`La liste "<strong>${escapeHtml(leNom)}</strong>" a été supprimée !`, 'warning')
         if (store.options.currentPlaylist === playlistId) {
             const fallbackId = Object.keys(store.playlistes)[0] ?? null
             store.updateOption('currentPlaylist', fallbackId)
         }
         store.cleanupOrphanRadioData()
     } else {
-        showToast(`Suppression de "<strong>${leNom}</strong>" annulée !`, 'info')
+        showToast(`Suppression de "<strong>${escapeHtml(leNom)}</strong>" annulée !`, 'info')
     }
 }
 
@@ -151,7 +152,7 @@ async function editPlaylistName(playlistId) {
     })
     if (newName && newName !== store.playlistes[playlistId].name) {
         store.playlistes[playlistId].name = newName
-        showToast(`Le nom de la liste a été changé en "<strong>${newName}</strong>"`, 'success')
+        showToast(`Le nom de la liste a été changé en "<strong>${escapeHtml(newName)}</strong>"`, 'success')
     } else {
         showToast('Pas de changement', 'info')
     }
@@ -168,7 +169,7 @@ const fusionnerPlaylists = (id) => {
         listEnCours.radios = [...listEnCours.radios, ...newRadios]
         const nbrNewRadios = newRadios.length
         const nbrExistingRadios = listToAdd.radios.length - nbrNewRadios
-        showToast(`La liste "${listToAdd.name}" a été fusionnée avec la liste "${listEnCours.name}".<br/>${nbrNewRadios} radios ajoutées,<br/>${nbrExistingRadios} radios déjà présentes`, 'success')
+        showToast(`La liste "${escapeHtml(listToAdd.name)}" a été fusionnée avec la liste "${escapeHtml(listEnCours.name)}".<br/>${nbrNewRadios} radios ajoutées,<br/>${nbrExistingRadios} radios déjà présentes`, 'success')
     } else {
         showToast('La fusion a échoué', 'danger')
     }

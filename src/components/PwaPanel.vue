@@ -35,6 +35,7 @@
 import { useToast } from '@/composables/useToast'
 import { useDialog } from '@/composables/useDialog'
 import { useInstallPrompt } from '@/composables/useInstallPrompt'
+import { escapeHtml } from '@/utils/security'
 
 const { showToast } = useToast()
 const { alertDialog } = useDialog()
@@ -92,7 +93,7 @@ const diagnostiquerPwa = async () => {
     lines.push(navigator.userAgent)
     alertDialog({
         title: 'Diagnostic PWA',
-        message: lines.map(l => l === '' ? '<br>' : l).join('<br>'),
+        message: lines.map(l => l === '' ? '<br>' : escapeHtml(l)).join('<br>'),
         html: true
     })
 }

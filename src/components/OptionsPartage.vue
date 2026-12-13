@@ -93,6 +93,7 @@
 import { ref, computed, watch } from 'vue'
 import { useGlobalStore, STYLE_KEYS, COLOR_KEYS } from '@/store/globalStore'
 import { useToast } from '@/composables/useToast'
+import { escapeHtml } from '@/utils/security'
 
 const store = useGlobalStore()
 const { showToast } = useToast()
@@ -236,7 +237,7 @@ const pickImportFile = () => {
             }
         } catch (err) {
             console.error(err)
-            showToast(`Fichier invalide : ${err.message}`, 'danger')
+            showToast(`Fichier invalide : ${escapeHtml(err.message)}`, 'danger')
         }
     }
     input.click()
@@ -271,7 +272,7 @@ const doImport = () => {
     })
     if (importedPalettes) messages.push(`${importedPalettes} palette${importedPalettes > 1 ? 's' : ''}`)
     if (messages.length) {
-        showToast(`Importé : ${messages.join(', ')}`, 'success')
+        showToast(`Importé : ${escapeHtml(messages.join(', '))}`, 'success')
         importParsed.value = null
     } else {
         showToast('Rien à importer', 'warning')

@@ -689,6 +689,7 @@ import { ref, computed } from 'vue'
 import { useGlobalStore } from '@/store/globalStore'
 import { useToast } from '@/composables/useToast'
 import { useDialog } from '@/composables/useDialog'
+import { escapeHtml } from '@/utils/security'
 import { generatePalette, HARMONIES, playerColorsFromBase, hslToHex } from '@/utils/paletteGenerator'
 import { randomTheme } from '@/utils/themeGenerator'
 
@@ -732,14 +733,14 @@ const applyPaletteAction = (paletteId) => {
     const palette = store.palettes.find(p => p.id === paletteId)
     if (!palette) return
     store.applyPalette(paletteId)
-    showToast(`Palette "<strong>${palette.name}</strong>" appliquée`, 'info')
+    showToast(`Palette "<strong>${escapeHtml(palette.name)}</strong>" appliquée`, 'info')
 }
 
 const askRenamePalette = async (palette) => {
     const next = await promptDialog({ title: 'Renommer la palette', defaultValue: palette.name, placeholder: 'Nom de la palette' })
     if (next && next.trim() && next.trim() !== palette.name) {
         store.renamePalette(palette.id, next)
-        showToast(`Palette renommée en "<strong>${next.trim()}</strong>"`, 'info')
+        showToast(`Palette renommée en "<strong>${escapeHtml(next.trim())}</strong>"`, 'info')
     }
 }
 
@@ -760,7 +761,7 @@ const extractFromPlaylist = async () => {
     const name = await promptDialog({ title: 'Nouvelle palette', message: 'Donnez un nom à la palette (couleurs du player + de la liste) :', placeholder: 'Nom de la palette' })
     if (!name || !name.trim()) return
     const created = store.saveCurrentAsPalette(name.trim())
-    if (created) showToast(`Palette "<strong>${created.name}</strong>" créée (couleurs actuelles)`, 'success')
+    if (created) showToast(`Palette "<strong>${escapeHtml(created.name)}</strong>" créée (couleurs actuelles)`, 'success')
     else showToast('Impossible de créer la palette', 'warning')
 }
 
@@ -826,7 +827,7 @@ const saveGeneratedPalette = async () => {
     const name = await promptDialog({ title: 'Nouvelle palette', message: 'Donnez un nom à la palette générée :', defaultValue: defaultName, placeholder: 'Nom de la palette' })
     if (!name || !name.trim()) return
     const created = store.savePalette({ name: name.trim(), colors: [...genColors.value], player: { ...genPlayer.value } })
-    if (created) showToast(`Palette "<strong>${created.name}</strong>" créée`, 'success')
+    if (created) showToast(`Palette "<strong>${escapeHtml(created.name)}</strong>" créée`, 'success')
 }
 
 // ============================================================
@@ -839,7 +840,7 @@ let pendingDeleteThemeTimer = null
 const applyThemeAction = (themeId) => {
     store.applyTheme(themeId)
     const theme = store.themes.find(t => t.id === themeId)
-    if (theme) showToast(`Thème "<strong>${theme.name}</strong>" appliqué`, 'info')
+    if (theme) showToast(`Thème "<strong>${escapeHtml(theme.name)}</strong>" appliqué`, 'info')
 }
 
 const applyRandomTheme = () => {
@@ -854,7 +855,7 @@ const saveCurrentTheme = () => {
     const created = store.saveCurrentAsTheme(name)
     if (created) {
         newThemeName.value = ''
-        showToast(`Thème "<strong>${created.name}</strong>" sauvegardé`, 'success')
+        showToast(`Thème "<strong>${escapeHtml(created.name)}</strong>" sauvegardé`, 'success')
     }
 }
 
@@ -862,7 +863,7 @@ const askRename = async (theme) => {
     const next = await promptDialog({ title: 'Renommer le thème', defaultValue: theme.name, placeholder: 'Nom du thème' })
     if (next && next.trim() && next.trim() !== theme.name) {
         store.renameTheme(theme.id, next)
-        showToast(`Thème renommé en "<strong>${next.trim()}</strong>"`, 'info')
+        showToast(`Thème renommé en "<strong>${escapeHtml(next.trim())}</strong>"`, 'info')
     }
 }
 

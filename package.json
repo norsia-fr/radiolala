@@ -1,7 +1,7 @@
 {
   "name": "radiolala",
   "description": "Lecteur de webradios minimaliste, personnalisable et respectueux de la vie privée (PWA).",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": false,
   "license": "GPL-3.0-or-later",
   "author": "Norsia",

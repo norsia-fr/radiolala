@@ -5,6 +5,7 @@ import { useSleepTimer } from '../composables/useSleepTimer'
 import { VueDraggableNext } from 'vue-draggable-next'
 import { useGlobalStore } from '@/store/globalStore'
 import { autoNameColor } from '@/utils/paletteGenerator'
+import { safeUrl } from '@/utils/security'
 import 'animate.css';
 import UneRadio from './UneRadio.vue'
 
@@ -738,8 +739,8 @@ const removePreset = (p) => {
                                 <p v-if="store.selectedRadio?.tags" class="mb-1"><span class="fw-bold">Genre : </span>{{ store.selectedRadio?.tags }}</p>
                                 <p v-if="store.selectedRadio?.pays" class="mb-1"><span class="fw-bold">Pays : </span>{{ store.selectedRadio?.pays }}</p>
                                 <p v-if="store.selectedRadio?.codec" class="mb-1"><span class="fw-bold">Codec : </span>{{ store.selectedRadio?.codec }}{{ store.selectedRadio?.bitrate ? ', ' + store.selectedRadio?.bitrate : '' }}</p>
-                                <p v-if="store.selectedRadio?.site" class="mb-1 d-flex text-break align-items-center"><span class="fw-bold me-2 text-nowrap">Site : </span><a :href="store.selectedRadio?.site" target="_blank" class="text-decoration-none link-info">{{ store.selectedRadio.site }}</a></p>
-                                <div v-if="store.selectedRadio?.flux" class="mb-1 d-flex text-break align-items-center"><div class="fw-bold me-2 text-nowrap">Flux : </div><a :href="store.selectedRadio?.flux" target="_blank" class="text-decoration-none link-info">{{ store.selectedRadio?.flux }}</a></div>
+                                <p v-if="store.selectedRadio?.site" class="mb-1 d-flex text-break align-items-center"><span class="fw-bold me-2 text-nowrap">Site : </span><a v-if="safeUrl(store.selectedRadio.site)" :href="safeUrl(store.selectedRadio.site)" target="_blank" rel="noopener noreferrer" class="text-decoration-none link-info">{{ store.selectedRadio.site }}</a><span v-else>{{ store.selectedRadio.site }}</span></p>
+                                <div v-if="store.selectedRadio?.flux" class="mb-1 d-flex text-break align-items-center"><div class="fw-bold me-2 text-nowrap">Flux : </div><a v-if="safeUrl(store.selectedRadio.flux)" :href="safeUrl(store.selectedRadio.flux)" target="_blank" rel="noopener noreferrer" class="text-decoration-none link-info">{{ store.selectedRadio.flux }}</a><span v-else>{{ store.selectedRadio.flux }}</span></div>
                                 <p v-if="store.selectedRadio?.type != 'folder' && store.selectedRadio?.folder" class="mb-1"><span class="fw-bold">Dossier : </span>{{ store.radios.find(rad => rad.id === store.selectedRadio?.folder)?.nom || 'Dans aucun dossier' }}</p>
                                 <p v-if="store.selectedRadio?.type === 'folder'" class="mb-1"><span class="fw-bold">Radios : </span>{{ getChildRadios(store.selectedRadio.id).length }}</p>
                                 <p class="mb-1"><span class="fw-bold">Liste : </span>{{ store.playlistes[store.options.currentPlaylist]?.name }}</p>

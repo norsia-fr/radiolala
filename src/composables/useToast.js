@@ -29,7 +29,7 @@ const show = (options) => {
     id,
     message: options.message ?? '',
     variant: options.variant ?? 'info',
-    html: options.html ?? true,
+    html: options.html ?? false,
     frozen: false,
     timeoutId: null
   }
@@ -51,7 +51,8 @@ toast.danger  = (m, opts = {}) => show({ message: m, ...opts, variant: 'danger' 
 const TOAST_VARIANTS = ['info', 'success', 'warning', 'danger']
 
 // Helper partagé compatible avec les anciens appels showToast(message, variant).
-// Affiche du HTML, fallback sur 'info' si la variante est inconnue.
+// Affiche du HTML : toute valeur saisie ou importée doit passer par escapeHtml.
+// Fallback sur 'info' si la variante est inconnue.
 const showToast = (message, variant = 'info') => {
   show({ message, variant: TOAST_VARIANTS.includes(variant) ? variant : 'info', html: true })
 }

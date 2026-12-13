@@ -118,7 +118,7 @@
               <ul :id="'rezid' + result.stationuuid" class="collapse small list-unstyled text-break">
                 <li class="d-flex">
                   <span class="fw-bold text-nowrap me-1">Flux: </span>
-                  <a class="text-decoration-none flex-grow-1" :href="result.url_resolved" target="_blank" rel="noopener noreferrer">{{ result.url_resolved }}</a>
+                  <a v-if="safeUrl(result.url_resolved)" class="text-decoration-none flex-grow-1" :href="safeUrl(result.url_resolved)" target="_blank" rel="noopener noreferrer">{{ result.url_resolved }}</a><span v-else class="flex-grow-1">{{ result.url_resolved }}</span>
                 </li>
                 <li class=""><span class="fw-bold">Site: </span>{{ result.homepage }}</li>
                 <li class=""><span class="fw-bold">Pays: </span>{{ result.country }}</li>
@@ -197,6 +197,7 @@ import { ref } from 'vue';
 import { useEventListener } from '@vueuse/core';
 import { useGlobalStore } from '@/store/globalStore';
 import { useDialog } from '@/composables/useDialog';
+import { safeUrl } from '@/utils/security';
 import searchJson from '@/assets/search.json'
 
 const store = useGlobalStore();

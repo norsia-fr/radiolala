@@ -1,8 +1,14 @@
 # Radiolala
 
-Version actuelle : **2.0.0**
+Version actuelle : **2.0.1**
 
 ---  
+
+### Version 2.0.1 — décembre 2026
+
+- **Correctif de sécurité** : les noms de playlists, palettes et thèmes venant d'un fichier importé sont désormais toujours affichés comme du simple texte, et les liens d'une radio (site, flux) n'acceptent plus que les adresses web classiques. Un fichier de partage piégé ne peut plus exécuter de code dans l'application.
+- **Nettoyage plus sûr** : « Tout supprimer » et « Réinitialiser le cache » n'effacent plus que les données de Radiolala, sans toucher aux autres applications hébergées à la même adresse.
+- **Protection renforcée** : une politique de sécurité du contenu (CSP) s'applique maintenant aussi à la démo en ligne.
 
 ### Version 2.0.0 — juin 2026
 

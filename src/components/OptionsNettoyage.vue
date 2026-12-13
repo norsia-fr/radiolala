@@ -87,6 +87,10 @@
 import { useGlobalStore } from '@/store/globalStore'
 import { useToast } from '@/composables/useToast'
 import { useDialog } from '@/composables/useDialog'
+import { escapeHtml } from '@/utils/security'
+
+const STORAGE_KEYS = ['options', 'playlistes', 'historique', 'themesPersos', 'palettesPersos']
+const APP_SCOPE = new URL('./', window.location.href).href
 
 const store = useGlobalStore()
 const { showToast } = useToast()
@@ -114,7 +118,7 @@ async function deleteAll() {
         variant: 'danger'
     })
     if (ok) {
-        localStorage.clear()
+        STORAGE_KEYS.forEach(key => localStorage.removeItem(key))
         store.$reset()
         showToast('Auto-destruction !', 'warning')
         window.location.reload()
@@ -127,17 +131,17 @@ const resetServiceWorker = async () => {
     try {
         if ('serviceWorker' in navigator) {
             const registrations = await navigator.serviceWorker.getRegistrations()
-            await Promise.all(registrations.map(r => r.unregister()))
+            await Promise.all(registrations.filter(r => r.scope === APP_SCOPE).map(r => r.unregister()))
         }
         if ('caches' in window) {
             const keys = await caches.keys()
-            await Promise.all(keys.map(k => caches.delete(k)))
+            await Promise.all(keys.filter(k => k.startsWith('radiolala-')).map(k => caches.delete(k)))
         }
         showToast(`Cache vidé, rechargement…`, 'info')
         setTimeout(() => window.location.reload(), 800)
     } catch (e) {
         console.error(e)
-        showToast(`Erreur : ${e.message}`, 'danger')
+        showToast(`Erreur : ${escapeHtml(e.message)}`, 'danger')
     }
 }
 </script>
