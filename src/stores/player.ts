@@ -134,8 +134,9 @@ export const usePlayerStore = defineStore('player', () => {
     },
   })
 
-  function startSleepTimer(minutes: number) {
+  function startSleepTimer(minutes: number, fadeSeconds: number) {
     settings.value.sleepTimer.minutes = minutes
+    settings.value.sleepTimer.fadeSeconds = fadeSeconds
     sleepTimer.start(minutes * 60_000)
   }
 

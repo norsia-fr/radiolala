@@ -128,14 +128,44 @@ test('le volume et son cadenas sont mémorisés', async ({ page }) => {
   expect(stored).toContain('"volume":0.8')
 })
 
-test('minuteur d’arrêt', async ({ page }) => {
+test('arrêt programmé : choisir, régler, démarrer, annuler', async ({ page }) => {
   await setup(page)
+  await expect(page.getByRole('button', { name: 'Arrêt programmé' })).toHaveCount(0)
   await row(page, 'Radio Test').click()
-  await page.getByRole('button', { name: 'Minuteur d’arrêt' }).click()
-  await page.getByRole('button', { name: '15 min', exact: true }).click()
-  await expect(page.getByText(/Arrêt prévu à \d\d:\d\d/)).toBeVisible()
-  await page.getByRole('button', { name: 'Annuler le minuteur' }).click()
-  await expect(page.getByText(/Arrêt prévu à/)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Arrêt programmé' }).click()
+  const drawer = page.locator('#sleep-drawer')
+  const preset = drawer.getByRole('button', { name: '15 min', exact: true })
+  await preset.click()
+  await expect(preset).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.countdown')).toHaveCount(0)
+  await expect(drawer.getByLabel('Autre').first()).toHaveValue('15')
+
+  const fade = drawer.getByRole('group', { name: 'Fondu de fin' })
+  await fade.getByRole('button', { name: 'Aucun' }).click()
+  await fade.getByRole('button', { name: 'Modifier la liste (Fondu de fin)' }).click()
+  await fade.getByLabel('Valeur à ajouter').fill('20')
+  await fade.getByLabel('Valeur à ajouter').blur()
+  await fade.getByRole('button', { name: 'Ajouter 20 s à la liste' }).click()
+  await fade.getByRole('button', { name: 'Retirer 30 s de la liste' }).click()
+  await fade.getByRole('button', { name: 'Terminer la modification (Fondu de fin)' }).click()
+  await expect(fade.getByRole('button')).toHaveText(['', 'Aucun', '5 s', '10 s', '20 s'])
+
+  const expected = await drawer.locator('.summary strong').textContent()
+  await drawer.getByRole('button', { name: 'Démarrer' }).click()
+  await expect(drawer).toBeHidden()
+  await expect(page.locator('.countdown')).toHaveText(/1[45]:\d\d/)
+  await expect(page.getByRole('button', { name: 'Arrêt programmé' })).toBeFocused()
+
+  await page.getByRole('button', { name: 'Arrêt programmé' }).click()
+  await expect(drawer.getByText(`Arrêt à ${expected ?? ''}`)).toBeVisible()
+  await drawer.getByRole('button', { name: 'Annuler l’arrêt programmé' }).click()
+  await expect(page.locator('.countdown')).toHaveCount(0)
+  await expect(drawer.getByRole('button', { name: 'Démarrer' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(drawer).toBeHidden()
+
+  const stored = await page.evaluate(() => localStorage.getItem('radiolala:settings') ?? '')
+  expect(stored).toContain('"fadePresets":[0,5,10,20]')
 })
 
 test('seuls les boutons utiles sont affichés', async ({ page }) => {

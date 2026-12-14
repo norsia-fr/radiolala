@@ -23,6 +23,7 @@ export type IconName =
   | 'trash'
   | 'list'
   | 'options'
+  | 'check'
   | 'history'
 
 interface Shape {
@@ -69,6 +70,7 @@ const ICONS: Record<IconName, Shape[]> = {
   move: [{ d: 'M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18' }],
   edit: [{ d: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4' }],
   trash: [{ d: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3' }],
+  check: [{ d: 'M4.5 12.5l5 5 10-11' }],
   options: [
     { d: 'M3.5 7h9M18.5 7h2M3.5 17h3M12.5 17h8' },
     {

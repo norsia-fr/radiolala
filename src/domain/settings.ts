@@ -1,7 +1,28 @@
 import * as v from 'valibot'
 import { IdSchema } from './common'
 
-const MinutesSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(180))
+export const PRESETS_MAX = 12
+export const MINUTES_RANGE = { min: 1, max: 180 } as const
+export const FADE_RANGE = { min: 0, max: 60 } as const
+
+const MinutesSchema = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(MINUTES_RANGE.min),
+  v.maxValue(MINUTES_RANGE.max),
+)
+const FadeSchema = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(FADE_RANGE.min),
+  v.maxValue(FADE_RANGE.max),
+)
+const presetsOf = <T extends typeof MinutesSchema | typeof FadeSchema>(item: T) =>
+  v.pipe(
+    v.array(item),
+    v.maxLength(PRESETS_MAX),
+    v.transform((presets) => [...new Set(presets)].sort((a, b) => a - b)),
+  )
 
 export const SettingsSchema = v.strictObject({
   volume: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
@@ -10,12 +31,9 @@ export const SettingsSchema = v.strictObject({
   historyEnabled: v.boolean(),
   sleepTimer: v.strictObject({
     minutes: MinutesSchema,
-    fadeSeconds: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(60)),
-    presets: v.pipe(
-      v.array(MinutesSchema),
-      v.maxLength(12),
-      v.transform((presets) => [...new Set(presets)].sort((a, b) => a - b)),
-    ),
+    fadeSeconds: FadeSchema,
+    presets: presetsOf(MinutesSchema),
+    fadePresets: presetsOf(FadeSchema),
   }),
   lastSeenVersion: v.nullable(v.pipe(v.string(), v.maxLength(30))),
 })
@@ -27,7 +45,12 @@ export function defaultSettings(): Settings {
     lastRadioId: null,
     listHidden: false,
     historyEnabled: true,
-    sleepTimer: { minutes: 30, fadeSeconds: 5, presets: [5, 15, 30, 60, 120] },
+    sleepTimer: {
+      minutes: 30,
+      fadeSeconds: 5,
+      presets: [5, 15, 30, 60, 120],
+      fadePresets: [0, 5, 10, 30],
+    },
     lastSeenVersion: null,
   }
 }

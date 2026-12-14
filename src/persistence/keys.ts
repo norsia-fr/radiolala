@@ -11,8 +11,16 @@ export const LIBRARY: PersistedSpec<typeof LibrarySchema> = {
 
 export const SETTINGS: PersistedSpec<typeof SettingsSchema> = {
   key: 'settings',
-  version: 1,
+  version: 2,
   schema: SettingsSchema,
+  migrations: {
+    // v2 : durées de fondu prédéfinies
+    1: (data) => {
+      const settings = data as { sleepTimer?: Record<string, unknown> }
+      if (settings.sleepTimer) settings.sleepTimer.fadePresets = [0, 5, 10, 30]
+      return settings
+    },
+  },
 }
 
 export const HISTORY: PersistedSpec<typeof HistorySchema> = {

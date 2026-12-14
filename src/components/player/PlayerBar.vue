@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { useAppStore } from '@/stores/app'
 import { usePlayerStore } from '@/stores/player'
 import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
-import { formatDuration } from '@/utils/format'
+import { formatClock, formatDuration } from '@/utils/format'
 import { safeUrl } from '@/utils/safeUrl'
 import { useNow } from '@/utils/useNow'
-import SleepTimer from './SleepTimer.vue'
+import SleepSettings from './SleepSettings.vue'
 import VolumeControl from './VolumeControl.vue'
 
 const player = usePlayerStore()
@@ -66,7 +66,35 @@ const timed = computed(
 /** à l'arrêt avec une radio choisie, le bouton Lecture dit déjà tout */
 const showLabel = computed(() => !timed.value && !(status.value === 'idle' && nowPlaying.value))
 
-const volumeOpen = ref(false)
+/** barre dépliée sous le player (une seule à la fois) */
+const drawer = ref<'volume' | 'sleep' | null>(null)
+const canSleep = computed(() => isActive.value || sleepEndsAt.value !== null)
+
+function toggleDrawer(name: 'volume' | 'sleep') {
+  drawer.value = drawer.value === name ? null : name
+}
+
+function onEscape(event: KeyboardEvent) {
+  if (!drawer.value || event.defaultPrevented) return
+  event.preventDefault()
+  void closeDrawer()
+}
+
+async function closeDrawer() {
+  const name = drawer.value
+  if (!name) return
+  drawer.value = null
+  await nextTick()
+  document.getElementById(`${name}-button`)?.focus()
+}
+
+const sleepRemaining = computed(() =>
+  sleepEndsAt.value === null ? 0 : (sleepEndsAt.value - now.value) / 1000,
+)
+
+watch(canSleep, (can) => {
+  if (!can && drawer.value === 'sleep') drawer.value = null
+})
 
 const fallbackUrl = computed(() => {
   const url = state.value.failure?.fallbackUrl
@@ -80,7 +108,7 @@ function onPlay() {
 </script>
 
 <template>
-  <header class="player-bar">
+  <header class="player-bar" @keydown.esc="onEscape">
     <div class="player" :class="{ 'is-paused': status === 'paused' }">
       <div class="top">
         <button
@@ -101,16 +129,31 @@ function onPlay() {
             {{ formatDuration(elapsed) }}
           </span>
         </p>
-        <SleepTimer v-if="isActive || sleepEndsAt !== null" />
         <button
+          v-if="canSleep"
+          id="sleep-button"
           type="button"
-          class="icon-button panel-button"
-          :class="{ active: volumeOpen }"
+          class="icon-button sleep-button"
+          :class="{ active: drawer === 'sleep', armed: sleepEndsAt !== null }"
+          aria-label="Arrêt programmé"
+          :title="sleepEndsAt ? `Arrêt à ${formatClock(sleepEndsAt)}` : 'Arrêt programmé'"
+          aria-controls="sleep-drawer"
+          :aria-expanded="drawer === 'sleep'"
+          @click="toggleDrawer('sleep')"
+        >
+          <AppIcon name="hourglass" />
+          <span v-if="sleepEndsAt" class="countdown">{{ formatDuration(sleepRemaining) }}</span>
+        </button>
+        <button
+          id="volume-button"
+          type="button"
+          class="icon-button panel-button volume-button"
+          :class="{ active: drawer === 'volume' }"
           aria-label="Volume"
           title="Volume"
           aria-controls="volume-drawer"
-          :aria-expanded="volumeOpen"
-          @click="volumeOpen = !volumeOpen"
+          :aria-expanded="drawer === 'volume'"
+          @click="toggleDrawer('volume')"
         >
           <AppIcon :name="settings.volume === 0 ? 'mute' : 'volume'" />
         </button>
@@ -178,12 +221,22 @@ function onPlay() {
     </div>
     <div
       id="volume-drawer"
-      class="volume-drawer"
-      :class="{ open: volumeOpen }"
-      :inert="!volumeOpen"
+      class="drawer"
+      :class="{ open: drawer === 'volume' }"
+      :inert="drawer !== 'volume'"
     >
       <div class="drawer-inner">
         <VolumeControl />
+      </div>
+    </div>
+    <div
+      id="sleep-drawer"
+      class="drawer"
+      :class="{ open: drawer === 'sleep' }"
+      :inert="drawer !== 'sleep'"
+    >
+      <div class="drawer-inner">
+        <SleepSettings v-if="canSleep" @started="closeDrawer" />
       </div>
     </div>
   </header>
@@ -235,21 +288,23 @@ function onPlay() {
   color: var(--player-title);
 }
 
-/* la barre glisse de sous le player */
-.volume-drawer {
+/* les barres glissent de sous le player */
+.drawer {
   display: grid;
   grid-template-rows: 0fr;
   margin: 0 1rem;
   transition: grid-template-rows 0.25s ease;
 }
 
-.volume-drawer.open {
+.drawer.open {
   grid-template-rows: 1fr;
 }
 
 .drawer-inner {
   min-height: 0;
-  overflow: hidden;
+  max-height: 75dvh;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   visibility: hidden;
   border-radius: 0 0 0.8rem 0.8rem;
   background: color-mix(in oklch, var(--player-bg) 85%, black);
@@ -267,7 +322,7 @@ function onPlay() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .volume-drawer,
+  .drawer,
   .drawer-inner {
     transition: none;
   }
@@ -279,8 +334,25 @@ function onPlay() {
   gap: 0.35rem;
 }
 
+.sleep-button {
+  font-size: 1rem;
+}
+
+.sleep-button.active,
+.sleep-button.armed {
+  color: var(--player-title);
+}
+
+.countdown {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.volume-button {
+  margin-left: auto;
+}
+
 .status {
-  flex: 1;
   margin: 0;
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;

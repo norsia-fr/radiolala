@@ -38,6 +38,16 @@ describe('load / save', () => {
     expect(localStorage.getItem('radiolala:settings:rejete')).toBe(raw)
   })
 
+  it('réglages v1 : ajoute les durées de fondu prédéfinies', () => {
+    const { fadePresets, ...sleepTimer } = defaultSettings().sleepTimer
+    localStorage.setItem(
+      'radiolala:settings',
+      JSON.stringify({ version: 1, data: { ...defaultSettings(), sleepTimer } }),
+    )
+    const result = load(SETTINGS)
+    expect(result.status === 'ok' && result.value.sleepTimer.fadePresets).toEqual(fadePresets)
+  })
+
   it('applique les migrations dans l’ordre', () => {
     const spec: PersistedSpec<typeof Counter> = {
       key: 'compteur',
