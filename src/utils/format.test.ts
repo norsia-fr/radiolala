@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readableTextColor } from './color'
-import { formatDuration } from './format'
+import { formatDuration, formatRelative } from './format'
 
 describe('formatDuration', () => {
   it.each([
@@ -11,6 +11,24 @@ describe('formatDuration', () => {
     [-3, '00:00'],
   ])('%s s → %s', (seconds, expected) => {
     expect(formatDuration(seconds)).toBe(expected)
+  })
+})
+
+describe('formatRelative', () => {
+  // mercredi 16 décembre 2026, 15:00 (heure locale)
+  const now = new Date(2026, 11, 16, 15, 0).getTime()
+  const at = (...parts: [number, number, number, number, number]) => new Date(...parts).getTime()
+
+  it.each([
+    [now - 20_000, 'à l’instant'],
+    [now - 5 * 60_000, 'il y a 5 min'],
+    [at(2026, 11, 16, 9, 5), 'aujourd’hui 09:05'],
+    [at(2026, 11, 15, 23, 59), 'hier 23:59'],
+    [at(2026, 11, 10, 8, 0), 'jeudi 08:00'],
+    [at(2026, 11, 9, 8, 0), '9 décembre 08:00'],
+    [at(2025, 2, 3, 18, 0), '03/03/2025 18:00'],
+  ])('%s → %s', (timestamp, expected) => {
+    expect(formatRelative(timestamp, now)).toBe(expected)
   })
 })
 

@@ -5,7 +5,6 @@ import { locate } from '@/domain/libraryOps'
 import { useLibraryStore } from '@/stores/library'
 import { useUiStore } from '@/stores/ui'
 import FolderSheet from './FolderSheet.vue'
-import PlaylistsSheet from './PlaylistsSheet.vue'
 import RadioSheet from './RadioSheet.vue'
 
 const ui = useUiStore()
@@ -35,5 +34,4 @@ function close() {
     :folder-id="sheet.folderId"
     @close="close"
   />
-  <PlaylistsSheet v-else-if="sheet?.kind === 'playlists'" @close="close" />
 </template>

@@ -12,6 +12,7 @@ import { useDialogsStore } from '@/stores/dialogs'
 import { useLibraryStore } from '@/stores/library'
 import { useNoticesStore } from '@/stores/notices'
 import { usePlayerStore } from '@/stores/player'
+import { useUiStore } from '@/stores/ui'
 import { collator, countryName, languageName } from '@/utils/names'
 import { safeUrl } from '@/utils/safeUrl'
 
@@ -20,7 +21,8 @@ const emit = defineEmits<{ close: [] }>()
 
 const { library, activePlaylist } = storeToRefs(useLibraryStore())
 const player = usePlayerStore()
-const { currentRadio, isActive } = storeToRefs(player)
+const { nowPlaying, isActive } = storeToRefs(player)
+const ui = useUiStore()
 const dialogs = useDialogsStore()
 const notices = useNoticesStore()
 const dialog = useTemplateRef<InstanceType<typeof AppDialog>>('dialog')
@@ -121,6 +123,8 @@ function save() {
     const created = addRadio(playlist, data, folderId)
     notices.notify(`« ${created.name} » ajoutée.`)
     dialog.value?.close()
+    ui.closePanelIfCovering()
+    ui.reveal(created.id)
     return
   }
   const target = radio.value
@@ -161,7 +165,7 @@ function cancelEdit() {
   editing.value = false
 }
 
-const playing = computed(() => isActive.value && currentRadio.value?.id === radio.value?.id)
+const playing = computed(() => isActive.value && nowPlaying.value?.id === radio.value?.id)
 const homepage = computed(() => (radio.value?.homepage ? safeUrl(radio.value.homepage) : undefined))
 const stream = computed(() => (radio.value ? safeUrl(radio.value.streamUrl) : undefined))
 </script>

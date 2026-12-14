@@ -13,5 +13,13 @@ export const useHistoryStore = defineStore('history', () => {
     if (settingsStore.settings.historyEnabled) history.value = recordPlay(history.value, radio)
   }
 
-  return { history, record }
+  function remove(streamUrl: string) {
+    history.value = history.value.filter((entry) => entry.radio.streamUrl !== streamUrl)
+  }
+
+  function clear() {
+    history.value = []
+  }
+
+  return { history, record, remove, clear }
 })

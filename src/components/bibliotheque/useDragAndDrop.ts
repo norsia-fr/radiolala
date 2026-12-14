@@ -20,6 +20,7 @@ export function useDragAndDrop(options: {
   onDrop: (id: Id, indicator: DropIndicator) => void
   /** bas de la zone masquée en haut de l'écran (player collant) */
   topInset: () => number
+  bottomInset: () => number
 }) {
   const dragging = ref<{ id: Id; kind: Kind } | null>(null)
   const indicator = ref<DropIndicator | null>(null)
@@ -113,7 +114,7 @@ export function useDragAndDrop(options: {
 
   function autoScroll() {
     const top = options.topInset() + EDGE
-    const bottom = window.innerHeight - EDGE
+    const bottom = options.bottomInset() - EDGE
     let speed = 0
     if (pointer.y < top) speed = -Math.min(20, (top - pointer.y) / 3)
     else if (pointer.y > bottom) speed = Math.min(20, (pointer.y - bottom) / 3)
@@ -133,7 +134,9 @@ export function useDragAndDrop(options: {
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Escape') cancel()
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    cancel()
   }
 
   function cancel() {

@@ -6,6 +6,8 @@
 
 html {
   color-scheme: dark;
+  /* les glissements horizontaux ouvrent les panneaux : pas de navigation par balayage */
+  overscroll-behavior-x: none;
   -webkit-text-size-adjust: 100%;
 }
 

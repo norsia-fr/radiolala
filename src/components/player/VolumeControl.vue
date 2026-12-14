@@ -6,7 +6,7 @@ import { usePlayerStore } from '@/stores/player'
 import { useSettingsStore } from '@/stores/settings'
 
 const player = usePlayerStore()
-const { currentRadio, volumeLocked } = storeToRefs(player)
+const { currentRadio, preview, volumeLocked } = storeToRefs(player)
 const { settings } = storeToRefs(useSettingsStore())
 
 const percent = computed(() => Math.round(settings.value.volume * 100))
@@ -31,7 +31,7 @@ function onInput(event: Event) {
     />
     <span class="value" aria-hidden="true">{{ percent }}</span>
     <button
-      v-if="currentRadio"
+      v-if="currentRadio && !preview"
       type="button"
       class="icon-button"
       :aria-pressed="volumeLocked"

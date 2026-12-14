@@ -12,12 +12,12 @@ import { DND } from './dnd'
 const props = defineProps<{ radio: Radio; parentId: Id | null }>()
 
 const player = usePlayerStore()
-const { currentRadio, state } = storeToRefs(player)
+const { nowPlaying, state } = storeToRefs(player)
 const ui = useUiStore()
 const { reorganizing } = storeToRefs(ui)
 const dnd = inject(DND)
 
-const current = computed(() => currentRadio.value?.id === props.radio.id)
+const current = computed(() => nowPlaying.value?.id === props.radio.id)
 const activity = computed(() => {
   if (!current.value) return null
   const { status } = state.value

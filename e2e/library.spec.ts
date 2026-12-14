@@ -71,6 +71,20 @@ async function drag(page: Page, source: Locator, target: Locator, ratio: number)
   await page.mouse.up()
 }
 
+async function openOptions(page: Page, tab: 'Ajouter' | 'Playlists' | 'Ordre') {
+  const panel = page.getByRole('complementary', { name: 'Options' })
+  if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Options' }).click()
+  await panel.getByRole('tab', { name: tab }).click()
+  return panel
+}
+
+async function reorganize(page: Page) {
+  await openOptions(page, 'Ordre')
+  await page.getByRole('button', { name: 'Réorganiser la liste' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('complementary', { name: 'Options' })).toBeHidden()
+}
+
 async function stored(page: Page) {
   await page.waitForTimeout(500)
   return page.evaluate(() => localStorage.getItem('radiolala:library') ?? '')
@@ -79,7 +93,7 @@ async function stored(page: Page) {
 test('glisser-déposer : réordonner, ranger dans un dossier, en sortir', async ({ page }) => {
   const { errors } = await setup(page)
   await expect(page.locator('.grip')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Réorganiser' }).click()
+  await reorganize(page)
 
   await drag(page, row(page, 'Delta'), row(page, 'Alpha'), 0.2)
   expect(await order(page)).toEqual(['Delta', 'Alpha', 'Dossier', 'Charlie'])
@@ -98,7 +112,7 @@ test('glisser-déposer : réordonner, ranger dans un dossier, en sortir', async 
 
 test('Échap annule un déplacement', async ({ page }) => {
   await setup(page)
-  await page.getByRole('button', { name: 'Réorganiser' }).click()
+  await reorganize(page)
   const grip = await row(page, 'Delta').locator('.grip').boundingBox()
   const target = await row(page, 'Alpha').boundingBox()
   if (!grip || !target) throw new Error('élément introuvable')
@@ -112,7 +126,7 @@ test('Échap annule un déplacement', async ({ page }) => {
 
 test('déplacement au clavier par la poignée', async ({ page }) => {
   await setup(page)
-  await page.getByRole('button', { name: 'Réorganiser' }).click()
+  await reorganize(page)
   await page.getByRole('button', { name: 'Déplacer Delta (flèches haut et bas)' }).focus()
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('ArrowUp')
@@ -122,7 +136,8 @@ test('déplacement au clavier par la poignée', async ({ page }) => {
 
 test('ajouter une radio, avec vérification du formulaire', async ({ page }) => {
   await setup(page)
-  await page.getByRole('button', { name: 'Ajouter une radio' }).click()
+  await openOptions(page, 'Ajouter')
+  await page.getByRole('button', { name: 'Radio (saisie manuelle)' }).click()
   const dialog = page.getByRole('dialog', { name: 'Nouvelle radio' })
   await dialog.getByLabel('Nom').fill('Écho')
   await dialog.getByLabel('Adresse du flux').fill('javascript:alert(1)')
@@ -136,7 +151,6 @@ test('ajouter une radio, avec vérification du formulaire', async ({ page }) => 
   await dialog.getByRole('button', { name: 'Ajouter' }).click()
   await expect(dialog).toHaveCount(0)
 
-  await page.locator('.folder .row-main').click()
   expect(await order(page)).toEqual(['Alpha', 'Dossier', '› Bravo', '› Écho', 'Charlie', 'Delta'])
   await page.getByRole('button', { name: 'Fiche de Écho' }).click()
   const sheet = page.getByRole('dialog', { name: 'Écho' })
@@ -172,15 +186,14 @@ test('supprimer un dossier en gardant ses radios', async ({ page }) => {
 
 test('trier par nom', async ({ page }) => {
   await setup(page)
-  await page.getByRole('button', { name: 'Trier' }).click()
+  await openOptions(page, 'Ordre')
   await page.getByRole('button', { name: 'Par nom' }).click()
   expect(await order(page)).toEqual(['Dossier', 'Alpha', 'Charlie', 'Delta'])
 })
 
 test('playlists : dupliquer (copie indépendante), fusionner, supprimer', async ({ page }) => {
   await setup(page)
-  await page.getByRole('button', { name: /Tests/ }).click()
-  const sheet = page.getByRole('dialog', { name: 'Playlists' })
+  const sheet = await openOptions(page, 'Playlists')
   await sheet.getByRole('button', { name: 'Dupliquer' }).click()
   await page
     .getByRole('dialog', { name: 'Dupliquer la playlist' })
@@ -189,8 +202,8 @@ test('playlists : dupliquer (copie indépendante), fusionner, supprimer', async 
   await expect(sheet.getByText('Copie de Tests')).toBeVisible()
 
   await sheet.getByRole('button', { name: 'Afficher' }).click()
+  await expect(sheet.locator('li.active')).toContainText('Copie de Tests')
   await page.keyboard.press('Escape')
-  await expect(page.locator('#library-title')).toContainText('Copie de Tests')
   await page.getByRole('button', { name: 'Fiche de Alpha' }).click()
   await page.getByRole('button', { name: 'Supprimer' }).click()
   await page
@@ -199,7 +212,7 @@ test('playlists : dupliquer (copie indépendante), fusionner, supprimer', async 
     .click()
   expect(await order(page)).toEqual(['Dossier', 'Charlie', 'Delta'])
 
-  await page.getByRole('button', { name: /Copie de Tests/ }).click()
+  await openOptions(page, 'Playlists')
   await sheet.getByRole('button', { name: 'Afficher' }).click()
   expect(await order(page)).toEqual(['Alpha', 'Dossier', 'Charlie', 'Delta'])
 

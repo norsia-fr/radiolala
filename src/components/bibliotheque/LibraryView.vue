@@ -1,20 +1,9 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, nextTick, provide, ref, useTemplateRef, watch } from 'vue'
-import AppDialog from '@/components/ui/AppDialog.vue'
+import { nextTick, provide, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import type { Id } from '@/domain/common'
-import {
-  addFolder,
-  locate,
-  moveItem,
-  newItemColors,
-  radioCount,
-  shiftItem,
-  sortPlaylist,
-  type SortKey,
-} from '@/domain/libraryOps'
-import { useDialogsStore } from '@/stores/dialogs'
+import { locate, moveItem, shiftItem } from '@/domain/libraryOps'
 import { useLibraryStore } from '@/stores/library'
 import { useUiStore } from '@/stores/ui'
 import '@/styles/library.css'
@@ -28,13 +17,6 @@ const libraryStore = useLibraryStore()
 const { library, activePlaylist } = storeToRefs(libraryStore)
 const ui = useUiStore()
 const { reorganizing, revealId } = storeToRefs(ui)
-const dialogs = useDialogsStore()
-
-const count = computed(() => radioCount(activePlaylist.value))
-/** un seul élément, mais un dossier de plusieurs radios : il y a encore quelque chose à ordonner */
-const hasFolderToSort = computed(() =>
-  activePlaylist.value.items.some((item) => item.kind === 'folder' && item.radios.length > 1),
-)
 
 function onDrop(id: Id, { targetId, position }: DropIndicator) {
   const target = locate(library.value, targetId)
@@ -56,6 +38,8 @@ function onDrop(id: Id, { targetId, position }: DropIndicator) {
 const dnd = useDragAndDrop({
   onDrop,
   topInset: () => document.querySelector('.player')?.getBoundingClientRect().bottom ?? 0,
+  bottomInset: () =>
+    document.querySelector('.reorganize-bar')?.getBoundingClientRect().top ?? window.innerHeight,
 })
 
 async function shift(id: Id, offset: -1 | 1) {
@@ -73,33 +57,6 @@ provide(DND, {
   },
 })
 
-const SORTS: { key: SortKey; label: string }[] = [
-  { key: 'name', label: 'Par nom' },
-  { key: 'country', label: 'Par pays' },
-  { key: 'language', label: 'Par langue' },
-  { key: 'genre', label: 'Par genre' },
-]
-
-const sorting = ref(false)
-const sortDialog = useTemplateRef<InstanceType<typeof AppDialog>>('sortDialog')
-
-function sort(key: SortKey) {
-  sortPlaylist(activePlaylist.value, key)
-  sortDialog.value?.close()
-}
-
-async function newFolder() {
-  const name = await dialogs.prompt({
-    title: 'Nouveau dossier',
-    label: 'Nom du dossier',
-    confirmLabel: 'Créer',
-    maxLength: 120,
-  })
-  if (!name) return
-  const folder = addFolder(activePlaylist.value, { name, ...newItemColors(activePlaylist.value) })
-  ui.reveal(folder.id)
-}
-
 watch(revealId, async (id) => {
   if (!id) return
   await nextTick()
@@ -112,99 +69,32 @@ watch(revealId, async (id) => {
 </script>
 
 <template>
-  <section class="library" aria-labelledby="library-title">
-    <div class="toolbar">
-      <h2 id="library-title">
-        <button
-          type="button"
-          class="playlist-button"
-          title="Gérer les playlists"
-          @click="ui.sheet = { kind: 'playlists' }"
-        >
-          <AppIcon name="list" />
-          <span class="name">{{ activePlaylist.name }}</span>
-          <span class="count">{{ count }} radio{{ count > 1 ? 's' : '' }}</span>
-        </button>
-      </h2>
-      <div class="actions">
-        <template v-if="!reorganizing">
-          <button
-            type="button"
-            class="icon-button"
-            title="Ajouter une radio"
-            aria-label="Ajouter une radio"
-            @click="ui.sheet = { kind: 'new-radio', folderId: null }"
-          >
-            <AppIcon name="plus" />
-          </button>
-          <button
-            type="button"
-            class="icon-button"
-            title="Ajouter un dossier"
-            aria-label="Ajouter un dossier"
-            @click="newFolder"
-          >
-            <AppIcon name="folder-plus" />
-          </button>
-          <button
-            v-if="activePlaylist.items.length > 1 || hasFolderToSort"
-            type="button"
-            class="icon-button"
-            title="Trier"
-            aria-label="Trier"
-            @click="sorting = true"
-          >
-            <AppIcon name="sort" />
-          </button>
-        </template>
-        <button
-          v-if="reorganizing || activePlaylist.items.length > 1 || hasFolderToSort"
-          type="button"
-          class="text-button"
-          :class="{ primary: reorganizing }"
-          :aria-pressed="reorganizing"
-          @click="reorganizing = !reorganizing"
-        >
-          <AppIcon :name="reorganizing ? 'close' : 'move'" />
-          {{ reorganizing ? 'Terminer' : 'Réorganiser' }}
-        </button>
-      </div>
-    </div>
-
-    <p v-if="reorganizing" class="banner">
-      Saisissez une radio ou un dossier par sa poignée <AppIcon name="grip" /> (appui long au doigt)
-      et déposez-le : entre deux lignes, ou sur un dossier pour l’y ranger. Au clavier : flèches
-      haut et bas sur la poignée.
-    </p>
-
+  <section class="library" aria-label="Liste des radios">
     <ul :class="{ reorganizing }">
       <template v-for="item in activePlaylist.items" :key="item.id">
         <RadioRow v-if="item.kind === 'radio'" :radio="item" :parent-id="null" />
         <FolderBlock v-else :folder="item" />
       </template>
     </ul>
-    <p v-if="activePlaylist.items.length === 0" class="empty-playlist">
-      Cette playlist est vide. Ajoutez une radio avec le bouton +.
-    </p>
+    <div v-if="activePlaylist.items.length === 0" class="empty-playlist">
+      <p>« {{ activePlaylist.name }} » est vide.</p>
+      <button type="button" class="text-button primary" @click="ui.openOptions('add')">
+        <AppIcon name="plus" /> Ajouter une radio
+      </button>
+    </div>
+
+    <div v-if="reorganizing" class="reorganize-bar" role="region" aria-label="Réorganisation">
+      <p>
+        Saisissez un élément par sa poignée <AppIcon name="grip" /> (appui long au doigt) et
+        déposez-le entre deux lignes, ou sur un dossier pour l’y ranger. Au clavier : flèches haut
+        et bas sur la poignée.
+      </p>
+      <button type="button" class="text-button primary" @click="reorganizing = false">
+        Terminer
+      </button>
+    </div>
 
     <SheetHost />
-    <AppDialog v-if="sorting" ref="sortDialog" title="Trier la playlist" @close="sorting = false">
-      <p class="sort-note">
-        Les dossiers passent en premier, les radios de chaque dossier y sont triées. L’ordre actuel
-        de « {{ activePlaylist.name }} » sera remplacé.
-      </p>
-      <div class="sort-choices">
-        <button
-          v-for="option in SORTS"
-          :key="option.key"
-          type="button"
-          class="text-button"
-          @click="sort(option.key)"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-    </AppDialog>
   </section>
 </template>
 
@@ -215,77 +105,49 @@ watch(revealId, async (id) => {
   max-width: var(--content-width);
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
-h2 {
-  margin: 0;
-  min-width: 0;
-  font-size: 1.1rem;
-}
-
-.playlist-button {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.3rem 0.5rem;
-  border: 0;
-  border-radius: 0.4rem;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.playlist-button:hover {
-  background: color-mix(in oklch, currentColor 12%, transparent);
-}
-
-.playlist-button .count {
-  font-size: 0.85rem;
-  font-weight: 400;
-  opacity: 0.65;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.actions .text-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-left: 0.25rem;
-}
-
-.sort-note {
-  margin: 0 0 1rem;
-}
-
-.sort-choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.banner {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px dashed var(--player-title);
-  border-radius: 0.5rem;
-  background: color-mix(in oklch, var(--player-title) 12%, transparent);
-  font-size: 0.9rem;
+.library:has(.reorganize-bar) {
+  padding-bottom: 9rem;
 }
 
 .empty-playlist {
-  opacity: 0.7;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin: 2rem 0;
+  text-align: center;
+}
+
+.empty-playlist p {
+  margin: 0;
+  opacity: 0.8;
+}
+
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.reorganize-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  max-width: var(--content-width);
+  border: 1px dashed var(--player-title);
+  border-bottom: 0;
+  border-radius: 1rem 1rem 0 0;
+  background: color-mix(in oklch, var(--player-title) 14%, var(--page-bg));
+  font-size: 0.9rem;
+}
+
+.reorganize-bar p {
+  flex: 1;
+  margin: 0;
 }
 </style>

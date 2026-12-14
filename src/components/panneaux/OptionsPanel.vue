@@ -1,0 +1,127 @@
+<script setup lang="ts">
+import { storeToRefs } from 'pinia'
+import { computed, nextTick } from 'vue'
+import AppIcon, { type IconName } from '@/components/ui/AppIcon.vue'
+import { useAppStore } from '@/stores/app'
+import { useLibraryStore } from '@/stores/library'
+import { useUiStore, type OptionsTab } from '@/stores/ui'
+import AddSection from './AddSection.vue'
+import OrderSection from './OrderSection.vue'
+import PlaylistsSection from './PlaylistsSection.vue'
+import SidePanel from './SidePanel.vue'
+
+const ui = useUiStore()
+const { panel, optionsTab } = storeToRefs(ui)
+const { canReorder } = storeToRefs(useLibraryStore())
+const app = useAppStore()
+const { needRefresh } = storeToRefs(app)
+
+const TABS: { key: OptionsTab; label: string; icon: IconName }[] = [
+  { key: 'add', label: 'Ajouter', icon: 'plus' },
+  { key: 'playlists', label: 'Playlists', icon: 'list' },
+  { key: 'order', label: 'Ordre', icon: 'sort' },
+]
+
+const tabs = computed(() => TABS.filter((tab) => tab.key !== 'order' || canReorder.value))
+const active = computed(() =>
+  tabs.value.some((tab) => tab.key === optionsTab.value) ? optionsTab.value : 'add',
+)
+
+async function onTabKey(event: KeyboardEvent) {
+  const keys: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 }
+  const offset = keys[event.key]
+  if (offset === undefined) return
+  event.preventDefault()
+  const index = tabs.value.findIndex((tab) => tab.key === active.value)
+  const next = tabs.value[(index + offset + tabs.value.length) % tabs.value.length]
+  if (!next) return
+  optionsTab.value = next.key
+  await nextTick()
+  document.getElementById(`options-tab-${next.key}`)?.focus()
+}
+</script>
+
+<template>
+  <SidePanel side="left" title="Options" :open="panel === 'options'" @close="panel = null">
+    <template #nav>
+      <nav class="tabs" role="tablist" aria-label="Rubriques" @keydown="onTabKey">
+        <button
+          v-for="tab in tabs"
+          :id="`options-tab-${tab.key}`"
+          :key="tab.key"
+          type="button"
+          role="tab"
+          :aria-selected="tab.key === active"
+          aria-controls="options-tabpanel"
+          :tabindex="tab.key === active ? 0 : -1"
+          @click="optionsTab = tab.key"
+        >
+          <AppIcon :name="tab.icon" />
+          <span>{{ tab.label }}</span>
+        </button>
+      </nav>
+    </template>
+
+    <div id="options-tabpanel" role="tabpanel" :aria-labelledby="`options-tab-${active}`">
+      <AddSection v-if="active === 'add'" />
+      <PlaylistsSection v-else-if="active === 'playlists'" />
+      <OrderSection v-else />
+    </div>
+
+    <template #footer>
+      <div class="app-info">
+        <span>Radiolala {{ app.version }}</span>
+        <button v-if="needRefresh" type="button" class="text-button primary" @click="app.update()">
+          Mettre à jour l’application
+        </button>
+      </div>
+    </template>
+  </SidePanel>
+</template>
+
+<style scoped>
+.tabs {
+  display: flex;
+  border-bottom: 1px solid color-mix(in oklch, currentColor 15%, transparent);
+}
+
+.tabs button {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.6rem 0.25rem 0.5rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.tabs button :deep(svg) {
+  font-size: 1.4rem;
+}
+
+.tabs button[aria-selected='true'] {
+  border-bottom-color: var(--player-title);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .tabs button:hover {
+    background: color-mix(in oklch, currentColor 10%, transparent);
+    opacity: 1;
+  }
+}
+
+.app-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  opacity: 0.8;
+}
+</style>

@@ -3,7 +3,8 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { AudioEngine } from '@/audio/engine'
 import { connectMediaSession } from '@/audio/mediaSession'
 import { SleepTimer } from '@/audio/sleepTimer'
-import { radiosOf, type Radio } from '@/domain/library'
+import { cloneData, newId } from '@/domain/common'
+import { radiosOf, type Radio, type RadioData } from '@/domain/library'
 import { useHistoryStore } from './history'
 import { useLibraryStore } from './library'
 import { useSettingsStore } from './settings'
@@ -29,6 +30,9 @@ export const usePlayerStore = defineStore('player', () => {
     settings.value.lastRadioId ? libraryStore.find(settings.value.lastRadioId) : undefined,
   )
   const currentRadio = computed<Radio | null>(() => current.value?.radio ?? null)
+  /** radio écoutée hors de la bibliothèque (historique, recherche) : prioritaire sur currentRadio */
+  const preview = shallowRef<Radio | null>(null)
+  const nowPlaying = computed(() => preview.value ?? currentRadio.value)
   /** le son sort ou va sortir : un clic sur la radio en cours l'arrête */
   const isActive = computed(() =>
     ['loading', 'playing', 'reconnecting'].includes(state.value.status),
@@ -48,7 +52,7 @@ export const usePlayerStore = defineStore('player', () => {
     (radio) => {
       if (radio) return
       if (settings.value.lastRadioId) settings.value.lastRadioId = null
-      if (state.value.station) engine.stop(0)
+      if (state.value.station && !preview.value) engine.stop(0)
     },
     { immediate: true },
   )
@@ -58,11 +62,13 @@ export const usePlayerStore = defineStore('player', () => {
     if (status !== 'playing' || startedAt === null || startedAt === recordedStart || !station)
       return
     recordedStart = startedAt
-    const radio = libraryStore.find(station.id)?.radio
+    const radio =
+      preview.value?.id === station.id ? preview.value : libraryStore.find(station.id)?.radio
     if (radio) historyStore.record(radio)
   })
 
   function play(radio: Radio) {
+    preview.value = null
     settings.value.lastRadioId = radio.id
     if (radio.volume !== undefined) settings.value.volume = radio.volume
     engine.play(radio)
@@ -72,20 +78,32 @@ export const usePlayerStore = defineStore('player', () => {
     engine.stop(fadeMs)
   }
 
+  /** écoute une radio qui n'est pas (ou pas forcément) dans la bibliothèque */
+  function playExternal(data: RadioData) {
+    const known = libraryStore.findByStreamUrl(data.streamUrl)
+    if (known) {
+      play(known)
+      return
+    }
+    preview.value = { ...cloneData(data), kind: 'radio', id: newId() }
+    engine.play(preview.value)
+  }
+
   function toggle(radio: Radio) {
     if (state.value.station?.id === radio.id && isActive.value) stop()
     else play(radio)
   }
 
   function playCurrent() {
-    if (currentRadio.value) play(currentRadio.value)
+    if (preview.value) engine.play(preview.value)
+    else if (currentRadio.value) play(currentRadio.value)
   }
 
   function step(offset: 1 | -1) {
     const playlist = current.value?.playlist ?? libraryStore.activePlaylist
     const radios = Array.from(radiosOf(playlist), ({ radio }) => radio)
     if (radios.length === 0) return
-    const index = radios.findIndex((radio) => radio.id === currentRadio.value?.id)
+    const index = radios.findIndex((radio) => radio.id === nowPlaying.value?.id)
     const target =
       index === -1 ? (offset === 1 ? 0 : radios.length - 1) : index + offset + radios.length
     const radio = radios[target % radios.length]
@@ -94,7 +112,9 @@ export const usePlayerStore = defineStore('player', () => {
 
   function setVolume(volume: number) {
     settings.value.volume = volume
-    if (currentRadio.value && volumeLocked.value) currentRadio.value.volume = volume
+    if (!preview.value && currentRadio.value && volumeLocked.value) {
+      currentRadio.value.volume = volume
+    }
   }
 
   function toggleVolumeLock() {
@@ -143,6 +163,8 @@ export const usePlayerStore = defineStore('player', () => {
   return {
     state,
     currentRadio,
+    preview,
+    nowPlaying,
     isActive,
     volumeLocked,
     sleepEndsAt,
@@ -150,6 +172,7 @@ export const usePlayerStore = defineStore('player', () => {
     stop,
     toggle,
     playCurrent,
+    playExternal,
     pause: () => {
       engine.pause()
     },

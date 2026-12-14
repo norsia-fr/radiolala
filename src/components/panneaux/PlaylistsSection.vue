@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import AppDialog from '@/components/ui/AppDialog.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { createInitialPlaylist } from '@/domain/initialLibrary'
 import { createPlaylist, duplicatePlaylist, type Playlist } from '@/domain/library'
@@ -8,12 +7,12 @@ import { mergePlaylist, radioCount, removePlaylist } from '@/domain/libraryOps'
 import { useDialogsStore } from '@/stores/dialogs'
 import { useLibraryStore } from '@/stores/library'
 import { useNoticesStore } from '@/stores/notices'
-
-const emit = defineEmits<{ close: [] }>()
+import { useUiStore } from '@/stores/ui'
 
 const { library, activePlaylist } = storeToRefs(useLibraryStore())
 const dialogs = useDialogsStore()
 const notices = useNoticesStore()
+const ui = useUiStore()
 
 const MAX_PLAYLISTS = 100
 const plural = (n: number, word: string) => `${String(n)} ${word}${n > 1 ? 's' : ''}`
@@ -26,6 +25,7 @@ function full() {
 
 function activate(playlist: Playlist) {
   library.value.activePlaylistId = playlist.id
+  ui.closePanelIfCovering()
 }
 
 async function rename(playlist: Playlist) {
@@ -98,7 +98,7 @@ function reloadInitial() {
 </script>
 
 <template>
-  <AppDialog title="Playlists" wide @close="emit('close')">
+  <section class="playlists-section" aria-label="Playlists">
     <ul class="playlists">
       <li
         v-for="playlist in library.playlists"
@@ -144,15 +144,15 @@ function reloadInitial() {
         </div>
       </li>
     </ul>
-    <template #footer>
-      <button type="button" class="text-button" @click="reloadInitial">
-        Recharger la liste initiale
-      </button>
+    <div class="footer">
       <button type="button" class="text-button primary" @click="create">
         <AppIcon name="plus" /> Nouvelle playlist vide
       </button>
-    </template>
-  </AppDialog>
+      <button type="button" class="text-button" @click="reloadInitial">
+        Recharger la liste initiale
+      </button>
+    </div>
+  </section>
 </template>
 
 <style scoped>
@@ -185,6 +185,13 @@ function reloadInitial() {
 .meta {
   font-size: 0.85rem;
   opacity: 0.7;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }
 
 .buttons {

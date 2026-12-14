@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { useAppStore } from '@/stores/app'
 import { usePlayerStore } from '@/stores/player'
 import { useUiStore } from '@/stores/ui'
 import { formatDuration } from '@/utils/format'
@@ -12,7 +13,9 @@ import VolumeControl from './VolumeControl.vue'
 
 const player = usePlayerStore()
 const ui = useUiStore()
-const { state, currentRadio, isActive, sleepEndsAt } = storeToRefs(player)
+const { state, nowPlaying, preview, isActive, sleepEndsAt } = storeToRefs(player)
+const { panel } = storeToRefs(ui)
+const { needRefresh } = storeToRefs(useAppStore())
 const now = useNow()
 
 const status = computed(() => state.value.status)
@@ -21,8 +24,7 @@ const status = computed(() => state.value.status)
 // qu'un son sort ou va sortir.
 const canPause = computed(() => status.value === 'playing' && !state.value.live)
 const canPlay = computed(
-  () =>
-    currentRadio.value !== null && ['idle', 'paused', 'error', 'stopping'].includes(status.value),
+  () => nowPlaying.value !== null && ['idle', 'paused', 'error', 'stopping'].includes(status.value),
 )
 const showStop = computed(() => isActive.value || status.value === 'paused')
 
@@ -51,7 +53,7 @@ const statusText = computed(() => {
       if (failure?.reason === 'unsupported') return 'Format non pris en charge par ce navigateur'
       return 'Flux indisponible'
     default:
-      return currentRadio.value ? 'À l’arrêt' : 'Choisissez une radio'
+      return nowPlaying.value ? 'À l’arrêt' : 'Choisissez une radio'
   }
 })
 
@@ -69,19 +71,41 @@ function onPlay() {
 <template>
   <header class="player" :class="{ 'is-paused': status === 'paused' }">
     <div class="top">
+      <button
+        type="button"
+        class="icon-button panel-button"
+        :aria-label="needRefresh ? 'Options (mise à jour disponible)' : 'Options'"
+        title="Options"
+        :aria-expanded="panel === 'options'"
+        @click="ui.togglePanel('options')"
+      >
+        <AppIcon name="options" />
+        <span v-if="needRefresh" class="badge" aria-hidden="true"></span>
+      </button>
       <p class="status" role="status">{{ statusText }}</p>
       <SleepTimer v-if="isActive || sleepEndsAt !== null" />
       <VolumeControl />
+      <button
+        type="button"
+        class="icon-button panel-button"
+        aria-label="Historique"
+        title="Historique"
+        :aria-expanded="panel === 'history'"
+        @click="ui.togglePanel('history')"
+      >
+        <AppIcon name="history" />
+      </button>
     </div>
 
     <h1 class="title">
+      <template v-if="preview">{{ preview.name }}</template>
       <button
-        v-if="currentRadio"
+        v-else-if="nowPlaying"
         type="button"
-        :title="`Afficher ${currentRadio.name} dans la liste`"
-        @click="ui.reveal(currentRadio.id)"
+        :title="`Afficher ${nowPlaying.name} dans la liste`"
+        @click="ui.reveal(nowPlaying.id)"
       >
-        {{ currentRadio.name }}
+        {{ nowPlaying.name }}
       </button>
       <template v-else>Radiolala</template>
     </h1>
@@ -133,6 +157,21 @@ function onPlay() {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
+}
+
+.panel-button {
+  position: relative;
+  font-size: 1.35rem;
+}
+
+.badge {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--player-title);
 }
 
 .status {
