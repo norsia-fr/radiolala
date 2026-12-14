@@ -23,17 +23,12 @@ const now = useNow()
 const status = computed(() => state.value.status)
 // Chaque bouton n'apparaît que s'il a un effet : Pause pour un fichier en lecture, Lecture à
 // l'arrêt, en pause, après une erreur ou pendant le fondu d'arrêt (pour l'annuler), Arrêt dès
-// qu'un son sort ou va sortir.
+// qu'un son sort ou va sortir. Pendant le fondu, c'est le texte « Arrêt… » qui coupe tout de suite.
 const canPause = computed(() => status.value === 'playing' && !state.value.live)
 const canPlay = computed(
   () => nowPlaying.value !== null && ['idle', 'paused', 'error', 'stopping'].includes(status.value),
 )
-// Pendant le fondu d'arrêt, Arrêt reste là pour couper tout de suite.
-const showStop = computed(() => isActive.value || ['paused', 'stopping'].includes(status.value))
-
-function onStop() {
-  player.stop(status.value === 'stopping' ? 0 : undefined)
-}
+const showStop = computed(() => isActive.value || status.value === 'paused')
 
 /** état annoncé aux lecteurs d'écran */
 const stateLabel = computed(() => {
@@ -123,8 +118,20 @@ function onPlay() {
         </button>
         <div class="center">
           <p class="status">
-            <span role="status" :class="{ 'visually-hidden': !showLabel }">{{ stateLabel }}</span>
+            <span role="status" :class="{ 'visually-hidden': !showLabel || status === 'stopping' }">
+              {{ stateLabel }}
+            </span>
           </p>
+          <button
+            v-if="status === 'stopping'"
+            type="button"
+            class="stopping"
+            aria-label="Arrêter tout de suite"
+            title="Arrêter tout de suite"
+            @click="player.stop(0)"
+          >
+            {{ stateLabel }}
+          </button>
           <button
             v-if="sleepEndsAt"
             id="sleep-button"
@@ -220,7 +227,13 @@ function onPlay() {
         <button v-else-if="canPlay" type="button" class="play" aria-label="Lecture" @click="onPlay">
           <AppIcon name="play" />
         </button>
-        <button v-if="showStop" type="button" class="stop" aria-label="Arrêt" @click="onStop">
+        <button
+          v-if="showStop"
+          type="button"
+          class="stop"
+          aria-label="Arrêt"
+          @click="player.stop()"
+        >
           <AppIcon name="stop" />
         </button>
       </div>
@@ -398,6 +411,21 @@ function onPlay() {
   margin: 0;
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
+}
+
+.stopping {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid color-mix(in oklch, currentColor 40%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.stopping:hover {
+  background: color-mix(in oklch, currentColor 15%, transparent);
 }
 
 .title {

@@ -168,6 +168,31 @@ test('arrêt programmé : choisir, régler, démarrer, annuler', async ({ page }
   expect(stored).toContain('"fadePresets":[0,5,10,20]')
 })
 
+test('pendant le fondu de fin, « Arrêt… » coupe tout de suite', async ({ page }) => {
+  await page.clock.install()
+  await setup(page)
+  await row(page, 'Radio Test').click()
+  await expect(page.getByRole('status').first()).toContainText('En écoute')
+  await page.getByRole('button', { name: 'Arrêt programmé' }).click()
+  const drawer = page.locator('#sleep-drawer')
+  await drawer.getByRole('button', { name: '15 min', exact: true }).click()
+  await drawer
+    .getByRole('group', { name: 'Fondu de fin' })
+    .getByRole('button', { name: '30 s' })
+    .click()
+  await drawer.getByRole('button', { name: 'Démarrer' }).click()
+
+  await page.clock.runFor(15 * 60_000 + 2000)
+  await expect(page.getByRole('status').first()).toHaveText('Arrêt…')
+  const buttons = page.locator('.player .buttons button')
+  await expect(buttons).toHaveCount(1)
+  await expect(buttons).toHaveAttribute('aria-label', 'Lecture')
+
+  await page.getByRole('button', { name: 'Arrêter tout de suite' }).click()
+  await expect(page.getByRole('status').first()).toHaveText('À l’arrêt')
+  await expect(page.getByRole('button', { name: 'Arrêter tout de suite' })).toHaveCount(0)
+})
+
 test('seuls les boutons utiles sont affichés', async ({ page }) => {
   await setup(page)
   const buttons = () =>
