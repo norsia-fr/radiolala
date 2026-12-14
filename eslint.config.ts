@@ -17,5 +17,11 @@ export default defineConfigWithVueTs(
   ]),
   pluginVue.configs['flat/recommended'],
   vueTsConfigs.strictTypeChecked,
+  {
+    name: 'app/rules',
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+    },
+  },
   skipFormatting,
 )

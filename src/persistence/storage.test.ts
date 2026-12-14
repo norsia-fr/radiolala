@@ -1,0 +1,124 @@
+import * as v from 'valibot'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createInitialLibrary } from '@/domain/initialLibrary'
+import { defaultSettings } from '@/domain/settings'
+import { LIBRARY, SETTINGS } from './keys'
+import { clearAll, createWriter, load, save, storageKey, type PersistedSpec } from './storage'
+
+const Counter = v.strictObject({ count: v.number() })
+
+beforeEach(() => {
+  localStorage.clear()
+})
+
+describe('load / save', () => {
+  it('relit ce qui a été écrit, sous une clé préfixée', () => {
+    const library = createInitialLibrary()
+    expect(save(LIBRARY, library)).toBe('ok')
+    expect(localStorage.getItem('radiolala:library')).not.toBeNull()
+    expect(load(LIBRARY)).toEqual({ status: 'ok', value: library })
+  })
+
+  it('signale une donnée absente', () => {
+    expect(load(SETTINGS)).toEqual({ status: 'absent' })
+  })
+
+  it.each([
+    ['JSON illisible', '{pas du json', 'json'],
+    ['format v2 (sans enveloppe)', '{"volume":"0.7"}', 'schema'],
+    ['version future', '{"version":99,"data":{}}', 'version'],
+    ['données invalides', '{"version":1,"data":{"volume":"fort"}}', 'schema'],
+  ])('refuse : %s, en gardant une copie', (_label, raw, reason) => {
+    localStorage.setItem(storageKey(SETTINGS.key), raw)
+    expect(load(SETTINGS)).toEqual({
+      status: 'rejected',
+      reason,
+      backupKey: 'radiolala:settings:rejete',
+    })
+    expect(localStorage.getItem('radiolala:settings:rejete')).toBe(raw)
+  })
+
+  it('applique les migrations dans l’ordre', () => {
+    const spec: PersistedSpec<typeof Counter> = {
+      key: 'compteur',
+      version: 3,
+      schema: Counter,
+      migrations: {
+        1: (data) => ({ total: (data as { n: number }).n }),
+        2: (data) => ({ count: (data as { total: number }).total * 10 }),
+      },
+    }
+    localStorage.setItem('radiolala:compteur', '{"version":1,"data":{"n":4}}')
+    expect(load(spec)).toEqual({ status: 'ok', value: { count: 40 } })
+  })
+
+  it('refuse une ancienne version sans migration', () => {
+    const spec: PersistedSpec<typeof Counter> = { key: 'compteur', version: 2, schema: Counter }
+    localStorage.setItem('radiolala:compteur', '{"version":1,"data":{"count":1}}')
+    expect(load(spec)).toMatchObject({ status: 'rejected', reason: 'version' })
+  })
+
+  it('signale un stockage plein', () => {
+    const full = {
+      setItem: () => {
+        throw new DOMException('plein', 'QuotaExceededError')
+      },
+    } as unknown as Storage
+    expect(save(SETTINGS, defaultSettings(), full)).toBe('quota')
+  })
+})
+
+describe('createWriter', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('regroupe les écritures rapprochées', () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem')
+    const writer = createWriter(SETTINGS, { delay: 400 })
+    const settings = defaultSettings()
+    for (const volume of [0.1, 0.2, 0.3]) writer.schedule({ ...settings, volume })
+    expect(setItem).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(400)
+    expect(setItem).toHaveBeenCalledTimes(1)
+    expect(load(SETTINGS)).toMatchObject({ status: 'ok', value: { volume: 0.3 } })
+    setItem.mockRestore()
+  })
+
+  it('écrit immédiatement sur flush, une seule fois', () => {
+    const writer = createWriter(SETTINGS)
+    writer.schedule({ ...defaultSettings(), volume: 0.5 })
+    writer.flush()
+    expect(load(SETTINGS)).toMatchObject({ status: 'ok', value: { volume: 0.5 } })
+    localStorage.clear()
+    vi.runAllTimers()
+    expect(load(SETTINGS)).toEqual({ status: 'absent' })
+  })
+
+  it('remonte les erreurs d’écriture', () => {
+    const onError = vi.fn()
+    const full = {
+      setItem: () => {
+        throw new DOMException('plein', 'QuotaExceededError')
+      },
+    } as unknown as Storage
+    const writer = createWriter(SETTINGS, { storage: full, onError })
+    writer.schedule(defaultSettings())
+    writer.flush()
+    expect(onError).toHaveBeenCalledWith('quota')
+  })
+})
+
+describe('clearAll', () => {
+  it('n’efface que les données de Radiolala (origine partagée)', () => {
+    localStorage.setItem('radiolala:library', 'x')
+    localStorage.setItem('radiolala:settings:rejete', 'x')
+    localStorage.setItem('options', 'autre projet')
+    localStorage.setItem('galinf:prefs', 'autre projet')
+    clearAll()
+    expect(Object.keys(localStorage).sort()).toEqual(['galinf:prefs', 'options'])
+  })
+})
