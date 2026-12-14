@@ -5,6 +5,7 @@ import { addFolder, newItemColors } from '@/domain/libraryOps'
 import { useDialogsStore } from '@/stores/dialogs'
 import { useLibraryStore } from '@/stores/library'
 import { useUiStore } from '@/stores/ui'
+import SearchSection from './SearchSection.vue'
 
 const { activePlaylist } = storeToRefs(useLibraryStore())
 const ui = useUiStore()
@@ -41,6 +42,7 @@ async function newFolder() {
         <AppIcon name="folder-plus" /> Dossier
       </button>
     </div>
+    <SearchSection class="search-block" />
   </section>
 </template>
 
@@ -55,6 +57,12 @@ async function newFolder() {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.search-block {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in oklch, currentColor 20%, transparent);
 }
 
 .choices .text-button {

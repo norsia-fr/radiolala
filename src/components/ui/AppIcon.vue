@@ -25,6 +25,9 @@ export type IconName =
   | 'options'
   | 'check'
   | 'history'
+  | 'search'
+  | 'filter'
+  | 'warning'
 
 interface Shape {
   d: string
@@ -79,6 +82,9 @@ const ICONS: Record<IconName, Shape[]> = {
   ],
   history: [{ d: 'M4.5 13a8 8 0 1 0 2-6.3M4 3.5V7.5h4M12 8v4.5l3 2' }],
   list: [{ d: 'M8 6h13M8 12h13M8 18h13M3.5 6h.1M3.5 12h.1M3.5 18h.1' }],
+  search: [{ d: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5' }],
+  filter: [{ d: 'M3.5 5h17l-6.5 7.5v6l-4 2v-8z' }],
+  warning: [{ d: 'M12 3.5L2.5 20h19zM12 10v4.5' }, { d: 'M12 17.3v.1' }],
 }
 
 const props = defineProps<{ name: IconName }>()
