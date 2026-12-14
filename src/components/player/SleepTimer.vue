@@ -33,6 +33,12 @@ function commitFade() {
   settings.value.sleepTimer.fadeSeconds = fadeSeconds.value
 }
 
+const canAddPreset = computed(
+  () =>
+    !settings.value.sleepTimer.presets.includes(validMinutes.value) &&
+    settings.value.sleepTimer.presets.length < 12,
+)
+
 function addPreset() {
   const presets = settings.value.sleepTimer.presets
   if (presets.includes(validMinutes.value) || presets.length >= 12) return
@@ -91,6 +97,7 @@ function removePreset(value: number) {
         </label>
         <button type="submit" class="text-button">Démarrer</button>
         <button
+          v-if="canAddPreset"
           type="button"
           class="icon-button"
           aria-label="Ajouter cette durée aux préréglages"

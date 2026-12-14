@@ -133,3 +133,21 @@ test('minuteur d’arrêt', async ({ page }) => {
   await page.getByRole('button', { name: 'Annuler le minuteur' }).click()
   await expect(page.getByText(/Arrêt prévu à/)).toHaveCount(0)
 })
+
+test('seuls les boutons utiles sont affichés', async ({ page }) => {
+  await setup(page)
+  const buttons = () =>
+    page.locator('.player .buttons button').evaluateAll((list) => list.map((b) => b.ariaLabel))
+  await expect(page.locator('.player .buttons')).toHaveCount(0)
+
+  await row(page, 'Radio Test').click()
+  await expect(page.getByRole('status').first()).toContainText('En écoute')
+  expect(await buttons()).toEqual(['Pause', 'Arrêt'])
+
+  await page.getByRole('button', { name: 'Pause' }).click()
+  expect(await buttons()).toEqual(['Lecture', 'Arrêt'])
+
+  await page.getByRole('button', { name: 'Arrêt', exact: true }).click()
+  await expect(page.getByRole('status').first()).toHaveText('À l’arrêt')
+  expect(await buttons()).toEqual(['Lecture'])
+})

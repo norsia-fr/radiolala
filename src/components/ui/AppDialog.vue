@@ -2,7 +2,8 @@
 import { onMounted, useId, useTemplateRef } from 'vue'
 import AppIcon from './AppIcon.vue'
 
-defineProps<{ title: string; wide?: boolean }>()
+/** hideClose : pas de croix quand la fenêtre a déjà son bouton Annuler */
+defineProps<{ title: string; wide?: boolean; hideClose?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const titleId = useId()
@@ -34,7 +35,13 @@ defineExpose({ close })
     <div class="frame">
       <header>
         <h2 :id="titleId">{{ title }}</h2>
-        <button type="button" class="icon-button" aria-label="Fermer" @click="close">
+        <button
+          v-if="!hideClose"
+          type="button"
+          class="icon-button"
+          aria-label="Fermer"
+          @click="close"
+        >
           <AppIcon name="close" />
         </button>
       </header>

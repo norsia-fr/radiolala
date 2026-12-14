@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
 import * as v from 'valibot'
-import { computed, reactive, ref, useTemplateRef } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { ColorSchema, nameSchema, type Id } from '@/domain/common'
@@ -16,7 +16,6 @@ const emit = defineEmits<{ close: [] }>()
 const { library } = storeToRefs(useLibraryStore())
 const dialogs = useDialogsStore()
 const notices = useNoticesStore()
-const dialog = useTemplateRef<InstanceType<typeof AppDialog>>('dialog')
 
 const found = computed(() => locate(library.value, props.folderId))
 const folder = computed(() => (found.value?.item.kind === 'folder' ? found.value.item : undefined))
@@ -93,7 +92,6 @@ function cancelEdit() {
 <template>
   <AppDialog
     v-if="folder"
-    ref="dialog"
     :title="editing ? 'Modifier le dossier' : folder.name"
     @close="emit('close')"
   >
@@ -142,7 +140,7 @@ function cancelEdit() {
           />
         </label>
       </div>
-      <label class="field">
+      <label v-if="library.playlists.length > 1" class="field">
         Playlist (le dossier y part avec ses radios)
         <select v-model="form.playlistId">
           <option v-for="p in library.playlists" :key="p.id" :value="p.id">{{ p.name }}</option>
@@ -156,7 +154,6 @@ function cancelEdit() {
         <button type="submit" form="folder-form" class="text-button primary">Enregistrer</button>
       </template>
       <template v-else>
-        <button type="button" class="text-button" @click="dialog?.close()">Fermer</button>
         <button type="button" class="text-button primary" @click="editing = true">
           <AppIcon name="edit" /> Modifier
         </button>

@@ -31,6 +31,10 @@ const { reorganizing, revealId } = storeToRefs(ui)
 const dialogs = useDialogsStore()
 
 const count = computed(() => radioCount(activePlaylist.value))
+/** un seul élément, mais un dossier de plusieurs radios : il y a encore quelque chose à ordonner */
+const hasFolderToSort = computed(() =>
+  activePlaylist.value.items.some((item) => item.kind === 'folder' && item.radios.length > 1),
+)
 
 function onDrop(id: Id, { targetId, position }: DropIndicator) {
   const target = locate(library.value, targetId)
@@ -143,6 +147,7 @@ watch(revealId, async (id) => {
             <AppIcon name="folder-plus" />
           </button>
           <button
+            v-if="activePlaylist.items.length > 1 || hasFolderToSort"
             type="button"
             class="icon-button"
             title="Trier"
@@ -153,6 +158,7 @@ watch(revealId, async (id) => {
           </button>
         </template>
         <button
+          v-if="reorganizing || activePlaylist.items.length > 1 || hasFolderToSort"
           type="button"
           class="text-button"
           :class="{ primary: reorganizing }"

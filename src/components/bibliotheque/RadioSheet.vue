@@ -301,14 +301,14 @@ const stream = computed(() => (radio.value ? safeUrl(radio.value.streamUrl) : un
           </label>
         </div>
       </div>
-      <div class="columns">
-        <label class="field">
+      <div v-if="library.playlists.length > 1 || folders.length > 0" class="columns">
+        <label v-if="library.playlists.length > 1" class="field">
           Playlist
           <select v-model="form.playlistId" @change="form.folderId = ''">
             <option v-for="p in library.playlists" :key="p.id" :value="p.id">{{ p.name }}</option>
           </select>
         </label>
-        <label class="field">
+        <label v-if="folders.length > 0" class="field">
           Dossier
           <select v-model="form.folderId">
             <option value="">Aucun</option>

@@ -33,6 +33,7 @@ function accept() {
     :key="current.title"
     ref="dialog"
     :title="current.title"
+    hide-close
     @close="store.settle(result)"
   >
     <form id="dialog-host-form" @submit.prevent="accept">

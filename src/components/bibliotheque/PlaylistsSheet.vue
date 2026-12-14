@@ -124,7 +124,7 @@ function reloadInitial() {
           <button type="button" class="text-button" @click="rename(playlist)">Renommer</button>
           <button type="button" class="text-button" @click="duplicate(playlist)">Dupliquer</button>
           <button
-            v-if="playlist.id !== activePlaylist.id"
+            v-if="playlist.id !== activePlaylist.id && radioCount(playlist) > 0"
             type="button"
             class="text-button"
             @click="merge(playlist)"

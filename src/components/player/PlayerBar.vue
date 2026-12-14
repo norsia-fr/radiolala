@@ -16,7 +16,14 @@ const { state, currentRadio, isActive, sleepEndsAt } = storeToRefs(player)
 const now = useNow()
 
 const status = computed(() => state.value.status)
+// Chaque bouton n'apparaît que s'il a un effet : Pause pour un fichier en lecture, Lecture à
+// l'arrêt, en pause, après une erreur ou pendant le fondu d'arrêt (pour l'annuler), Arrêt dès
+// qu'un son sort ou va sortir.
 const canPause = computed(() => status.value === 'playing' && !state.value.live)
+const canPlay = computed(
+  () =>
+    currentRadio.value !== null && ['idle', 'paused', 'error', 'stopping'].includes(status.value),
+)
 const showStop = computed(() => isActive.value || status.value === 'paused')
 
 const elapsed = computed(() => {
@@ -54,8 +61,7 @@ const fallbackUrl = computed(() => {
 })
 
 function onPlay() {
-  if (canPause.value) player.pause()
-  else if (status.value === 'paused') player.resume()
+  if (status.value === 'paused') player.resume()
   else player.playCurrent()
 }
 </script>
@@ -93,15 +99,12 @@ function onPlay() {
       <template v-else>La radio ne répond pas. Réessayez plus tard.</template>
     </p>
 
-    <div class="buttons">
-      <button
-        type="button"
-        class="play"
-        :disabled="!currentRadio"
-        :aria-label="canPause ? 'Pause' : 'Lecture'"
-        @click="onPlay"
-      >
-        <AppIcon :name="canPause ? 'pause' : 'play'" />
+    <div v-if="canPause || canPlay || showStop" class="buttons">
+      <button v-if="canPause" type="button" class="play" aria-label="Pause" @click="player.pause()">
+        <AppIcon name="pause" />
+      </button>
+      <button v-else-if="canPlay" type="button" class="play" aria-label="Lecture" @click="onPlay">
+        <AppIcon name="play" />
       </button>
       <button v-if="showStop" type="button" class="stop" aria-label="Arrêt" @click="player.stop()">
         <AppIcon name="stop" />
@@ -200,11 +203,6 @@ function onPlay() {
   border-radius: 999px;
   font-size: 1.5rem;
   cursor: pointer;
-}
-
-.buttons button:disabled {
-  cursor: default;
-  opacity: 0.4;
 }
 
 .play {
