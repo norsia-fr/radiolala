@@ -13,6 +13,49 @@ body {
   margin: 0;
   min-height: 100dvh;
   font-family: system-ui, sans-serif;
-  background: #04051a;
-  color: #e8e8f0;
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--page-fg);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--player-title);
+  outline-offset: 2px;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: color-mix(in oklch, currentColor 15%, transparent);
+}
+
+.text-button {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid color-mix(in oklch, currentColor 45%, transparent);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  background: color-mix(in oklch, currentColor 15%, transparent);
 }

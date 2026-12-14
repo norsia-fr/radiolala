@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 import { describe, expect, it } from 'vitest'
+import { reactive } from 'vue'
 import { newId } from './common'
 import { HISTORY_MAX, HistorySchema, recordPlay, type History } from './history'
 import type { Radio } from './library'
@@ -33,6 +34,11 @@ describe('recordPlay', () => {
     history = recordPlay(history, { ...a, id: newId() }, 3)
     expect(history.map((e) => e.radio.name)).toEqual(['Radio 1', 'Radio 2'])
     expect(history[0]?.playedAt).toBe(3)
+  })
+
+  it('accepte une radio réactive (Proxy de Vue)', () => {
+    const history = recordPlay([], reactive<Radio>(radio(1)), 1)
+    expect(history[0]?.radio.name).toBe('Radio 1')
   })
 
   it(`se limite à ${String(HISTORY_MAX)} entrées`, () => {

@@ -1,0 +1,18 @@
+:root {
+  --page-bg: #04051a;
+  --page-fg: #e8e8f0;
+  --panel-bg: #151630;
+  --panel-fg: #e8e8f0;
+  --player-bg: #2e0264;
+  --player-fg: #c8c8d4;
+  --player-title: #ceb40d;
+  --player-font: 'Orbitron', system-ui, sans-serif;
+  --player-font-size: clamp(1.4rem, 5vw, 1.8rem);
+  --play-bg: #55ace2;
+  --play-fg: #942424;
+  --stop-bg: #d11515;
+  --stop-fg: #ffffff;
+  --list-font: 'SourceSans', system-ui, sans-serif;
+  --list-font-size: 1.15rem;
+  --content-width: 48rem;
+}

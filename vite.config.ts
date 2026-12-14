@@ -17,7 +17,8 @@ const CONTENT_SECURITY_POLICY = [
   "img-src 'self' data:",
   "font-src 'self'",
   "media-src 'self' https: http: blob:",
-  "connect-src 'self' https://*.api.radio-browser.info",
+  // flux HLS (hls.js télécharge les segments) : mêmes origines que media-src
+  "connect-src 'self' https: http:",
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",
@@ -82,6 +83,7 @@ export default defineConfig({
       workbox: {
         cacheId: 'radiolala',
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globIgnores: ['**/hls.light-*.js'],
         cleanupOutdatedCaches: true,
       },
     }),

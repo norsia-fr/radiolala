@@ -84,9 +84,9 @@ export function save<TSchema extends v.GenericSchema>(
 }
 
 export interface Writer<T> {
-  schedule(value: T): void
-  flush(): void
-  cancel(): void
+  schedule: (value: T) => void
+  flush: () => void
+  cancel: () => void
 }
 
 export function createWriter<TSchema extends v.GenericSchema>(

@@ -5,6 +5,7 @@ import {
   IdSchema,
   TimestampSchema,
   nameSchema,
+  cloneData,
   newId,
   type Id,
 } from './common'
@@ -137,11 +138,11 @@ type WithoutIds<T> = T extends { radios: (infer R)[] }
   : Omit<T, 'id'>
 
 function withNewIds(item: WithoutIds<LibraryItem>): LibraryItem {
-  if (item.kind === 'radio') return { ...structuredClone(item), id: newId() }
+  if (item.kind === 'radio') return { ...cloneData(item), id: newId() }
   return {
-    ...structuredClone(item),
+    ...cloneData(item),
     id: newId(),
-    radios: item.radios.map((radio) => ({ ...structuredClone(radio), id: newId() })),
+    radios: item.radios.map((radio) => ({ ...cloneData(radio), id: newId() })),
   }
 }
 

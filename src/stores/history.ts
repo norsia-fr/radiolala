@@ -1,0 +1,17 @@
+import { defineStore } from 'pinia'
+import { recordPlay, type History } from '@/domain/history'
+import type { Radio } from '@/domain/library'
+import { HISTORY } from '@/persistence/keys'
+import { usePersisted } from './persisted'
+import { useSettingsStore } from './settings'
+
+export const useHistoryStore = defineStore('history', () => {
+  const history = usePersisted(HISTORY, 'Historique', (): History => [])
+  const settingsStore = useSettingsStore()
+
+  function record(radio: Radio) {
+    if (settingsStore.settings.historyEnabled) history.value = recordPlay(history.value, radio)
+  }
+
+  return { history, record }
+})
