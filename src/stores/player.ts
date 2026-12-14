@@ -67,6 +67,31 @@ export const usePlayerStore = defineStore('player', () => {
     if (radio) historyStore.record(radio)
   })
 
+  // Temps d'écoute : compté pendant la lecture effective, versé dans l'historique toutes les
+  // 15 s et à chaque changement d'état (secondes entières, le reste est reporté).
+  let segment: { streamUrl: string; since: number } | null = null
+
+  function flushListening(now = Date.now()) {
+    if (!segment) return
+    const seconds = Math.floor((now - segment.since) / 1000)
+    if (seconds <= 0) return
+    segment.since += seconds * 1000
+    historyStore.addListened(segment.streamUrl, seconds)
+  }
+
+  watch(state, ({ status, buffering, station }) => {
+    const streamUrl = status === 'playing' && !buffering ? station?.streamUrl : undefined
+    if (segment?.streamUrl === streamUrl) return
+    flushListening()
+    segment = streamUrl ? { streamUrl, since: Date.now() } : null
+  })
+  setInterval(() => {
+    flushListening()
+  }, 15_000)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushListening()
+  })
+
   function play(radio: Radio) {
     preview.value = null
     settings.value.lastRadioId = radio.id

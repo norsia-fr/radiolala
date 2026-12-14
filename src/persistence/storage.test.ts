@@ -2,7 +2,7 @@ import * as v from 'valibot'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createInitialLibrary } from '@/domain/initialLibrary'
 import { defaultSettings } from '@/domain/settings'
-import { LIBRARY, SETTINGS } from './keys'
+import { HISTORY, LIBRARY, SETTINGS } from './keys'
 import { clearAll, createWriter, load, save, storageKey, type PersistedSpec } from './storage'
 
 const Counter = v.strictObject({ count: v.number() })
@@ -36,6 +36,24 @@ describe('load / save', () => {
       backupKey: 'radiolala:settings:rejete',
     })
     expect(localStorage.getItem('radiolala:settings:rejete')).toBe(raw)
+  })
+
+  it('historique v1 : temps d’écoute à zéro', () => {
+    const radio = {
+      name: 'R',
+      streamUrl: 'https://exemple.fr/r.mp3',
+      tags: [],
+      languages: [],
+      color: '#000000',
+    }
+    localStorage.setItem(
+      'radiolala:history',
+      JSON.stringify({ version: 1, data: [{ radio, playedAt: 5 }] }),
+    )
+    expect(load(HISTORY)).toEqual({
+      status: 'ok',
+      value: [{ radio, playedAt: 5, listenedSeconds: 0 }],
+    })
   })
 
   it('réglages v1 : ajoute les durées de fondu prédéfinies', () => {

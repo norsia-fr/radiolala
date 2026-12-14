@@ -11,14 +11,14 @@ import { useNoticesStore } from '@/stores/notices'
 import { usePlayerStore } from '@/stores/player'
 import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
-import { formatRelative } from '@/utils/format'
+import { formatListening, formatRelative } from '@/utils/format'
 import { useNow } from '@/utils/useNow'
 import SidePanel from './SidePanel.vue'
 
 const ui = useUiStore()
 const { panel } = storeToRefs(ui)
 const historyStore = useHistoryStore()
-const { history } = storeToRefs(historyStore)
+const { history, total } = storeToRefs(historyStore)
 const { settings } = storeToRefs(useSettingsStore())
 const libraryStore = useLibraryStore()
 const player = usePlayerStore()
@@ -29,6 +29,13 @@ const now = useNow(30_000)
 
 const playing = (entry: HistoryEntry) =>
   isActive.value && nowPlaying.value?.streamUrl === entry.radio.streamUrl
+
+/** « il y a 5 min · 1 h 05 min d'écoute » */
+function meta(entry: HistoryEntry) {
+  const listened = formatListening(entry.listenedSeconds)
+  const when = formatRelative(entry.playedAt, now.value)
+  return listened ? `${when} · ${listened} d’écoute` : when
+}
 
 function listen(entry: HistoryEntry) {
   if (playing(entry)) player.stop()
@@ -82,7 +89,10 @@ async function clearAll() {
           : 'L’historique n’est pas enregistré.'
       }}
     </p>
-    <ul v-else class="entries">
+    <p v-if="formatListening(total)" class="total">
+      Temps d’écoute total : <strong>{{ formatListening(total) }}</strong>
+    </p>
+    <ul v-if="history.length" class="entries">
       <li
         v-for="entry in history"
         :key="entry.radio.streamUrl"
@@ -97,7 +107,7 @@ async function clearAll() {
           <AppIcon :name="playing(entry) ? 'stop' : 'play'" />
           <span class="text">
             <span class="name">{{ entry.radio.name }}</span>
-            <span class="when">{{ formatRelative(entry.playedAt, now) }}</span>
+            <span class="when">{{ meta(entry) }}</span>
           </span>
         </button>
         <button
@@ -158,6 +168,15 @@ async function clearAll() {
 
 .empty :deep(svg) {
   font-size: 2.5rem;
+}
+
+.total {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.total strong {
+  color: var(--player-title);
 }
 
 .entries {

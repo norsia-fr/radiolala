@@ -141,6 +141,22 @@ describe('lecture et arrêt', () => {
     expect(m.volume).toBe(0.8)
   })
 
+  it('un arrêt sans fondu pendant le fondu coupe tout de suite', () => {
+    const engine = createEngine()
+    engine.volume = 0.8
+    engine.play(fip)
+    const m = media()
+    m.emit('playing')
+    engine.stop(60_000)
+    vi.advanceTimersByTime(1000)
+    engine.stop(500)
+    expect(engine.state.status).toBe('stopping')
+    engine.stop(0)
+    expect(engine.state.status).toBe('idle')
+    expect(m.src).toBe('')
+    expect(m.volume).toBe(0.8)
+  })
+
   it('reprend sans couper si on relance pendant le fondu', () => {
     const engine = createEngine()
     engine.volume = 0.8

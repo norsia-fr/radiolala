@@ -9,10 +9,12 @@ import type { Id } from '@/domain/common'
 import { RadioDataSchema, type RadioData } from '@/domain/library'
 import { addRadio, locate, moveItem, newItemColors, removeItem } from '@/domain/libraryOps'
 import { useDialogsStore } from '@/stores/dialogs'
+import { useHistoryStore } from '@/stores/history'
 import { useLibraryStore } from '@/stores/library'
 import { useNoticesStore } from '@/stores/notices'
 import { usePlayerStore } from '@/stores/player'
 import { useUiStore } from '@/stores/ui'
+import { formatListening } from '@/utils/format'
 import { collator, countryName, languageName } from '@/utils/names'
 import { safeUrl } from '@/utils/safeUrl'
 
@@ -24,12 +26,16 @@ const player = usePlayerStore()
 const { nowPlaying, isActive } = storeToRefs(player)
 const ui = useUiStore()
 const dialogs = useDialogsStore()
+const historyStore = useHistoryStore()
 const notices = useNoticesStore()
 const dialog = useTemplateRef<InstanceType<typeof AppDialog>>('dialog')
 
 const found = computed(() => (props.radioId ? locate(library.value, props.radioId) : undefined))
 const radio = computed(() => (found.value?.item.kind === 'radio' ? found.value.item : undefined))
 const editing = ref(props.radioId === null)
+const listened = computed(() =>
+  radio.value ? formatListening(historyStore.listenedSeconds(radio.value.streamUrl)) : '',
+)
 
 const countries = COUNTRY_CODES.map((code) => ({ code, name: countryName(code) })).sort((a, b) =>
   collator.compare(a.name, b.name),
@@ -211,6 +217,10 @@ const stream = computed(() => (radio.value ? safeUrl(radio.value.streamUrl) : un
             {{ radio.homepage }} <AppIcon name="external" />
           </a>
         </dd>
+      </template>
+      <template v-if="listened">
+        <dt>Temps d’écoute</dt>
+        <dd>{{ listened }}</dd>
       </template>
       <dt>Flux</dt>
       <dd>

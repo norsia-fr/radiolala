@@ -181,7 +181,11 @@ export class AudioEngine {
 
   stop(fadeMs = 500): void {
     const { status, buffering } = this.#state
-    if (status === 'stopping') return
+    if (status === 'stopping') {
+      // un second arrêt sans fondu coupe tout de suite (fondu de fin trop long)
+      if (fadeMs === 0) this.#halt()
+      return
+    }
     if (status === 'playing' && !buffering && fadeMs > 0 && this.#media) {
       this.#set({ status: 'stopping' })
       this.#cancelFade = fadeVolume(

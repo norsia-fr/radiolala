@@ -25,6 +25,13 @@ export const SETTINGS: PersistedSpec<typeof SettingsSchema> = {
 
 export const HISTORY: PersistedSpec<typeof HistorySchema> = {
   key: 'history',
-  version: 1,
+  version: 2,
   schema: HistorySchema,
+  migrations: {
+    // v2 : temps d'écoute cumulé
+    1: (data) =>
+      Array.isArray(data)
+        ? data.map((entry: unknown) => ({ ...(entry as object), listenedSeconds: 0 }))
+        : data,
+  },
 }

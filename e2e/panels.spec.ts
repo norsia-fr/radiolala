@@ -45,7 +45,7 @@ async function setup(page: Page, names = ['Alpha', 'Bravo'], history: unknown[] 
       localStorage.setItem('radiolala:library', lib)
       localStorage.setItem('radiolala:history', hist)
     },
-    { lib: JSON.stringify(library), hist: JSON.stringify({ version: 1, data: history }) },
+    { lib: JSON.stringify(library), hist: JSON.stringify({ version: 2, data: history }) },
   )
   const audio = wav(30)
   await page.route('https://flux.exemple.test/**', (route) =>
@@ -123,10 +123,15 @@ test('historique : réécouter hors liste, ajouter, retirer en deux temps, vider
   page,
 }) => {
   const { kind, id, ...outside } = radio('Ailleurs')
-  const { errors } = await setup(page, ['Alpha'], [{ radio: outside, playedAt: Date.now() - 3e5 }])
+  const { errors } = await setup(
+    page,
+    ['Alpha'],
+    [{ radio: outside, playedAt: Date.now() - 3e5, listenedSeconds: 3900 }],
+  )
   await page.getByRole('button', { name: 'Historique' }).click()
   const panel = historyPanel(page)
-  await expect(panel.getByText('il y a 5 min')).toBeVisible()
+  await expect(panel.getByText('il y a 5 min · 1 h 05 min d’écoute')).toBeVisible()
+  await expect(panel.getByText('Temps d’écoute total : 1 h 05 min')).toBeVisible()
 
   await panel.getByRole('button', { name: 'Écouter Ailleurs' }).click()
   await expect(status(page)).toContainText('En écoute')
@@ -155,6 +160,22 @@ test('historique : réécouter hors liste, ajouter, retirer en deux temps, vider
   await expect(panel.getByText('Les radios que vous écoutez apparaîtront ici.')).toBeVisible()
   await expect(panel.getByRole('button', { name: 'Vider' })).toHaveCount(0)
   expect(errors).toEqual([])
+})
+
+test('le temps d’écoute est compté et affiché', async ({ page }) => {
+  const { kind, id, ...alpha } = radio('Alpha')
+  await setup(page, ['Alpha'], [{ radio: alpha, playedAt: Date.now() - 1e6, listenedSeconds: 57 }])
+  await page.locator('.row-main', { hasText: 'Alpha' }).click()
+  await expect(page.getByRole('status').first()).toHaveText('En écoute')
+  await page.waitForTimeout(3500)
+  await page.getByRole('button', { name: 'Arrêt', exact: true }).click()
+  await page.getByRole('button', { name: 'Historique' }).click()
+  await expect(historyPanel(page).getByText(/à l’instant · 1 min d’écoute/)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Fiche de Alpha' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Alpha' })
+  await expect(sheet.getByText('Temps d’écoute')).toBeVisible()
+  await expect(sheet.getByText('1 min', { exact: true })).toBeVisible()
 })
 
 test.describe('au doigt', () => {

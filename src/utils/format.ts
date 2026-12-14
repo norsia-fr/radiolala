@@ -38,3 +38,11 @@ export function formatRelative(timestamp: number, now = Date.now()): string {
     date.getFullYear() === today.getFullYear() ? dayMonth.format(date) : fullDate.format(date)
   return `${day} ${time}`
 }
+
+/** temps d'écoute : « 12 min », « 1 h 05 min » (en dessous d'une minute : chaîne vide) */
+export function formatListening(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60)
+  if (minutes < 1) return ''
+  if (minutes < 60) return `${String(minutes)} min`
+  return `${String(Math.floor(minutes / 60))} h ${pad(minutes % 60)} min`
+}

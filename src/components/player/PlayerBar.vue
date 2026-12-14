@@ -28,16 +28,14 @@ const canPause = computed(() => status.value === 'playing' && !state.value.live)
 const canPlay = computed(
   () => nowPlaying.value !== null && ['idle', 'paused', 'error', 'stopping'].includes(status.value),
 )
-const showStop = computed(() => isActive.value || status.value === 'paused')
+// Pendant le fondu d'arrêt, Arrêt reste là pour couper tout de suite.
+const showStop = computed(() => isActive.value || ['paused', 'stopping'].includes(status.value))
 
-const elapsed = computed(() => {
-  const current = now.value
-  const { startedAt, live } = state.value
-  if (!live) return player.currentTime()
-  return startedAt === null ? 0 : (current - startedAt) / 1000
-})
+function onStop() {
+  player.stop(status.value === 'stopping' ? 0 : undefined)
+}
 
-/** état annoncé aux lecteurs d'écran (sans la durée, qui change chaque seconde) */
+/** état annoncé aux lecteurs d'écran */
 const stateLabel = computed(() => {
   const { buffering, attempt, failure } = state.value
   switch (status.value) {
@@ -59,12 +57,13 @@ const stateLabel = computed(() => {
       return nowPlaying.value ? 'À l’arrêt' : 'Choisissez une radio'
   }
 })
-/** en écoute ou en pause : une icône et la durée suffisent */
-const timed = computed(
-  () => (status.value === 'playing' && !state.value.buffering) || status.value === 'paused',
-)
-/** à l'arrêt avec une radio choisie, le bouton Lecture dit déjà tout */
-const showLabel = computed(() => !timed.value && !(status.value === 'idle' && nowPlaying.value))
+/** affiché seulement s'il apprend quelque chose : en écoute, en pause ou à l'arrêt, les boutons
+ * et le titre suffisent */
+const showLabel = computed(() => {
+  if (status.value === 'playing') return state.value.buffering
+  if (status.value === 'paused') return false
+  return !(status.value === 'idle' && nowPlaying.value)
+})
 
 /** barre dépliée sous le player (une seule à la fois) */
 const drawer = ref<'volume' | 'sleep' | null>(null)
@@ -122,51 +121,64 @@ function onPlay() {
           <AppIcon name="options" />
           <span v-if="needRefresh" class="badge" aria-hidden="true"></span>
         </button>
-        <p class="status">
-          <span role="status" :class="{ 'visually-hidden': !showLabel }">{{ stateLabel }}</span>
-          <span v-if="timed" class="elapsed" aria-hidden="true">
-            <AppIcon :name="status === 'paused' ? 'pause' : 'play'" />
-            {{ formatDuration(elapsed) }}
-          </span>
-        </p>
-        <button
-          v-if="canSleep"
-          id="sleep-button"
-          type="button"
-          class="icon-button sleep-button"
-          :class="{ active: drawer === 'sleep', armed: sleepEndsAt !== null }"
-          aria-label="Arrêt programmé"
-          :title="sleepEndsAt ? `Arrêt à ${formatClock(sleepEndsAt)}` : 'Arrêt programmé'"
-          aria-controls="sleep-drawer"
-          :aria-expanded="drawer === 'sleep'"
-          @click="toggleDrawer('sleep')"
-        >
-          <AppIcon name="hourglass" />
-          <span v-if="sleepEndsAt" class="countdown">{{ formatDuration(sleepRemaining) }}</span>
-        </button>
-        <button
-          id="volume-button"
-          type="button"
-          class="icon-button panel-button volume-button"
-          :class="{ active: drawer === 'volume' }"
-          aria-label="Volume"
-          title="Volume"
-          aria-controls="volume-drawer"
-          :aria-expanded="drawer === 'volume'"
-          @click="toggleDrawer('volume')"
-        >
-          <AppIcon :name="settings.volume === 0 ? 'mute' : 'volume'" />
-        </button>
-        <button
-          type="button"
-          class="icon-button panel-button"
-          aria-label="Historique"
-          title="Historique"
-          :aria-expanded="panel === 'history'"
-          @click="ui.togglePanel('history')"
-        >
-          <AppIcon name="history" />
-        </button>
+        <div class="center">
+          <p class="status">
+            <span role="status" :class="{ 'visually-hidden': !showLabel }">{{ stateLabel }}</span>
+          </p>
+          <button
+            v-if="sleepEndsAt"
+            id="sleep-button"
+            type="button"
+            class="icon-button countdown"
+            :class="{ active: drawer === 'sleep' }"
+            :aria-label="`Arrêt programmé à ${formatClock(sleepEndsAt)}`"
+            aria-controls="sleep-drawer"
+            :aria-expanded="drawer === 'sleep'"
+            @click="toggleDrawer('sleep')"
+          >
+            <AppIcon name="hourglass" />
+            <span aria-hidden="true">{{ formatDuration(sleepRemaining) }}</span>
+          </button>
+        </div>
+        <div class="right">
+          <button
+            v-if="canSleep && !sleepEndsAt"
+            id="sleep-button"
+            type="button"
+            class="icon-button panel-button sleep-button"
+            :class="{ active: drawer === 'sleep' }"
+            aria-label="Arrêt programmé"
+            title="Arrêt programmé"
+            aria-controls="sleep-drawer"
+            :aria-expanded="drawer === 'sleep'"
+            @click="toggleDrawer('sleep')"
+          >
+            <AppIcon name="hourglass" />
+          </button>
+          <button
+            id="volume-button"
+            type="button"
+            class="icon-button panel-button volume-button"
+            :class="{ active: drawer === 'volume' }"
+            aria-label="Volume"
+            title="Volume"
+            aria-controls="volume-drawer"
+            :aria-expanded="drawer === 'volume'"
+            @click="toggleDrawer('volume')"
+          >
+            <AppIcon :name="settings.volume === 0 ? 'mute' : 'volume'" />
+          </button>
+          <button
+            type="button"
+            class="icon-button panel-button"
+            aria-label="Historique"
+            title="Historique"
+            :aria-expanded="panel === 'history'"
+            @click="ui.togglePanel('history')"
+          >
+            <AppIcon name="history" />
+          </button>
+        </div>
       </div>
 
       <h1 class="title">
@@ -208,13 +220,7 @@ function onPlay() {
         <button v-else-if="canPlay" type="button" class="play" aria-label="Lecture" @click="onPlay">
           <AppIcon name="play" />
         </button>
-        <button
-          v-if="showStop"
-          type="button"
-          class="stop"
-          aria-label="Arrêt"
-          @click="player.stop()"
-        >
+        <button v-if="showStop" type="button" class="stop" aria-label="Arrêt" @click="onStop">
           <AppIcon name="stop" />
         </button>
       </div>
@@ -263,10 +269,30 @@ function onPlay() {
 }
 
 .top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.top > .panel-button {
+  justify-self: start;
+}
+
+.center {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  text-align: center;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
 }
 
 .panel-button {
@@ -328,28 +354,44 @@ function onPlay() {
   }
 }
 
-.elapsed {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.sleep-button {
-  font-size: 1rem;
-}
-
-.sleep-button.active,
-.sleep-button.armed {
+.sleep-button.active {
   color: var(--player-title);
 }
 
 .countdown {
-  font-size: 0.9rem;
+  gap: 0.4rem;
+  color: var(--player-title);
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
-.volume-button {
-  margin-left: auto;
+.countdown.active {
+  background: color-mix(in oklch, currentColor 15%, transparent);
+}
+
+/* le sablier se retourne de temps en temps */
+.countdown :deep(svg) {
+  animation: flip 12s ease-in-out infinite;
+}
+
+@keyframes flip {
+  0%,
+  45% {
+    transform: rotate(0);
+  }
+  50%,
+  95% {
+    transform: rotate(180deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown :deep(svg) {
+    animation: none;
+  }
 }
 
 .status {

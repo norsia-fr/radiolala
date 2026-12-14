@@ -125,26 +125,3 @@ footer {
   font-size: 0.85rem;
 }
 </style>
-
-<style>
-/* grand écran : la page se décale au lieu de passer sous le panneau */
-@media (min-width: 75rem) {
-  body {
-    transition: padding 0.25s ease;
-  }
-
-  body:has(.side-panel.left.open) {
-    padding-left: 24rem;
-  }
-
-  body:has(.side-panel.right.open) {
-    padding-right: 24rem;
-  }
-}
-
-@media (min-width: 75rem) and (prefers-reduced-motion: reduce) {
-  body {
-    transition: none;
-  }
-}
-</style>

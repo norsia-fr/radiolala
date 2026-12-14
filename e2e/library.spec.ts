@@ -204,6 +204,7 @@ test('playlists : dupliquer (copie indépendante), fusionner, supprimer', async 
   await sheet.getByRole('button', { name: 'Afficher' }).click()
   await expect(sheet.locator('li.active')).toContainText('Copie de Tests')
   await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
   await page.getByRole('button', { name: 'Fiche de Alpha' }).click()
   await page.getByRole('button', { name: 'Supprimer' }).click()
   await page

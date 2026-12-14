@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readableTextColor } from './color'
-import { formatDuration, formatRelative } from './format'
+import { formatDuration, formatListening, formatRelative } from './format'
 
 describe('formatDuration', () => {
   it.each([
@@ -29,6 +29,18 @@ describe('formatRelative', () => {
     [at(2025, 2, 3, 18, 0), '03/03/2025 18:00'],
   ])('%s → %s', (timestamp, expected) => {
     expect(formatRelative(timestamp, now)).toBe(expected)
+  })
+})
+
+describe('formatListening', () => {
+  it.each([
+    [59, ''],
+    [60, '1 min'],
+    [3599, '59 min'],
+    [3900, '1 h 05 min'],
+    [90_000, '25 h 00 min'],
+  ])('%s s → %s', (seconds, expected) => {
+    expect(formatListening(seconds)).toBe(expected)
   })
 })
 

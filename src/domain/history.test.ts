@@ -2,7 +2,14 @@ import * as v from 'valibot'
 import { describe, expect, it } from 'vitest'
 import { reactive } from 'vue'
 import { newId } from './common'
-import { HISTORY_MAX, HistorySchema, recordPlay, type History } from './history'
+import {
+  HISTORY_MAX,
+  HistorySchema,
+  addListening,
+  recordPlay,
+  totalListening,
+  type History,
+} from './history'
 import type { Radio } from './library'
 
 const radio = (n: number, volume?: number): Radio => ({
@@ -34,6 +41,18 @@ describe('recordPlay', () => {
     history = recordPlay(history, { ...a, id: newId() }, 3)
     expect(history.map((e) => e.radio.name)).toEqual(['Radio 1', 'Radio 2'])
     expect(history[0]?.playedAt).toBe(3)
+  })
+
+  it('garde le temps d’écoute cumulé quand la radio remonte en tête', () => {
+    const a = radio(1)
+    let history = recordPlay([], a, 1)
+    history = addListening(history, a.streamUrl, 90)
+    history = recordPlay(history, radio(2), 2)
+    history = addListening(history, a.streamUrl, 30.4)
+    history = addListening(history, 'https://ailleurs.fr/x.mp3', 50)
+    history = recordPlay(history, a, 3)
+    expect(history.map((e) => e.listenedSeconds)).toEqual([120, 0])
+    expect(totalListening(history)).toBe(120)
   })
 
   it('accepte une radio réactive (Proxy de Vue)', () => {
