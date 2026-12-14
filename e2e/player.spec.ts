@@ -111,12 +111,16 @@ test('un flux absent est signalé après une nouvelle tentative', async ({ page 
 test('le volume et son cadenas sont mémorisés', async ({ page }) => {
   await setup(page)
   await row(page, 'Radio Test').click()
-  await page.getByRole('slider', { name: 'Volume' }).fill('30')
+  const slider = page.getByRole('slider', { name: 'Volume' })
+  await expect(slider).toBeHidden()
+  await page.getByRole('button', { name: 'Volume' }).click()
+  await slider.fill('30')
   await page.getByRole('button', { name: 'Mémoriser ce volume pour cette radio' }).click()
   await page.getByRole('slider', { name: 'Volume' }).fill('80')
   await page.getByRole('button', { name: 'Arrêt', exact: true }).click()
 
   await page.reload()
+  await page.getByRole('button', { name: 'Volume' }).click()
   await expect(page.getByRole('slider', { name: 'Volume' })).toHaveValue('80')
   await row(page, 'Radio Test').click()
   await expect(page.getByRole('slider', { name: 'Volume' })).toHaveValue('80')

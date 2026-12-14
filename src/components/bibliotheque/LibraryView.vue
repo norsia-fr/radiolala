@@ -37,7 +37,7 @@ function onDrop(id: Id, { targetId, position }: DropIndicator) {
 
 const dnd = useDragAndDrop({
   onDrop,
-  topInset: () => document.querySelector('.player')?.getBoundingClientRect().bottom ?? 0,
+  topInset: () => document.querySelector('.player-bar')?.getBoundingClientRect().bottom ?? 0,
   bottomInset: () =>
     document.querySelector('.reorganize-bar')?.getBoundingClientRect().top ?? window.innerHeight,
 })

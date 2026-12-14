@@ -18,7 +18,6 @@ function onInput(event: Event) {
 
 <template>
   <div class="volume">
-    <AppIcon :name="percent === 0 ? 'mute' : 'volume'" />
     <input
       type="range"
       min="0"
@@ -29,7 +28,7 @@ function onInput(event: Event) {
       :aria-valuetext="`${percent} %`"
       @input="onInput"
     />
-    <span class="value" aria-hidden="true">{{ percent }}</span>
+    <span class="value" aria-hidden="true">{{ percent }} %</span>
     <button
       v-if="currentRadio && !preview"
       type="button"
@@ -51,16 +50,18 @@ function onInput(event: Event) {
 .volume {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
 }
 
 input {
-  width: clamp(5rem, 20vw, 9rem);
+  flex: 1;
+  min-width: 0;
   accent-color: var(--player-title);
 }
 
 .value {
-  min-width: 2ch;
+  min-width: 5ch;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
