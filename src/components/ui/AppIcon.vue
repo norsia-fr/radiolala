@@ -13,6 +13,15 @@ export type IconName =
   | 'external'
   | 'close'
   | 'plus'
+  | 'info'
+  | 'grip'
+  | 'chevron'
+  | 'folder-plus'
+  | 'sort'
+  | 'move'
+  | 'edit'
+  | 'trash'
+  | 'list'
 
 interface Shape {
   d: string
@@ -40,6 +49,25 @@ const ICONS: Record<IconName, Shape[]> = {
   external: [{ d: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5' }],
   close: [{ d: 'M6 6l12 12M18 6L6 18' }],
   plus: [{ d: 'M12 5v14M5 12h14' }],
+  info: [{ d: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5' }, { d: 'M12 7.2v.1' }],
+  grip: [
+    {
+      d: 'M9 5.5a1.5 1.5 0 1 0 0 .1zM15 5.5a1.5 1.5 0 1 0 0 .1zM9 12a1.5 1.5 0 1 0 0 .1zM15 12a1.5 1.5 0 1 0 0 .1zM9 18.5a1.5 1.5 0 1 0 0 .1zM15 18.5a1.5 1.5 0 1 0 0 .1z',
+      fill: true,
+    },
+  ],
+  chevron: [{ d: 'M9 6l6 6-6 6' }],
+  'folder-plus': [
+    {
+      d: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z',
+    },
+    { d: 'M12 11v6M9 14h6' },
+  ],
+  sort: [{ d: 'M7 4v16M3.5 16.5L7 20l3.5-3.5M14 6h7M14 12h5M14 18h3' }],
+  move: [{ d: 'M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18' }],
+  edit: [{ d: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4' }],
+  trash: [{ d: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3' }],
+  list: [{ d: 'M8 6h13M8 12h13M8 18h13M3.5 6h.1M3.5 12h.1M3.5 18h.1' }],
 }
 
 const props = defineProps<{ name: IconName }>()

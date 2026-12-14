@@ -1,0 +1,88 @@
+<script setup lang="ts">
+import { storeToRefs } from 'pinia'
+import { computed, inject } from 'vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import type { Folder } from '@/domain/library'
+import { useUiStore } from '@/stores/ui'
+import { readableTextColor } from '@/utils/color'
+import { DND } from './dnd'
+import RadioRow from './RadioRow.vue'
+
+const props = defineProps<{ folder: Folder }>()
+
+const ui = useUiStore()
+const { reorganizing } = storeToRefs(ui)
+const dnd = inject(DND)
+
+const open = computed(() => ui.openFolders.has(props.folder.id))
+const drop = computed(() =>
+  dnd?.indicator.value?.targetId === props.folder.id ? dnd.indicator.value.position : null,
+)
+const colors = computed(() => ({
+  backgroundColor: props.folder.color,
+  color: props.folder.nameColor ?? readableTextColor(props.folder.color),
+}))
+const tint = computed(() => ({
+  backgroundColor: `color-mix(in oklch, ${props.folder.color} 22%, var(--page-bg))`,
+}))
+
+function onKeyDown(event: KeyboardEvent) {
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+  event.preventDefault()
+  dnd?.shift(props.folder.id, event.key === 'ArrowUp' ? -1 : 1)
+}
+</script>
+
+<template>
+  <li
+    class="folder-block"
+    :class="{
+      dragged: dnd?.dragging.value?.id === folder.id,
+      'drop-before': drop === 'before',
+      'drop-after': drop === 'after',
+    }"
+  >
+    <div
+      class="row folder"
+      :class="{ 'drop-into': drop === 'into' }"
+      :style="colors"
+      :data-id="folder.id"
+      data-kind="folder"
+      data-parent=""
+    >
+      <button
+        v-if="!reorganizing"
+        type="button"
+        class="row-icon"
+        :aria-label="`Fiche du dossier ${folder.name}`"
+        @click="ui.sheet = { kind: 'item', id: folder.id }"
+      >
+        <AppIcon name="info" />
+      </button>
+      <button
+        type="button"
+        class="row-main"
+        :aria-expanded="open"
+        @click="ui.toggleFolder(folder.id)"
+      >
+        <AppIcon name="chevron" class="chevron" :class="{ open }" />
+        {{ folder.name }}
+        <span class="count">({{ folder.radios.length }})</span>
+      </button>
+      <button
+        v-if="reorganizing && dnd"
+        type="button"
+        class="grip"
+        :aria-label="`Déplacer le dossier ${folder.name} (flèches haut et bas)`"
+        @pointerdown="dnd.onPointerDown($event, folder.id, 'folder')"
+        @keydown="onKeyDown"
+      >
+        <AppIcon name="grip" />
+      </button>
+    </div>
+    <ul v-if="open" class="children" :style="tint">
+      <RadioRow v-for="radio in folder.radios" :key="radio.id" :radio :parent-id="folder.id" />
+      <li v-if="folder.radios.length === 0" class="empty">Dossier vide</li>
+    </ul>
+  </li>
+</template>

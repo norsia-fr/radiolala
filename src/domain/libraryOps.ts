@@ -1,0 +1,205 @@
+// Opérations sur la bibliothèque. Elles modifient les objets en place (ce sont les données
+// réactives des stores) et ne touchent qu'aux données : rien ici ne dépend de Vue.
+import { collator, countryName, languageName } from '@/utils/names'
+import { cloneData, newId, type Id } from './common'
+import {
+  radiosOf,
+  type Folder,
+  type Library,
+  type LibraryItem,
+  type Playlist,
+  type Radio,
+  type RadioData,
+} from './library'
+
+export interface Located {
+  playlist: Playlist
+  folder?: Folder
+  /** liste qui contient l'élément : les éléments de la playlist ou les radios du dossier */
+  list: LibraryItem[]
+  index: number
+  item: LibraryItem
+}
+
+export function locate(library: Library, id: Id): Located | undefined {
+  for (const playlist of library.playlists) {
+    for (const [index, item] of playlist.items.entries()) {
+      if (item.id === id) return { playlist, list: playlist.items, index, item }
+      if (item.kind === 'folder') {
+        const childIndex = item.radios.findIndex((radio) => radio.id === id)
+        const child = item.radios[childIndex]
+        if (child) {
+          return { playlist, folder: item, list: item.radios, index: childIndex, item: child }
+        }
+      }
+    }
+  }
+  return undefined
+}
+
+export function findPlaylist(library: Library, id: Id): Playlist | undefined {
+  return library.playlists.find((playlist) => playlist.id === id)
+}
+
+export function radioCount(playlist: Playlist): number {
+  return playlist.items.reduce((n, item) => n + (item.kind === 'radio' ? 1 : item.radios.length), 0)
+}
+
+const FALLBACK_COLOR = '#0d6efd'
+
+/** couleurs d'un nouvel élément : celles du dernier élément de premier niveau */
+export function newItemColors(playlist: Playlist): { color: string; nameColor?: string } {
+  const last = playlist.items.at(-1)
+  if (!last) return { color: FALLBACK_COLOR }
+  return last.nameColor ? { color: last.color, nameColor: last.nameColor } : { color: last.color }
+}
+
+export function addRadio(playlist: Playlist, data: RadioData, folderId?: Id | null): Radio {
+  const radio: Radio = { ...cloneData(data), kind: 'radio', id: newId() }
+  const folder = folderId
+    ? playlist.items.find((item): item is Folder => item.kind === 'folder' && item.id === folderId)
+    : undefined
+  if (folder) folder.radios.push(radio)
+  else playlist.items.push(radio)
+  return radio
+}
+
+export function addFolder(
+  playlist: Playlist,
+  data: Pick<Folder, 'name' | 'color' | 'nameColor' | 'description'>,
+): Folder {
+  const folder: Folder = { ...cloneData(data), kind: 'folder', id: newId(), radios: [] }
+  playlist.items.push(folder)
+  return folder
+}
+
+/** supprime une radio ou un dossier ; les radios d'un dossier peuvent être gardées à sa place */
+export function removeItem(library: Library, id: Id, { keepFolderRadios = false } = {}): boolean {
+  const found = locate(library, id)
+  if (!found) return false
+  const { list, index, item } = found
+  if (item.kind === 'folder' && keepFolderRadios) list.splice(index, 1, ...item.radios)
+  else list.splice(index, 1)
+  return true
+}
+
+export interface MoveTarget {
+  playlistId: Id
+  /** dossier d'arrivée, ou null pour le premier niveau */
+  folderId: Id | null
+  /** élément devant lequel insérer, ou null pour placer à la fin */
+  beforeId: Id | null
+}
+
+export function moveItem(library: Library, id: Id, target: MoveTarget): boolean {
+  const found = locate(library, id)
+  const playlist = findPlaylist(library, target.playlistId)
+  if (!found || !playlist || target.beforeId === id) return false
+  const { item } = found
+  if (target.folderId === item.id) return false
+
+  let destination: LibraryItem[] = playlist.items
+  if (target.folderId !== null) {
+    if (item.kind === 'folder') return false
+    const folder = playlist.items.find((i) => i.kind === 'folder' && i.id === target.folderId)
+    if (folder?.kind !== 'folder') return false
+    destination = folder.radios
+  }
+  if (target.beforeId !== null && !destination.some((i) => i.id === target.beforeId)) return false
+
+  found.list.splice(found.index, 1)
+  const index =
+    target.beforeId === null
+      ? destination.length
+      : destination.findIndex((i) => i.id === target.beforeId)
+  destination.splice(index, 0, item)
+  return true
+}
+
+/** déplace d'un cran vers le haut ou le bas, dans la même liste (clavier) */
+export function shiftItem(library: Library, id: Id, offset: -1 | 1): boolean {
+  const found = locate(library, id)
+  if (!found) return false
+  const { list, index, item } = found
+  const target = index + offset
+  if (target < 0 || target >= list.length) return false
+  list.splice(index, 1)
+  list.splice(target, 0, item)
+  return true
+}
+
+export type SortKey = 'name' | 'country' | 'language' | 'genre'
+
+const sortValue: Record<SortKey, (radio: Radio) => string> = {
+  name: (radio) => radio.name,
+  country: (radio) => (radio.country ? countryName(radio.country) : ''),
+  language: (radio) => (radio.languages[0] ? languageName(radio.languages[0]) : ''),
+  genre: (radio) => radio.tags[0] ?? '',
+}
+
+function compareRadios(key: SortKey) {
+  return (a: Radio, b: Radio) => {
+    const va = sortValue[key](a)
+    const vb = sortValue[key](b)
+    if (va !== vb) {
+      if (va === '') return 1
+      if (vb === '') return -1
+      const byKey = collator.compare(va, vb)
+      if (byKey !== 0) return byKey
+    }
+    return collator.compare(a.name, b.name)
+  }
+}
+
+/** tri : les dossiers d'abord (par nom), puis les radios ; les radios d'un dossier y sont triées */
+export function sortPlaylist(playlist: Playlist, key: SortKey): void {
+  const compare = compareRadios(key)
+  const folders = playlist.items.filter((item): item is Folder => item.kind === 'folder')
+  const radios = playlist.items.filter((item): item is Radio => item.kind === 'radio')
+  folders.sort((a, b) => collator.compare(a.name, b.name))
+  for (const folder of folders) folder.radios.sort(compare)
+  playlist.items.splice(0, playlist.items.length, ...folders, ...radios.sort(compare))
+}
+
+export function removePlaylist(library: Library, id: Id): boolean {
+  if (id === library.activePlaylistId) return false
+  const index = library.playlists.findIndex((playlist) => playlist.id === id)
+  if (index === -1) return false
+  library.playlists.splice(index, 1)
+  return true
+}
+
+/** ajoute à `target` les radios de `source` qu'elle n'a pas déjà (même adresse de flux) */
+export function mergePlaylist(
+  target: Playlist,
+  source: Playlist,
+): { added: number; skipped: number } {
+  const known = new Set(Array.from(radiosOf(target), ({ radio }) => radio.streamUrl))
+  let added = 0
+  let skipped = 0
+  const fresh = (radio: Radio): Radio | undefined => {
+    if (known.has(radio.streamUrl)) {
+      skipped++
+      return undefined
+    }
+    known.add(radio.streamUrl)
+    added++
+    return { ...cloneData(radio), id: newId() }
+  }
+
+  for (const item of source.items) {
+    if (item.kind === 'radio') {
+      const radio = fresh(item)
+      if (radio) target.items.push(radio)
+      continue
+    }
+    const radios = item.radios.map(fresh).filter((radio) => radio !== undefined)
+    if (radios.length === 0) continue
+    const sameName = target.items.find(
+      (i): i is Folder => i.kind === 'folder' && collator.compare(i.name, item.name) === 0,
+    )
+    if (sameName) sameName.radios.push(...radios)
+    else target.items.push({ ...cloneData(item), id: newId(), radios })
+  }
+  return { added, skipped }
+}

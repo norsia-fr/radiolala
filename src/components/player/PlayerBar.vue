@@ -3,6 +3,7 @@ import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { usePlayerStore } from '@/stores/player'
+import { useUiStore } from '@/stores/ui'
 import { formatDuration } from '@/utils/format'
 import { safeUrl } from '@/utils/safeUrl'
 import { useNow } from '@/utils/useNow'
@@ -10,6 +11,7 @@ import SleepTimer from './SleepTimer.vue'
 import VolumeControl from './VolumeControl.vue'
 
 const player = usePlayerStore()
+const ui = useUiStore()
 const { state, currentRadio, isActive, sleepEndsAt } = storeToRefs(player)
 const now = useNow()
 
@@ -66,7 +68,17 @@ function onPlay() {
       <VolumeControl />
     </div>
 
-    <h1 class="title">{{ currentRadio?.name ?? 'Radiolala' }}</h1>
+    <h1 class="title">
+      <button
+        v-if="currentRadio"
+        type="button"
+        :title="`Afficher ${currentRadio.name} dans la liste`"
+        @click="ui.reveal(currentRadio.id)"
+      >
+        {{ currentRadio.name }}
+      </button>
+      <template v-else>Radiolala</template>
+    </h1>
 
     <p v-if="status === 'error'" class="error">
       <template v-if="fallbackUrl">
@@ -135,6 +147,16 @@ function onPlay() {
   font-size: var(--player-font-size);
   font-weight: 600;
   line-height: 1.2;
+}
+
+.title button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .is-paused .title {

@@ -59,3 +59,74 @@ input {
 .text-button:hover {
   background: color-mix(in oklch, currentColor 15%, transparent);
 }
+
+.text-button.primary {
+  border-color: var(--player-title);
+  background: var(--player-title);
+  color: #000;
+}
+
+.text-button.danger {
+  border-color: var(--stop-bg);
+  background: var(--stop-bg);
+  color: var(--stop-fg);
+}
+
+.text-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.8rem;
+  font-size: 0.9rem;
+}
+
+.field input:not([type='color'], [type='radio'], [type='checkbox']),
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid color-mix(in oklch, currentColor 35%, transparent);
+  border-radius: 0.4rem;
+  background: color-mix(in oklch, var(--page-bg) 70%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.field .error {
+  color: #ff8a8a;
+  font-size: 0.85rem;
+}
+
+input[type='color'] {
+  width: 3rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.drag-clone {
+  position: fixed;
+  z-index: 100;
+  margin: 0;
+  list-style: none;
+  pointer-events: none;
+  opacity: 0.92;
+  box-shadow: 0 0.6rem 1.4rem rgb(0 0 0 / 0.6);
+  rotate: -1.2deg;
+}

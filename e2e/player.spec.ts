@@ -33,6 +33,8 @@ const radio = (name: string, streamUrl: string) => ({
   color: '#0d6efd',
 })
 
+const row = (page: Page, name: string) => page.locator('.row-main', { hasText: name })
+
 async function setup(page: Page) {
   const ok = radio('Radio Test', 'https://flux.exemple.test/ok.wav')
   const broken = radio('Radio Muette', 'https://flux.exemple.test/absent.mp3')
@@ -72,7 +74,7 @@ test('lecture, arrêt avec fondu, reprise de la dernière radio', async ({ page 
   const { errors } = await setup(page)
   const status = page.getByRole('status').first()
 
-  await page.getByRole('button', { name: 'Radio Test' }).click()
+  await row(page, 'Radio Test').click()
   await expect(status).toContainText('En écoute')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Radio Test')
   expect(await page.evaluate(() => navigator.mediaSession.metadata?.title)).toBe('Radio Test')
@@ -90,7 +92,7 @@ test('lecture, arrêt avec fondu, reprise de la dernière radio', async ({ page 
 test('un clic sur la radio en cours l’arrête', async ({ page }) => {
   await setup(page)
   const status = page.getByRole('status').first()
-  const button = page.getByRole('button', { name: 'Radio Test' })
+  const button = row(page, 'Radio Test')
   await button.click()
   await expect(status).toContainText('En écoute')
   await button.click()
@@ -99,7 +101,7 @@ test('un clic sur la radio en cours l’arrête', async ({ page }) => {
 
 test('un flux absent est signalé après une nouvelle tentative', async ({ page }) => {
   await setup(page)
-  await page.getByRole('button', { name: 'Radio Muette' }).click()
+  await row(page, 'Radio Muette').click()
   await expect(page.getByRole('status').first()).toHaveText('Flux indisponible', {
     timeout: 10_000,
   })
@@ -108,7 +110,7 @@ test('un flux absent est signalé après une nouvelle tentative', async ({ page 
 
 test('le volume et son cadenas sont mémorisés', async ({ page }) => {
   await setup(page)
-  await page.getByRole('button', { name: 'Radio Test' }).click()
+  await row(page, 'Radio Test').click()
   await page.getByRole('slider', { name: 'Volume' }).fill('30')
   await page.getByRole('button', { name: 'Mémoriser ce volume pour cette radio' }).click()
   await page.getByRole('slider', { name: 'Volume' }).fill('80')
@@ -116,7 +118,7 @@ test('le volume et son cadenas sont mémorisés', async ({ page }) => {
 
   await page.reload()
   await expect(page.getByRole('slider', { name: 'Volume' })).toHaveValue('80')
-  await page.getByRole('button', { name: 'Radio Test' }).click()
+  await row(page, 'Radio Test').click()
   await expect(page.getByRole('slider', { name: 'Volume' })).toHaveValue('80')
   const stored = await page.evaluate(() => localStorage.getItem('radiolala:library'))
   expect(stored).toContain('"volume":0.8')
@@ -124,7 +126,7 @@ test('le volume et son cadenas sont mémorisés', async ({ page }) => {
 
 test('minuteur d’arrêt', async ({ page }) => {
   await setup(page)
-  await page.getByRole('button', { name: 'Radio Test' }).click()
+  await row(page, 'Radio Test').click()
   await page.getByRole('button', { name: 'Minuteur d’arrêt' }).click()
   await page.getByRole('button', { name: '15 min', exact: true }).click()
   await expect(page.getByText(/Arrêt prévu à \d\d:\d\d/)).toBeVisible()

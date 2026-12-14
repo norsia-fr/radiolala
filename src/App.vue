@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useRegisterSW } from 'virtual:pwa-register/vue'
-import ProvisionalList from '@/components/bibliotheque/ProvisionalList.vue'
+import LibraryView from '@/components/bibliotheque/LibraryView.vue'
 import PlayerBar from '@/components/player/PlayerBar.vue'
+import DialogHost from '@/components/ui/DialogHost.vue'
 import NoticeArea from '@/components/ui/NoticeArea.vue'
 
 const version = __APP_VERSION__
@@ -11,7 +12,7 @@ const { needRefresh, updateServiceWorker } = useRegisterSW()
 <template>
   <PlayerBar />
   <main>
-    <ProvisionalList />
+    <LibraryView />
   </main>
   <footer>
     Radiolala {{ version }}
@@ -20,6 +21,7 @@ const { needRefresh, updateServiceWorker } = useRegisterSW()
     </button>
   </footer>
   <NoticeArea />
+  <DialogHost />
 </template>
 
 <style scoped>
