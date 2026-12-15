@@ -1,4 +1,5 @@
 import { AppearanceSchema } from '@/domain/appearance'
+import { newId } from '@/domain/common'
 import { HistorySchema } from '@/domain/history'
 import { LibrarySchema } from '@/domain/library'
 import { SettingsSchema } from '@/domain/settings'
@@ -39,7 +40,7 @@ export const HISTORY: PersistedSpec<typeof HistorySchema> = {
 
 export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
   key: 'appearance',
-  version: 2,
+  version: 3,
   schema: AppearanceSchema,
   migrations: {
     // v2 : le dégradé a un sens (oui → vers le bas)
@@ -51,6 +52,29 @@ export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
         }
       }
       return data
+    },
+    // v3 : thèmes et palettes de radios remplacés par des palettes complètes et des styles ;
+    // un thème personnel devient une palette et un style
+    2: (data) => {
+      const old = data as {
+        colors?: unknown
+        themes?: { id: string; name: string; colors: unknown; shape: unknown; palette: unknown }[]
+        palettes?: { id: string; name: string; colors: unknown }[]
+      }
+      const { themes = [], palettes = [], ...rest } = old
+      return {
+        ...rest,
+        palettes: [
+          ...themes.map((t) => ({ id: t.id, name: t.name, colors: t.colors, radios: t.palette })),
+          ...palettes.map((p) => ({
+            id: p.id,
+            name: p.name,
+            colors: old.colors,
+            radios: p.colors,
+          })),
+        ],
+        styles: themes.map((t) => ({ id: newId(), name: t.name, shape: t.shape })),
+      }
     },
   },
 }

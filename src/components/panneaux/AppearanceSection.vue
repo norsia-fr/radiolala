@@ -2,29 +2,18 @@
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 import SegmentedChoice, { type Choice } from '@/components/ui/SegmentedChoice.vue'
-import ListColorsSection from './ListColorsSection.vue'
-import ThemesSection from './ThemesSection.vue'
-import { FONTS, type FontName, type Gradient, type UiColors } from '@/domain/appearance'
+import { FONTS, type FontName, type Gradient } from '@/domain/appearance'
 import { radiosOf } from '@/domain/library'
 import { useAppearanceStore } from '@/stores/appearance'
 import { useLibraryStore } from '@/stores/library'
 import { fontStack, gradientImage } from '@/theming/appearance'
+import ColorsSection from './ColorsSection.vue'
+import StylesSection from './StylesSection.vue'
 
 const { appearance } = storeToRefs(useAppearanceStore())
 const { activePlaylist } = storeToRefs(useLibraryStore())
 const shape = computed(() => appearance.value.shape)
 const colors = computed(() => appearance.value.colors)
-
-const COLORS: { key: keyof UiColors; label: string }[] = [
-  { key: 'pageBg', label: 'Fond de la page' },
-  { key: 'playerBg', label: 'Fond du player' },
-  { key: 'playerFg', label: 'Boutons et textes du player' },
-  { key: 'playerTitle', label: 'Titre et accents' },
-  { key: 'playBg', label: 'Bouton Lecture' },
-  { key: 'playFg', label: 'Icône Lecture' },
-  { key: 'stopBg', label: 'Bouton Arrêt' },
-  { key: 'stopFg', label: 'Icône Arrêt' },
-]
 
 const fonts: Choice<FontName>[] = (Object.entries(FONTS) as [FontName, string][]).map(
   ([value, label]) => ({ value, label }),
@@ -69,131 +58,121 @@ const letter = (font: FontName, size: number) => ({
 <template>
   <section class="appearance" aria-label="Apparence">
     <details open>
-      <summary>Thèmes</summary>
-      <ThemesSection />
+      <summary>Couleurs</summary>
+      <ColorsSection />
     </details>
 
     <details>
-      <summary>Couleurs des radios</summary>
-      <ListColorsSection />
-    </details>
-
-    <details>
-      <summary>Couleurs de l’interface</summary>
-      <div class="colors">
-        <label v-for="c in COLORS" :key="c.key" class="color">
-          <input v-model="appearance.colors[c.key]" type="color" />
-          {{ c.label }}
+      <summary>Style</summary>
+      <StylesSection />
+      <details class="sub">
+        <summary>Retoucher le style</summary>
+        <h4>Player</h4>
+        <SegmentedChoice v-model="shape.player.font" label="Police du titre" :choices="fonts" grid>
+          <template #default="{ choice }">
+            <span class="font-sample" :style="{ fontFamily: fontStack(choice.value) }">
+              {{ choice.label }}
+            </span>
+          </template>
+        </SegmentedChoice>
+        <SegmentedChoice v-model="shape.player.titleSize" label="Taille du titre" :choices="sizes">
+          <template #default="{ choice }">
+            <span class="letter" :style="letter(shape.player.font, choice.value)">A</span>
+          </template>
+        </SegmentedChoice>
+        <SegmentedChoice v-model="shape.player.gradient" label="Dégradé" :choices="gradients">
+          <template #default="{ choice }">
+            <span class="swatch" :style="swatch(colors.playerBg, choice.value)"></span>
+          </template>
+        </SegmentedChoice>
+        <SegmentedChoice
+          v-model="shape.player.buttonHeight"
+          label="Hauteur des boutons"
+          :choices="heights"
+        >
+          <template #default="{ choice }">
+            <span
+              class="pill"
+              :style="{
+                height: `${String(PILL_HEIGHTS[choice.value - 1])}rem`,
+                backgroundColor: colors.playBg,
+              }"
+            ></span>
+          </template>
+        </SegmentedChoice>
+        <label class="switch setting">
+          Titre en gras
+          <input v-model="shape.player.titleBold" type="checkbox" role="switch" />
         </label>
-      </div>
-    </details>
+        <label class="switch setting">
+          Coins arrondis
+          <input v-model="shape.player.rounded" type="checkbox" role="switch" />
+        </label>
+        <label class="switch setting">
+          Boutons Lecture et Arrêt en bas de l’écran
+          <input v-model="shape.player.buttonsAtBottom" type="checkbox" role="switch" />
+        </label>
 
-    <details>
-      <summary>Player</summary>
-      <SegmentedChoice v-model="shape.player.font" label="Police du titre" :choices="fonts" grid>
-        <template #default="{ choice }">
-          <span class="font-sample" :style="{ fontFamily: fontStack(choice.value) }">
-            {{ choice.label }}
-          </span>
-        </template>
-      </SegmentedChoice>
-      <SegmentedChoice v-model="shape.player.titleSize" label="Taille du titre" :choices="sizes">
-        <template #default="{ choice }">
-          <span class="letter" :style="letter(shape.player.font, choice.value)">A</span>
-        </template>
-      </SegmentedChoice>
-      <SegmentedChoice v-model="shape.player.gradient" label="Dégradé" :choices="gradients">
-        <template #default="{ choice }">
-          <span class="swatch" :style="swatch(colors.playerBg, choice.value)"></span>
-        </template>
-      </SegmentedChoice>
-      <SegmentedChoice
-        v-model="shape.player.buttonHeight"
-        label="Hauteur des boutons"
-        :choices="heights"
-      >
-        <template #default="{ choice }">
-          <span
-            class="pill"
-            :style="{
-              height: `${String(PILL_HEIGHTS[choice.value - 1])}rem`,
-              backgroundColor: colors.playBg,
-            }"
-          ></span>
-        </template>
-      </SegmentedChoice>
-      <label class="switch setting">
-        Titre en gras
-        <input v-model="shape.player.titleBold" type="checkbox" role="switch" />
-      </label>
-      <label class="switch setting">
-        Coins arrondis
-        <input v-model="shape.player.rounded" type="checkbox" role="switch" />
-      </label>
-      <label class="switch setting">
-        Boutons Lecture et Arrêt en bas de l’écran
-        <input v-model="shape.player.buttonsAtBottom" type="checkbox" role="switch" />
-      </label>
-    </details>
+        <h4>Liste</h4>
+        <SegmentedChoice v-model="shape.list.gradient" label="Dégradé" :choices="gradients">
+          <template #default="{ choice }">
+            <span class="swatch" :style="swatch(rowColor, choice.value)"></span>
+          </template>
+        </SegmentedChoice>
+        <SegmentedChoice
+          v-model="shape.list.rowHeight"
+          label="Hauteur des lignes"
+          :choices="heights"
+        >
+          <template #default="{ choice }">
+            <span
+              class="pill wide"
+              :style="{
+                height: `${String(PILL_HEIGHTS[choice.value - 1])}rem`,
+                backgroundColor: rowColor,
+              }"
+            ></span>
+          </template>
+        </SegmentedChoice>
+        <SegmentedChoice v-model="shape.list.gap" label="Espacement" :choices="gaps">
+          <template #default="{ choice }">
+            <span class="stack" :style="{ gap: `${String(GAP_PX[choice.value])}px` }">
+              <i :style="{ backgroundColor: rowColor }"></i>
+              <i :style="{ backgroundColor: rowColor }"></i>
+            </span>
+          </template>
+        </SegmentedChoice>
+        <label class="switch setting">
+          Coins arrondis
+          <input v-model="shape.list.rounded" type="checkbox" role="switch" />
+        </label>
+        <label class="switch setting">
+          Noms centrés
+          <input v-model="shape.list.centered" type="checkbox" role="switch" />
+        </label>
 
-    <details>
-      <summary>Liste</summary>
-      <SegmentedChoice v-model="shape.list.gradient" label="Dégradé" :choices="gradients">
-        <template #default="{ choice }">
-          <span class="swatch" :style="swatch(rowColor, choice.value)"></span>
-        </template>
-      </SegmentedChoice>
-      <SegmentedChoice v-model="shape.list.rowHeight" label="Hauteur des lignes" :choices="heights">
-        <template #default="{ choice }">
-          <span
-            class="pill wide"
-            :style="{
-              height: `${String(PILL_HEIGHTS[choice.value - 1])}rem`,
-              backgroundColor: rowColor,
-            }"
-          ></span>
-        </template>
-      </SegmentedChoice>
-      <SegmentedChoice v-model="shape.list.gap" label="Espacement" :choices="gaps">
-        <template #default="{ choice }">
-          <span class="stack" :style="{ gap: `${String(GAP_PX[choice.value])}px` }">
-            <i :style="{ backgroundColor: rowColor }"></i>
-            <i :style="{ backgroundColor: rowColor }"></i>
-          </span>
-        </template>
-      </SegmentedChoice>
-      <label class="switch setting">
-        Coins arrondis
-        <input v-model="shape.list.rounded" type="checkbox" role="switch" />
-      </label>
-      <label class="switch setting">
-        Noms centrés
-        <input v-model="shape.list.centered" type="checkbox" role="switch" />
-      </label>
-    </details>
-
-    <details>
-      <summary>Noms</summary>
-      <SegmentedChoice v-model="shape.names.font" label="Police" :choices="fonts" grid>
-        <template #default="{ choice }">
-          <span class="font-sample" :style="{ fontFamily: fontStack(choice.value) }">
-            {{ choice.label }}
-          </span>
-        </template>
-      </SegmentedChoice>
-      <SegmentedChoice v-model="shape.names.size" label="Taille" :choices="sizes">
-        <template #default="{ choice }">
-          <span class="letter" :style="letter(shape.names.font, choice.value)">A</span>
-        </template>
-      </SegmentedChoice>
-      <label class="switch setting">
-        Gras
-        <input v-model="shape.names.bold" type="checkbox" role="switch" />
-      </label>
-      <label class="switch setting">
-        Ombre portée
-        <input v-model="shape.names.shadow" type="checkbox" role="switch" />
-      </label>
+        <h4>Noms</h4>
+        <SegmentedChoice v-model="shape.names.font" label="Police" :choices="fonts" grid>
+          <template #default="{ choice }">
+            <span class="font-sample" :style="{ fontFamily: fontStack(choice.value) }">
+              {{ choice.label }}
+            </span>
+          </template>
+        </SegmentedChoice>
+        <SegmentedChoice v-model="shape.names.size" label="Taille" :choices="sizes">
+          <template #default="{ choice }">
+            <span class="letter" :style="letter(shape.names.font, choice.value)">A</span>
+          </template>
+        </SegmentedChoice>
+        <label class="switch setting">
+          Gras
+          <input v-model="shape.names.bold" type="checkbox" role="switch" />
+        </label>
+        <label class="switch setting">
+          Ombre portée
+          <input v-model="shape.names.shadow" type="checkbox" role="switch" />
+        </label>
+      </details>
     </details>
   </section>
 </template>
@@ -201,6 +180,23 @@ const letter = (font: FontName, size: number) => ({
 <style scoped>
 details {
   border-bottom: 1px solid color-mix(in oklch, currentColor 15%, transparent);
+}
+
+h4 {
+  margin: 1rem 0 0.25rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.sub {
+  border-bottom: 0;
+}
+
+.sub > summary {
+  font-size: 0.95rem;
+  font-weight: 400;
 }
 
 details > :not(summary) {

@@ -79,31 +79,32 @@ export const PaletteColorsSchema = v.pipe(
   v.length(PALETTE_SIZE, `${String(PALETTE_SIZE)} couleurs attendues`),
 )
 
+/** palette complète : couleurs de l'interface et des radios */
 export const CustomPaletteSchema = v.strictObject({
   id: IdSchema,
   name: nameSchema(60),
-  colors: PaletteColorsSchema,
+  colors: UiColorsSchema,
+  radios: PaletteColorsSchema,
 })
 export type CustomPalette = v.InferOutput<typeof CustomPaletteSchema>
 
-export const CustomThemeSchema = v.strictObject({
+/** style : la forme seule, sans aucune couleur */
+export const CustomStyleSchema = v.strictObject({
   id: IdSchema,
   name: nameSchema(60),
-  colors: UiColorsSchema,
   shape: ShapeSchema,
-  palette: PaletteColorsSchema,
 })
-export type CustomTheme = v.InferOutput<typeof CustomThemeSchema>
+export type CustomStyle = v.InferOutput<typeof CustomStyleSchema>
 
 export const AppearanceSchema = v.strictObject({
   colors: UiColorsSchema,
   shape: ShapeSchema,
-  themes: v.pipe(v.array(CustomThemeSchema), v.maxLength(50)),
   palettes: v.pipe(v.array(CustomPaletteSchema), v.maxLength(50)),
+  styles: v.pipe(v.array(CustomStyleSchema), v.maxLength(50)),
 })
 export type Appearance = v.InferOutput<typeof AppearanceSchema>
 
-/** apparence de départ : « Néon nuit » */
+/** couleurs de départ : palette « Néon nuit » */
 export function defaultColors(): UiColors {
   return {
     pageBg: '#04051a',
@@ -134,5 +135,5 @@ export function defaultShape(): Shape {
 }
 
 export function defaultAppearance(): Appearance {
-  return { colors: defaultColors(), shape: defaultShape(), themes: [], palettes: [] }
+  return { colors: defaultColors(), shape: defaultShape(), palettes: [], styles: [] }
 }

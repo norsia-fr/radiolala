@@ -1,0 +1,194 @@
+<script setup lang="ts">
+import { storeToRefs } from 'pinia'
+import { computed, ref } from 'vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import SegmentedChoice, { type Choice } from '@/components/ui/SegmentedChoice.vue'
+import type { UiColors } from '@/domain/appearance'
+import { hasNameColors, type PaletteOrder } from '@/domain/paletteOps'
+import { BUILTIN_PALETTES } from '@/data/presets'
+import { sameColors, useAppearanceStore } from '@/stores/appearance'
+import { useLibraryStore } from '@/stores/library'
+import PresetCard from './PresetCard.vue'
+import { usePresetActions } from './presetActions'
+
+const store = useAppearanceStore()
+const { appearance } = storeToRefs(store)
+const { activePlaylist } = storeToRefs(useLibraryStore())
+const actions = usePresetActions({
+  kind: 'palettes',
+  the: 'la palette',
+  label: 'Nom de la palette',
+  saveMessage: 'Couleurs de l’interface et couleurs actuelles des radios.',
+  removed: 'Les couleurs actuelles ne changent pas.',
+})
+
+const order = ref<PaletteOrder>('forward')
+const orders: Choice<PaletteOrder>[] = [
+  { value: 'forward', label: 'Dans l’ordre' },
+  { value: 'reverse', label: 'Dans l’ordre inverse' },
+  { value: 'random', label: 'Au hasard' },
+]
+/** l'ordre dessiné avec un dégradé : on voit tout de suite le sens */
+const SAMPLE = ['#ff5722', '#ff7f50', '#ffa726', '#ffd54f', '#ffeb3b']
+const SAMPLES: Record<PaletteOrder, number[]> = {
+  forward: [0, 1, 2, 3, 4],
+  reverse: [4, 3, 2, 1, 0],
+  random: [2, 0, 4, 1, 3],
+}
+
+const COLORS: { key: keyof UiColors; label: string }[] = [
+  { key: 'pageBg', label: 'Fond de la page' },
+  { key: 'playerBg', label: 'Fond du player' },
+  { key: 'playerFg', label: 'Boutons et textes du player' },
+  { key: 'playerTitle', label: 'Titre et accents' },
+  { key: 'playBg', label: 'Bouton Lecture' },
+  { key: 'playFg', label: 'Icône Lecture' },
+  { key: 'stopBg', label: 'Bouton Arrêt' },
+  { key: 'stopFg', label: 'Icône Arrêt' },
+]
+
+const palettes = computed(() => [
+  ...BUILTIN_PALETTES.map((p) => ({ ...p, id: undefined })),
+  ...appearance.value.palettes.map((p) => ({ ...p, key: p.id })),
+])
+const isCurrent = (colors: UiColors) => sameColors(colors, appearance.value.colors)
+/** enregistrer n'a de sens que si ces couleurs ne forment pas déjà une palette */
+const canSave = computed(() => {
+  const radios = store.currentRadios().join()
+  return !palettes.value.some((p) => isCurrent(p.colors) && p.radios.join() === radios)
+})
+const canResetNames = computed(() => hasNameColors(activePlaylist.value))
+const fill = ref(activePlaylist.value.items[0]?.color ?? '#0d6efd')
+</script>
+
+<template>
+  <div class="colors-section">
+    <ul class="grid" aria-label="Palettes">
+      <PresetCard
+        v-for="palette in palettes"
+        :key="palette.key"
+        :card-id="palette.id ? `preset-${palette.id}` : undefined"
+        kind="Couleurs"
+        :name="palette.name"
+        :colors="palette.colors"
+        :shape="appearance.shape"
+        :radios="palette.radios"
+        :current="isCurrent(palette.colors)"
+        :custom="palette.id !== undefined"
+        @choose="store.choosePalette(palette, order)"
+        @rename="palette.id && actions.rename({ id: palette.id, name: palette.name })"
+        @remove="palette.id && actions.remove({ id: palette.id, name: palette.name })"
+      />
+    </ul>
+    <div class="buttons">
+      <button type="button" class="text-button" @click="store.randomColors(order)">
+        <AppIcon name="dice" /> Au hasard
+      </button>
+      <button
+        v-if="canSave"
+        type="button"
+        class="text-button"
+        @click="actions.save(store.savePalette)"
+      >
+        <AppIcon name="plus" /> Enregistrer ces couleurs
+      </button>
+    </div>
+
+    <SegmentedChoice v-model="order" label="Ordre des couleurs des radios" :choices="orders">
+      <template #default="{ choice }">
+        <span class="sequence">
+          <i
+            v-for="i in SAMPLES[choice.value]"
+            :key="i"
+            :style="{ backgroundColor: SAMPLE[i] }"
+          ></i>
+        </span>
+      </template>
+    </SegmentedChoice>
+
+    <details class="sub">
+      <summary>Retoucher les couleurs</summary>
+      <div class="pickers">
+        <label v-for="c in COLORS" :key="c.key" class="color">
+          <input v-model="appearance.colors[c.key]" type="color" />
+          {{ c.label }}
+        </label>
+      </div>
+      <div class="fill">
+        <input v-model="fill" type="color" aria-label="Couleur pour toutes les radios" />
+        <button type="button" class="text-button" @click="store.fillList(fill)">
+          Même couleur pour toutes les radios
+        </button>
+      </div>
+      <button
+        v-if="canResetNames"
+        type="button"
+        class="text-button"
+        @click="store.autoNameColors()"
+      >
+        Noms en couleur automatique
+      </button>
+    </details>
+  </div>
+</template>
+
+<style scoped>
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buttons,
+.fill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sequence {
+  display: flex;
+  gap: 2px;
+}
+
+.sequence i {
+  width: 0.55rem;
+  height: 1.1rem;
+  border-radius: 0.15rem;
+}
+
+.sub summary {
+  padding: 0.6rem 0;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.pickers {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.color {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.color input {
+  width: 2.5rem;
+  height: 1.75rem;
+}
+</style>

@@ -17,8 +17,7 @@ const between = (min: number, max: number, random: Random) => min + random() * (
 const rotate = (hue: number, offset: number) => (((hue + offset) % 360) + 360) % 360
 
 /** couleurs d'interface harmonieuses autour d'une teinte : sombre le plus souvent, parfois claire */
-export function randomColors(random: Random = Math.random): UiColors {
-  const hue = random() * 360
+export function randomColors(random: Random = Math.random, hue = random() * 360): UiColors {
   const accent = rotate(hue, pickOne([150, 180, 210], random))
   const play = rotate(hue, pickOne([-40, 40, 120], random))
   const light = random() < 0.25
@@ -39,13 +38,18 @@ export function randomColors(random: Random = Math.random): UiColors {
 }
 
 /** palette de liste : teintes réparties autour d'une teinte de départ */
-export function randomPalette(random: Random = Math.random): string[] {
-  const hue = random() * 360
+export function randomRadios(random: Random = Math.random, hue = random() * 360): string[] {
   const spread = pickOne([20, 35, 72], random)
   const lightness = between(0.45, 0.75, random)
   return Array.from({ length: PALETTE_SIZE }, (_, i) =>
     oklchToHex(lightness + (i % 2) * 0.06, 0.15, rotate(hue, i * spread)),
   )
+}
+
+/** palette complète au hasard : interface et radios partent de la même teinte */
+export function randomPalette(random: Random = Math.random) {
+  const hue = random() * 360
+  return { colors: randomColors(random, hue), radios: randomRadios(random, rotate(hue, 30)) }
 }
 
 export function randomShape(buttonsAtBottom: boolean, random: Random = Math.random): Shape {

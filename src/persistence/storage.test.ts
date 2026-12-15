@@ -81,6 +81,39 @@ describe('load / save', () => {
     expect(result.value.shape.list.gradient).toBe('none')
   })
 
+  it('apparence v2 : un thème devient une palette et un style', () => {
+    const shape = defaultAppearance().shape
+    const v2 = {
+      colors: defaultAppearance().colors,
+      shape,
+      themes: [
+        {
+          id: '7b6aca3d-dfa3-47dd-9f57-820b04c3f339',
+          name: 'Le mien',
+          colors: defaultAppearance().colors,
+          shape,
+          palette: ['#111111', '#222222', '#333333', '#444444', '#555555'],
+        },
+      ],
+      palettes: [
+        {
+          id: '5b9ceedf-eb85-11e9-a96c-52543be04c81',
+          name: 'Radios',
+          colors: ['#aaaaaa', '#bbbbbb', '#cccccc', '#dddddd', '#eeeeee'],
+        },
+      ],
+    }
+    localStorage.setItem(storageKey('appearance'), JSON.stringify({ version: 2, data: v2 }))
+    const result = load(APPEARANCE)
+    expect(result.status).toBe('ok')
+    if (result.status !== 'ok') return
+    expect(result.value.palettes.map((p) => [p.name, p.radios[0]])).toEqual([
+      ['Le mien', '#111111'],
+      ['Radios', '#aaaaaa'],
+    ])
+    expect(result.value.styles.map((s) => s.name)).toEqual(['Le mien'])
+  })
+
   it('applique les migrations dans l’ordre', () => {
     const spec: PersistedSpec<typeof Counter> = {
       key: 'compteur',

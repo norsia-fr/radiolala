@@ -44,48 +44,42 @@ async function setup(page: Page) {
 const rootVar = (page: Page, name: string) =>
   page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n), name)
 
-test('apparence : couleurs, forme, boutons en bas, mémorisées', async ({ page }) => {
+test('retouches : couleurs, style, boutons en bas, mémorisés', async ({ page }) => {
   await setup(page)
   await page.locator('.row-main', { hasText: 'Radio Test' }).click()
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Apparence' }).click()
   const section = page.getByRole('region', { name: 'Apparence' })
+  const firstName = page.locator('.row-main').first()
 
-  await section.locator('summary', { hasText: 'Couleurs de l’interface' }).click()
+  await section.locator('summary', { hasText: 'Retoucher les couleurs' }).click()
   await section.getByLabel('Fond de la page').fill('#f4f1e8')
   await expect.poll(() => rootVar(page, '--page-bg')).toBe('#f4f1e8')
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
 
-  const names = section.locator('details', { has: page.getByText('Noms', { exact: true }) })
-  await names.locator('summary').click()
-  await names.getByTitle('Rochester').click()
-  await expect(names.getByRole('radio', { name: 'Rochester' })).toBeChecked()
+  await section.locator('summary', { hasText: /^Style$/ }).click()
+  await section.locator('summary', { hasText: 'Retoucher le style' }).click()
+  const font = section.getByRole('group', { name: 'Police', exact: true })
+  await font.getByTitle('Rochester').click()
+  await expect(font.getByRole('radio', { name: 'Rochester' })).toBeChecked()
   await expect
-    .poll(() =>
-      page
-        .locator('.row-main')
-        .first()
-        .evaluate((el) => getComputedStyle(el).fontFamily),
-    )
+    .poll(() => firstName.evaluate((el) => getComputedStyle(el).fontFamily))
     .toContain('Rochester')
 
-  await names.getByRole('switch', { name: 'Ombre portée' }).check()
+  await section.getByRole('switch', { name: 'Ombre portée' }).check()
   await expect
-    .poll(() =>
-      page
-        .locator('.row-main')
-        .first()
-        .evaluate((el) => getComputedStyle(el).textShadow),
-    )
+    .poll(() => firstName.evaluate((el) => getComputedStyle(el).textShadow))
     .not.toBe('none')
 
-  const player = section.locator('details', { has: page.getByText('Player', { exact: true }) })
-  await player.locator('summary').click()
-  await player.getByTitle('Dégradé vers la gauche').click()
+  await section
+    .getByRole('group', { name: 'Dégradé' })
+    .first()
+    .getByTitle('Dégradé vers la gauche')
+    .click()
   await expect
     .poll(() => page.locator('.player').evaluate((el) => getComputedStyle(el).backgroundImage))
     .toContain('linear-gradient(to left')
-  await player.getByRole('switch', { name: 'Boutons Lecture et Arrêt en bas de l’écran' }).check()
+  await section.getByRole('switch', { name: 'Boutons Lecture et Arrêt en bas de l’écran' }).check()
   await expect(page.locator('html')).toHaveClass(/bottom-buttons/)
   const viewport = page.viewportSize()
   const box = await page.locator('.player .buttons').boundingBox()
@@ -101,86 +95,87 @@ test('apparence : couleurs, forme, boutons en bas, mémorisées', async ({ page 
   expect(stored).toContain('"gradient":"left"')
 })
 
-test('thèmes : appliquer, annuler, enregistrer, renommer, supprimer', async ({ page }) => {
+test('couleurs : palettes complètes, ordre, annuler, enregistrer, outils', async ({ page }) => {
   await setup(page)
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Apparence' }).click()
+  const section = page.getByRole('region', { name: 'Apparence' })
   const row = page.locator('.library .row').first()
-  const rowColor = () => row.evaluate((el) => getComputedStyle(el).backgroundColor)
-  const before = await rowColor()
+  const css = (prop: 'backgroundColor' | 'color') =>
+    row.evaluate((el, p) => getComputedStyle(el)[p], prop)
 
-  await expect(page.getByRole('button', { name: 'Thème Néon nuit' })).toHaveAttribute(
+  await expect(section.getByRole('button', { name: 'Couleurs Néon nuit' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
-  await expect(page.getByRole('button', { name: /Enregistrer l’apparence/ })).toHaveCount(0)
-
-  await page.getByRole('button', { name: 'Thème Lumière du jour' }).click()
+  await section.getByTitle('Dans l’ordre inverse').click()
+  await section.getByRole('button', { name: 'Couleurs Pastel' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
-  await expect.poll(rowColor).toBe('rgb(253, 226, 228)')
-  await expect(page.getByRole('button', { name: 'Thème Lumière du jour' })).toHaveAttribute(
+  await expect.poll(() => css('backgroundColor')).toBe('rgb(219, 205, 240)')
+  await expect(section.getByRole('button', { name: 'Couleurs Pastel' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
   await page.getByRole('button', { name: 'Annuler' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
-  await expect.poll(rowColor).toBe(before)
-
-  await page.getByRole('button', { name: 'Thème Forêt' }).click()
-  await page.getByRole('button', { name: 'Au hasard' }).click()
-  await expect(page.getByText('Thème « au hasard » appliqué.')).toBeVisible()
-  await expect(page.getByText(/^Thème « .+ » appliqué\.$/)).toHaveCount(1)
-
-  await page.getByRole('button', { name: 'Enregistrer l’apparence actuelle' }).click()
-  await page.getByLabel('Nom du thème').fill('Le mien')
-  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
-  const mine = page.getByRole('button', { name: 'Thème Le mien', exact: true })
-  await expect(mine).toHaveAttribute('aria-pressed', 'true')
-  await expect(mine).toBeFocused()
-  await expect(page.getByRole('button', { name: /Enregistrer l’apparence/ })).toHaveCount(0)
-
-  await page.getByRole('button', { name: 'Renommer le thème Le mien' }).click()
-  await page.getByLabel('Nom du thème').fill('Le nôtre')
-  await page.getByRole('button', { name: 'Renommer', exact: true }).click()
-  await page.getByRole('button', { name: 'Supprimer le thème Le nôtre' }).click()
-  await page.getByRole('button', { name: 'Supprimer', exact: true }).click()
-  await expect(page.locator('.theme', { hasText: /Le n/ })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Enregistrer l’apparence actuelle' })).toBeVisible()
-})
-
-test('couleurs des radios : palettes, ordre, une couleur, noms automatiques', async ({ page }) => {
-  await setup(page)
-  await page.getByRole('button', { name: 'Options', exact: true }).click()
-  await page.getByRole('tab', { name: 'Apparence' }).click()
-  const section = page.locator('details', { has: page.getByText('Couleurs des radios') })
-  await section.locator('summary').click()
-  const row = page.locator('.library .row').first()
-  const css = (prop: 'backgroundColor' | 'color') =>
-    row.evaluate((el, p) => getComputedStyle(el)[p], prop)
-
-  await section.getByTitle('Dans l’ordre inverse').click()
-  await section.getByRole('button', { name: 'Appliquer la palette Pastel' }).click()
-  await expect.poll(() => css('backgroundColor')).toBe('rgb(219, 205, 240)')
-  await expect(page.getByText('Palette « Pastel » appliquée.')).toBeVisible()
-  await page.getByRole('button', { name: 'Annuler' }).click()
   await expect.poll(() => css('backgroundColor')).toBe('rgb(13, 110, 253)')
 
-  await section.getByRole('button', { name: 'Enregistrer les couleurs actuelles' }).click()
-  await page.getByLabel('Nom de la palette').fill('Bleue')
+  await section.getByRole('button', { name: 'Couleurs Forêt' }).click()
+  await section.getByRole('button', { name: 'Au hasard' }).first().click()
+  await expect(page.getByText('Couleurs « au hasard » appliquées.')).toBeVisible()
+  await expect(page.getByText(/» appliqué(e)?s?\.$/)).toHaveCount(1)
+
+  await section.getByRole('button', { name: 'Enregistrer ces couleurs' }).click()
+  await page.getByLabel('Nom de la palette').fill('La mienne')
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
-  await expect(section.getByRole('button', { name: 'Appliquer la palette Bleue' })).toBeFocused()
-  await expect(section.getByRole('button', { name: /Enregistrer les couleurs/ })).toHaveCount(0)
-  await section.getByRole('button', { name: 'Modifier la palette Bleue' }).click()
-  await section.getByLabel('Nom', { exact: true }).fill('Bleu roi')
-  await section.getByLabel('Nom', { exact: true }).press('Enter')
-  await expect(section.getByRole('button', { name: 'Appliquer la palette Bleu roi' })).toBeVisible()
+  const mine = section.getByRole('button', { name: 'Couleurs La mienne', exact: true })
+  await expect(mine).toBeFocused()
+  await expect(mine).toHaveAttribute('aria-pressed', 'true')
+  await expect(section.getByRole('button', { name: 'Enregistrer ces couleurs' })).toHaveCount(0)
+  await section.getByRole('button', { name: 'Renommer couleurs La mienne' }).click()
+  await page.getByLabel('Nom de la palette').fill('La nôtre')
+  await page.getByRole('button', { name: 'Renommer', exact: true }).click()
+  await section.getByRole('button', { name: 'Supprimer couleurs La nôtre' }).click()
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).click()
+  await expect(section.locator('.preset', { hasText: /La n/ })).toHaveCount(0)
 
+  await section.locator('summary', { hasText: 'Retoucher les couleurs' }).click()
   await section.getByLabel('Couleur pour toutes les radios').fill('#00ff00')
-  await section.getByRole('button', { name: 'Même couleur pour toutes' }).click()
+  await section.getByRole('button', { name: 'Même couleur pour toutes les radios' }).click()
   await expect.poll(() => css('backgroundColor')).toBe('rgb(0, 255, 0)')
-
   await expect.poll(() => css('color')).toBe('rgb(255, 0, 0)')
   await section.getByRole('button', { name: 'Noms en couleur automatique' }).click()
   await expect.poll(() => css('color')).toBe('rgb(0, 0, 0)')
   await expect(section.getByRole('button', { name: 'Noms en couleur automatique' })).toHaveCount(0)
+})
+
+test('style : choisir, annuler, enregistrer ; les couleurs ne bougent pas', async ({ page }) => {
+  await setup(page)
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  await page.getByRole('tab', { name: 'Apparence' }).click()
+  const section = page.getByRole('region', { name: 'Apparence' })
+  await section.locator('summary', { hasText: /^Style$/ }).click()
+  const pageBg = () => rootVar(page, '--page-bg')
+  const before = await pageBg()
+
+  await expect(section.getByRole('button', { name: 'Style Néon' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await section.getByRole('button', { name: 'Style Élégant' }).click()
+  await expect.poll(() => rootVar(page, '--list-font')).toContain('Merriweather')
+  expect(await pageBg()).toBe(before)
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect.poll(() => rootVar(page, '--list-font')).toContain('SourceSans')
+
+  await section.getByRole('button', { name: 'Au hasard' }).nth(1).click()
+  await expect(page.getByText('Style « au hasard » appliqué.')).toBeVisible()
+  expect(await pageBg()).toBe(before)
+  await section.getByRole('button', { name: 'Enregistrer ce style' }).click()
+  await page.getByLabel('Nom du style').fill('Le mien')
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await expect(section.getByRole('button', { name: 'Style Le mien', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
 })
