@@ -57,7 +57,7 @@ async function rename(theme: CustomTheme) {
     confirmLabel: 'Renommer',
     maxLength: 60,
   })
-  if (name) store.renameTheme(theme.id, name)
+  if (name) store.rename('themes', theme.id, name)
 }
 
 async function remove(theme: CustomTheme) {
@@ -67,7 +67,7 @@ async function remove(theme: CustomTheme) {
     confirmLabel: 'Supprimer',
     danger: true,
   })
-  if (ok) store.removeTheme(theme.id)
+  if (ok) store.remove('themes', theme.id)
 }
 </script>
 

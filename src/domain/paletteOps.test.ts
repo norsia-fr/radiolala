@@ -3,6 +3,9 @@ import { newId } from './common'
 import type { Folder, Playlist, Radio } from './library'
 import {
   applyPalette,
+  clearNameColors,
+  fillColor,
+  hasNameColors,
   paletteFromPlaylist,
   paletteSequence,
   restoreColors,
@@ -73,5 +76,21 @@ describe('applyPalette', () => {
   it('refait une palette depuis les couleurs de la liste', () => {
     const list = playlist([radio('#aaaaaa'), folder([radio('#bbbbbb'), radio('#aaaaaa')])])
     expect(paletteFromPlaylist(list, 5)).toEqual(['#aaaaaa', '#000000', '#bbbbbb'])
+  })
+
+  it('une couleur pour toutes, noms automatiques, et Annuler rend aussi les noms', () => {
+    const named = { ...radio('#123456'), nameColor: '#ff0000' }
+    const inside = [radio()]
+    const list = playlist([named, folder(inside)])
+    const snapshot = snapshotColors(list)
+    expect(hasNameColors(list)).toBe(true)
+    fillColor(list, '#abcdef')
+    clearNameColors(list)
+    expect(list.items.every((item) => item.color === '#abcdef')).toBe(true)
+    expect(inside[0]?.color).toBe('#abcdef')
+    expect(hasNameColors(list)).toBe(false)
+    restoreColors(list, snapshot)
+    expect(list.items[0]).toMatchObject({ color: '#123456', nameColor: '#ff0000' })
+    expect('nameColor' in (list.items[1] ?? {})).toBe(false)
   })
 })

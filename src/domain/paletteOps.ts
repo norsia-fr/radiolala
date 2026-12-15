@@ -1,5 +1,5 @@
 import type { Id } from './common'
-import type { Playlist } from './library'
+import type { Playlist, Radio } from './library'
 
 export type PaletteOrder = 'forward' | 'reverse' | 'random'
 
@@ -52,35 +52,55 @@ export function applyPalette(
   })
 }
 
-export type ColorSnapshot = Map<Id, string>
+type Colored = Playlist['items'][number] | Radio
+
+function* everyItem(playlist: Playlist): Generator<Colored> {
+  for (const item of playlist.items) {
+    yield item
+    if (item.kind === 'folder') yield* item.radios
+  }
+}
+
+export type ColorSnapshot = Map<Id, { color: string; nameColor: string | undefined }>
 
 export function snapshotColors(playlist: Playlist): ColorSnapshot {
   const snapshot: ColorSnapshot = new Map()
-  for (const item of playlist.items) {
-    snapshot.set(item.id, item.color)
-    if (item.kind === 'folder') for (const radio of item.radios) snapshot.set(radio.id, radio.color)
+  for (const item of everyItem(playlist)) {
+    snapshot.set(item.id, { color: item.color, nameColor: item.nameColor })
   }
   return snapshot
 }
 
 export function restoreColors(playlist: Playlist, snapshot: ColorSnapshot): void {
-  for (const item of playlist.items) {
-    item.color = snapshot.get(item.id) ?? item.color
-    if (item.kind === 'folder') {
-      for (const radio of item.radios) radio.color = snapshot.get(radio.id) ?? radio.color
-    }
+  for (const item of everyItem(playlist)) {
+    const saved = snapshot.get(item.id)
+    if (!saved) continue
+    item.color = saved.color
+    if (saved.nameColor === undefined) delete item.nameColor
+    else item.nameColor = saved.nameColor
   }
+}
+
+/** une même couleur pour toute la playlist, dossiers compris */
+export function fillColor(playlist: Playlist, color: string): void {
+  for (const item of everyItem(playlist)) item.color = color
+}
+
+export function hasNameColors(playlist: Playlist): boolean {
+  for (const item of everyItem(playlist)) if (item.nameColor !== undefined) return true
+  return false
+}
+
+/** noms en couleur automatique (lisible sur le fond de chaque ligne) */
+export function clearNameColors(playlist: Playlist): void {
+  for (const item of everyItem(playlist)) delete item.nameColor
 }
 
 /** les couleurs de la liste, dans l'ordre, sans doublon : de quoi refaire une palette */
 export function paletteFromPlaylist(playlist: Playlist, size: number): string[] {
   const seen: string[] = []
-  const visit = (color: string) => {
+  for (const { color } of everyItem(playlist)) {
     if (seen.length < size && !seen.includes(color)) seen.push(color)
-  }
-  for (const item of playlist.items) {
-    visit(item.color)
-    if (item.kind === 'folder') for (const radio of item.radios) visit(radio.color)
   }
   return seen
 }
