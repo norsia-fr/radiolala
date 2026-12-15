@@ -58,7 +58,7 @@ export function appearanceTokens(colors: UiColors, shape: Shape): Record<string,
     '--list-font': fontStack(names.font),
     '--list-font-size': `${String(pick(NAME_SIZES, names.size - 1))}rem`,
     '--list-weight': names.bold ? '700' : '400',
-    '--name-shadow': names.shadow ? '0 1px 2px rgb(0 0 0 / 0.7)' : 'none',
+    '--name-shadow': names.shadow ? '1px 1px 2px rgb(0 0 0 / 0.75)' : 'none',
   }
 }
 

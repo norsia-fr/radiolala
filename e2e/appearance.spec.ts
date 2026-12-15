@@ -66,7 +66,21 @@ test('apparence : couleurs, forme, boutons en bas, mémorisées', async ({ page 
     )
     .toContain('Rochester')
 
+  await names.getByRole('switch', { name: 'Ombre portée' }).check()
+  await expect
+    .poll(() =>
+      page
+        .locator('.row-main')
+        .first()
+        .evaluate((el) => getComputedStyle(el).textShadow),
+    )
+    .not.toBe('none')
+
   await section.getByText('Player', { exact: true }).click()
+  await section.getByRole('switch', { name: 'Dégradé' }).first().check()
+  await expect
+    .poll(() => page.locator('.player').evaluate((el) => getComputedStyle(el).backgroundImage))
+    .toContain('linear-gradient')
   await section.getByRole('switch', { name: 'Boutons Lecture et Arrêt en bas de l’écran' }).check()
   await expect(page.locator('html')).toHaveClass(/bottom-buttons/)
   const viewport = page.viewportSize()

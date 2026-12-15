@@ -19,7 +19,6 @@
   font-family: var(--list-font);
   font-size: var(--list-font-size);
   font-weight: var(--list-weight);
-  text-shadow: var(--name-shadow);
 }
 
 @media (hover: hover) {
@@ -53,6 +52,8 @@
   padding: 0.5rem 0.8rem 0.5rem 0.2rem;
   overflow-wrap: anywhere;
   text-align: var(--row-text-align);
+  /* les navigateurs mettent text-shadow: none sur les boutons */
+  text-shadow: var(--name-shadow);
 }
 
 .library .row-icon,

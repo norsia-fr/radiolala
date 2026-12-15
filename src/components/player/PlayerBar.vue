@@ -288,8 +288,7 @@ function onPlay() {
   gap: 0.5rem;
   padding: 0.75rem 1rem 1rem;
   border-radius: 0 0 var(--player-radius) var(--player-radius);
-  background-image: var(--player-gradient);
-  background: var(--player-bg);
+  background: var(--player-bg) var(--player-gradient);
   color: var(--player-fg);
 }
 
