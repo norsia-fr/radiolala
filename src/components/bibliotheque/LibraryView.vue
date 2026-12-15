@@ -101,12 +101,12 @@ watch(revealId, async (id) => {
 <style scoped>
 .library {
   margin: 1rem auto;
-  padding: 0 1rem 2rem;
+  padding: 0 1rem calc(2rem + var(--bottom-inset));
   max-width: var(--content-width);
 }
 
 .library:has(.reorganize-bar) {
-  padding-bottom: 9rem;
+  padding-bottom: calc(9rem + var(--bottom-inset));
 }
 
 .empty-playlist {
@@ -131,7 +131,7 @@ watch(revealId, async (id) => {
 .reorganize-bar {
   position: fixed;
   inset-inline: 0;
-  bottom: 0;
+  bottom: var(--bottom-inset);
   z-index: 12;
   display: flex;
   align-items: center;
@@ -144,6 +144,10 @@ watch(revealId, async (id) => {
   border-radius: 1rem 1rem 0 0;
   background: color-mix(in oklch, var(--player-title) 14%, var(--page-bg));
   font-size: 0.9rem;
+}
+
+:global(.bottom-buttons) .reorganize-bar {
+  padding-bottom: 0.75rem;
 }
 
 .reorganize-bar p {

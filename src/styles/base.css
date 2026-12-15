@@ -113,6 +113,17 @@ input[type='color'] {
   cursor: pointer;
 }
 
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.switch input {
+  accent-color: var(--player-title);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

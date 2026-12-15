@@ -6,6 +6,7 @@ import { useAppStore } from '@/stores/app'
 import { useLibraryStore } from '@/stores/library'
 import { useUiStore, type OptionsTab } from '@/stores/ui'
 import AddSection from './AddSection.vue'
+import AppearanceSection from './AppearanceSection.vue'
 import OrderSection from './OrderSection.vue'
 import PlaylistsSection from './PlaylistsSection.vue'
 import SidePanel from './SidePanel.vue'
@@ -20,6 +21,7 @@ const TABS: { key: OptionsTab; label: string; icon: IconName }[] = [
   { key: 'add', label: 'Ajouter', icon: 'plus' },
   { key: 'playlists', label: 'Playlists', icon: 'list' },
   { key: 'order', label: 'Ordre', icon: 'sort' },
+  { key: 'appearance', label: 'Apparence', icon: 'brush' },
 ]
 
 const tabs = computed(() => TABS.filter((tab) => tab.key !== 'order' || canReorder.value))
@@ -65,7 +67,8 @@ async function onTabKey(event: KeyboardEvent) {
     <div id="options-tabpanel" role="tabpanel" :aria-labelledby="`options-tab-${active}`">
       <AddSection v-if="active === 'add'" />
       <PlaylistsSection v-else-if="active === 'playlists'" />
-      <OrderSection v-else />
+      <OrderSection v-else-if="active === 'order'" />
+      <AppearanceSection v-else />
     </div>
 
     <template #footer>

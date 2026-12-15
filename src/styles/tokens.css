@@ -1,21 +1,37 @@
 :root {
   --page-bg: #04051a;
   --page-fg: #e8e8f0;
-  --panel-bg: #151630;
-  --panel-fg: #e8e8f0;
+  --panel-bg: color-mix(in oklch, var(--page-bg) 91%, var(--page-fg));
+  --panel-fg: var(--page-fg);
   --player-bg: #2e0264;
   --player-fg: #c8c8d4;
   --player-title: #ceb40d;
   --player-font: 'Orbitron', system-ui, sans-serif;
   --player-font-size: clamp(1.4rem, 5vw, 1.8rem);
+  --player-weight: 700;
+  --player-radius: 1rem;
+  --player-gradient: none;
+  --button-height: 3rem;
   --play-bg: #55ace2;
   --play-fg: #942424;
   --stop-bg: #d11515;
   --stop-fg: #ffffff;
   --list-font: 'SourceSans', system-ui, sans-serif;
   --list-font-size: 1.15rem;
+  --list-weight: 700;
   --list-gap: 0.3rem;
   --list-radius: 0.5rem;
+  --list-gradient: none;
+  --row-height: 2.8rem;
+  --row-align: flex-start;
+  --row-text-align: left;
+  --name-shadow: none;
   --current-edge: rgb(0 0 0 / 0.55);
   --content-width: 32rem;
+  /* place réservée en bas d'écran (boutons du player au pouce) */
+  --bottom-inset: 0px;
+}
+
+:root.bottom-buttons {
+  --bottom-inset: calc(var(--button-height) + 1.5rem + env(safe-area-inset-bottom));
 }

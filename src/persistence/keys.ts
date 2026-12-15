@@ -1,3 +1,4 @@
+import { AppearanceSchema } from '@/domain/appearance'
 import { HistorySchema } from '@/domain/history'
 import { LibrarySchema } from '@/domain/library'
 import { SettingsSchema } from '@/domain/settings'
@@ -34,4 +35,10 @@ export const HISTORY: PersistedSpec<typeof HistorySchema> = {
         ? data.map((entry: unknown) => ({ ...(entry as object), listenedSeconds: 0 }))
         : data,
   },
+}
+
+export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
+  key: 'appearance',
+  version: 1,
+  schema: AppearanceSchema,
 }

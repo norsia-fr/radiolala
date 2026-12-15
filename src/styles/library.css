@@ -13,11 +13,13 @@
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  min-height: 2.8rem;
+  min-height: var(--row-height);
   border-radius: var(--list-radius);
+  background-image: var(--list-gradient);
   font-family: var(--list-font);
   font-size: var(--list-font-size);
-  font-weight: 700;
+  font-weight: var(--list-weight);
+  text-shadow: var(--name-shadow);
 }
 
 @media (hover: hover) {
@@ -45,11 +47,12 @@
   align-self: stretch;
   display: flex;
   align-items: center;
+  justify-content: var(--row-align);
   gap: 0.4rem;
   min-width: 0;
   padding: 0.5rem 0.8rem 0.5rem 0.2rem;
   overflow-wrap: anywhere;
-  text-align: left;
+  text-align: var(--row-text-align);
 }
 
 .library .row-icon,

@@ -247,11 +247,4 @@ async function clearAll() {
   justify-content: space-between;
   gap: 0.75rem;
 }
-
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-}
 </style>

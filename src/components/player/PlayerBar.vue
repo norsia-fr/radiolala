@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch, watchEffect } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { useAppStore } from '@/stores/app'
+import { useAppearanceStore } from '@/stores/appearance'
 import { usePlayerStore } from '@/stores/player'
 import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
@@ -18,6 +19,7 @@ const { state, nowPlaying, preview, isActive, sleepEndsAt } = storeToRefs(player
 const { panel } = storeToRefs(ui)
 const { needRefresh } = storeToRefs(useAppStore())
 const { settings } = storeToRefs(useSettingsStore())
+const { appearance } = storeToRefs(useAppearanceStore())
 const now = useNow()
 
 const status = computed(() => state.value.status)
@@ -29,6 +31,15 @@ const canPlay = computed(
   () => nowPlaying.value !== null && ['idle', 'paused', 'error', 'stopping'].includes(status.value),
 )
 const showStop = computed(() => isActive.value || status.value === 'paused')
+const hasButtons = computed(() => canPause.value || canPlay.value || showStop.value)
+/** boutons en bas d'écran (au pouce) : la page leur réserve la place */
+const buttonsAtBottom = computed(() => appearance.value.shape.player.buttonsAtBottom)
+watchEffect(() => {
+  document.documentElement.classList.toggle(
+    'bottom-buttons',
+    buttonsAtBottom.value && hasButtons.value,
+  )
+})
 
 /** état annoncé aux lecteurs d'écran */
 const stateLabel = computed(() => {
@@ -214,7 +225,7 @@ function onPlay() {
         <template v-else>La radio ne répond pas. Réessayez plus tard.</template>
       </p>
 
-      <div v-if="canPause || canPlay || showStop" class="buttons">
+      <div v-if="hasButtons" class="buttons" :class="{ bottom: buttonsAtBottom }">
         <button
           v-if="canPause"
           type="button"
@@ -276,7 +287,8 @@ function onPlay() {
   display: grid;
   gap: 0.5rem;
   padding: 0.75rem 1rem 1rem;
-  border-radius: 0 0 1rem 1rem;
+  border-radius: 0 0 var(--player-radius) var(--player-radius);
+  background-image: var(--player-gradient);
   background: var(--player-bg);
   color: var(--player-fg);
 }
@@ -345,7 +357,7 @@ function onPlay() {
   overflow: hidden auto;
   overscroll-behavior: contain;
   visibility: hidden;
-  border-radius: 0 0 0.8rem 0.8rem;
+  border-radius: 0 0 calc(var(--player-radius) * 0.8) calc(var(--player-radius) * 0.8);
   background: color-mix(in oklch, var(--player-bg) 85%, black);
   color: var(--player-fg);
   transform: translateY(-100%);
@@ -434,7 +446,7 @@ function onPlay() {
   color: var(--player-title);
   font-family: var(--player-font);
   font-size: var(--player-font-size);
-  font-weight: 600;
+  font-weight: var(--player-weight);
   line-height: 1.2;
 }
 
@@ -480,11 +492,24 @@ function onPlay() {
   gap: 0.75rem;
 }
 
+.buttons.bottom {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 11;
+  margin: 0 auto;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  max-width: var(--content-width);
+  border-radius: var(--player-radius) var(--player-radius) 0 0;
+  background: var(--player-bg) var(--player-gradient);
+  box-shadow: 0 -0.25rem 1rem rgb(0 0 0 / 0.3);
+}
+
 .buttons button {
   display: grid;
   flex: 1;
   place-items: center;
-  height: 3rem;
+  height: var(--button-height);
   border: 0;
   border-radius: 999px;
   font-size: 1.5rem;

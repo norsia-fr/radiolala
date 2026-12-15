@@ -5,7 +5,7 @@ import { useLibraryStore } from './library'
 
 export type Sheet = { kind: 'item'; id: Id } | { kind: 'new-radio'; folderId: Id | null }
 export type PanelName = 'options' | 'history'
-export type OptionsTab = 'add' | 'playlists' | 'order'
+export type OptionsTab = 'add' | 'playlists' | 'order' | 'appearance'
 
 export const useUiStore = defineStore('ui', () => {
   const libraryStore = useLibraryStore()

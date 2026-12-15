@@ -27,7 +27,7 @@ const { notices } = storeToRefs(store)
 .notices {
   position: fixed;
   right: 1rem;
-  bottom: 1rem;
+  bottom: calc(1rem + var(--bottom-inset));
   left: 1rem;
   z-index: 20;
   display: grid;

@@ -1,0 +1,83 @@
+import { randomUUID } from 'node:crypto'
+import { expect, test, type Page } from '@playwright/test'
+import { wav } from './audio'
+
+async function setup(page: Page) {
+  const playlistId = randomUUID()
+  const library = {
+    version: 1,
+    data: {
+      playlists: [
+        {
+          id: playlistId,
+          name: 'Tests',
+          createdAt: 0,
+          items: [
+            {
+              kind: 'radio',
+              id: randomUUID(),
+              name: 'Radio Test',
+              streamUrl: 'https://flux.exemple.test/ok.wav',
+              tags: [],
+              languages: [],
+              color: '#0d6efd',
+            },
+          ],
+        },
+      ],
+      activePlaylistId: playlistId,
+    },
+  }
+  await page.addInitScript((value) => {
+    if (!localStorage.getItem('radiolala:library')) {
+      localStorage.setItem('radiolala:library', value)
+    }
+  }, JSON.stringify(library))
+  const audio = wav(30)
+  await page.route('https://flux.exemple.test/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'audio/wav', body: audio }),
+  )
+  await page.goto('/')
+}
+
+const rootVar = (page: Page, name: string) =>
+  page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n), name)
+
+test('apparence : couleurs, forme, boutons en bas, mémorisées', async ({ page }) => {
+  await setup(page)
+  await page.locator('.row-main', { hasText: 'Radio Test' }).click()
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  await page.getByRole('tab', { name: 'Apparence' }).click()
+  const section = page.getByRole('region', { name: 'Apparence' })
+
+  await section.getByLabel('Fond de la page').fill('#f4f1e8')
+  await expect.poll(() => rootVar(page, '--page-bg')).toBe('#f4f1e8')
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
+
+  const names = section.locator('details', { has: page.getByText('Noms', { exact: true }) })
+  await names.locator('summary').click()
+  await names.getByRole('combobox').selectOption({ label: 'Rochester' })
+  await expect
+    .poll(() =>
+      page
+        .locator('.row-main')
+        .first()
+        .evaluate((el) => getComputedStyle(el).fontFamily),
+    )
+    .toContain('Rochester')
+
+  await section.getByText('Player', { exact: true }).click()
+  await section.getByRole('switch', { name: 'Boutons Lecture et Arrêt en bas de l’écran' }).check()
+  await expect(page.locator('html')).toHaveClass(/bottom-buttons/)
+  const viewport = page.viewportSize()
+  const box = await page.locator('.player .buttons').boundingBox()
+  expect(box && viewport && box.y + box.height).toBeGreaterThan((viewport?.height ?? 0) - 2)
+
+  await page.getByRole('button', { name: 'Arrêt', exact: true }).click()
+  await page.waitForTimeout(600)
+  await page.reload()
+  await expect.poll(() => rootVar(page, '--page-bg')).toBe('#f4f1e8')
+  await expect(page.locator('html')).toHaveClass(/bottom-buttons/)
+  const stored = await page.evaluate(() => localStorage.getItem('radiolala:appearance') ?? '')
+  expect(stored).toContain('"font":"Rochester"')
+})

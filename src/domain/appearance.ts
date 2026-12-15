@@ -1,0 +1,133 @@
+import * as v from 'valibot'
+import { ColorSchema, IdSchema, nameSchema } from './common'
+
+export const FONTS = {
+  Anita: 'Anita',
+  Barlow: 'Barlow',
+  Boogaloo: 'Boogaloo',
+  BungeeInline: 'Bungee Inline',
+  Fredoka: 'Fredoka',
+  Merriweather: 'Merriweather',
+  Mirza: 'Mirza',
+  OpenSans: 'Open Sans',
+  Orbitron: 'Orbitron',
+  Rochester: 'Rochester',
+  SourceSans: 'Source Sans',
+} as const
+export type FontName = keyof typeof FONTS
+
+const FontSchema = v.picklist(Object.keys(FONTS) as FontName[])
+const level = (min: number, max: number) =>
+  v.pipe(v.number(), v.integer(), v.minValue(min), v.maxValue(max))
+
+/** bornes des réglages en niveaux (curseurs) */
+export const LEVELS = {
+  titleSize: { min: 1, max: 5 },
+  buttonHeight: { min: 1, max: 3 },
+  gap: { min: 0, max: 3 },
+  rowHeight: { min: 1, max: 3 },
+  nameSize: { min: 1, max: 5 },
+} as const
+
+/** couleurs de l'interface ; texte de la page, panneaux et mode clair/sombre en sont déduits */
+export const UiColorsSchema = v.strictObject({
+  pageBg: ColorSchema,
+  playerBg: ColorSchema,
+  playerFg: ColorSchema,
+  playerTitle: ColorSchema,
+  playBg: ColorSchema,
+  playFg: ColorSchema,
+  stopBg: ColorSchema,
+  stopFg: ColorSchema,
+})
+export type UiColors = v.InferOutput<typeof UiColorsSchema>
+
+export const ShapeSchema = v.strictObject({
+  player: v.strictObject({
+    font: FontSchema,
+    titleSize: level(LEVELS.titleSize.min, LEVELS.titleSize.max),
+    titleBold: v.boolean(),
+    rounded: v.boolean(),
+    gradient: v.boolean(),
+    buttonsAtBottom: v.boolean(),
+    buttonHeight: level(LEVELS.buttonHeight.min, LEVELS.buttonHeight.max),
+  }),
+  list: v.strictObject({
+    rounded: v.boolean(),
+    gradient: v.boolean(),
+    gap: level(LEVELS.gap.min, LEVELS.gap.max),
+    rowHeight: level(LEVELS.rowHeight.min, LEVELS.rowHeight.max),
+    centered: v.boolean(),
+  }),
+  names: v.strictObject({
+    font: FontSchema,
+    size: level(LEVELS.nameSize.min, LEVELS.nameSize.max),
+    bold: v.boolean(),
+    shadow: v.boolean(),
+  }),
+})
+export type Shape = v.InferOutput<typeof ShapeSchema>
+
+export const PALETTE_SIZE = 5
+export const PaletteColorsSchema = v.pipe(
+  v.array(ColorSchema),
+  v.length(PALETTE_SIZE, `${String(PALETTE_SIZE)} couleurs attendues`),
+)
+
+export const CustomPaletteSchema = v.strictObject({
+  id: IdSchema,
+  name: nameSchema(60),
+  colors: PaletteColorsSchema,
+})
+export type CustomPalette = v.InferOutput<typeof CustomPaletteSchema>
+
+export const CustomThemeSchema = v.strictObject({
+  id: IdSchema,
+  name: nameSchema(60),
+  colors: UiColorsSchema,
+  shape: ShapeSchema,
+  palette: PaletteColorsSchema,
+})
+export type CustomTheme = v.InferOutput<typeof CustomThemeSchema>
+
+export const AppearanceSchema = v.strictObject({
+  colors: UiColorsSchema,
+  shape: ShapeSchema,
+  themes: v.pipe(v.array(CustomThemeSchema), v.maxLength(50)),
+  palettes: v.pipe(v.array(CustomPaletteSchema), v.maxLength(50)),
+})
+export type Appearance = v.InferOutput<typeof AppearanceSchema>
+
+/** apparence de départ : « Néon nuit » */
+export function defaultColors(): UiColors {
+  return {
+    pageBg: '#04051a',
+    playerBg: '#2e0264',
+    playerFg: '#c8c8d4',
+    playerTitle: '#ceb40d',
+    playBg: '#55ace2',
+    playFg: '#942424',
+    stopBg: '#d11515',
+    stopFg: '#ffffff',
+  }
+}
+
+export function defaultShape(): Shape {
+  return {
+    player: {
+      font: 'Orbitron',
+      titleSize: 3,
+      titleBold: true,
+      rounded: true,
+      gradient: false,
+      buttonsAtBottom: false,
+      buttonHeight: 2,
+    },
+    list: { rounded: true, gradient: false, gap: 1, rowHeight: 2, centered: false },
+    names: { font: 'SourceSans', size: 3, bold: true, shadow: false },
+  }
+}
+
+export function defaultAppearance(): Appearance {
+  return { colors: defaultColors(), shape: defaultShape(), themes: [], palettes: [] }
+}

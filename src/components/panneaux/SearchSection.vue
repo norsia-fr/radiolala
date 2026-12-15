@@ -336,7 +336,6 @@ async function add(station: Station) {
   font-size: 0.9rem;
 }
 
-.switch,
 .limit {
   display: flex;
   align-items: center;
