@@ -5,7 +5,7 @@ export const FONTS = {
   Anita: 'Anita',
   Barlow: 'Barlow',
   Boogaloo: 'Boogaloo',
-  BungeeInline: 'Bungee Inline',
+  BungeeInline: 'Bungee',
   Fredoka: 'Fredoka',
   Merriweather: 'Merriweather',
   Mirza: 'Mirza',
