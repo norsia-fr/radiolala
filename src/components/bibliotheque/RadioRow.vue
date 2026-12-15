@@ -6,7 +6,7 @@ import type { Id } from '@/domain/common'
 import type { Radio } from '@/domain/library'
 import { usePlayerStore } from '@/stores/player'
 import { useUiStore } from '@/stores/ui'
-import { readableTextColor } from '@/utils/color'
+import { readableTextColor, shadowFor } from '@/utils/color'
 import { DND } from './dnd'
 
 const props = defineProps<{ radio: Radio; parentId: Id | null }>()
@@ -34,10 +34,10 @@ const activityLabel = computed(
 const drop = computed(() =>
   dnd?.indicator.value?.targetId === props.radio.id ? dnd.indicator.value.position : null,
 )
-const colors = computed(() => ({
-  backgroundColor: props.radio.color,
-  color: props.radio.nameColor ?? readableTextColor(props.radio.color),
-}))
+const colors = computed(() => {
+  const text = props.radio.nameColor ?? readableTextColor(props.radio.color)
+  return { backgroundColor: props.radio.color, color: text, '--shadow-color': shadowFor(text) }
+})
 
 function onKeyDown(event: KeyboardEvent) {
   if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return

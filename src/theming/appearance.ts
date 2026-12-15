@@ -1,5 +1,5 @@
 import { FONTS, type FontName, type Gradient, type Shape, type UiColors } from '@/domain/appearance'
-import { perceivedLightness } from '@/utils/color'
+import { perceivedLightness, readableTextColor } from '@/utils/color'
 
 export type Scheme = 'light' | 'dark'
 
@@ -50,6 +50,7 @@ export function appearanceTokens(colors: UiColors, shape: Shape): Record<string,
     '--player-bg': colors.playerBg,
     '--player-fg': colors.playerFg,
     '--player-title': colors.playerTitle,
+    '--accent-fg': readableTextColor(colors.playerTitle),
     '--play-bg': colors.playBg,
     '--play-fg': colors.playFg,
     '--stop-bg': colors.stopBg,
@@ -69,7 +70,7 @@ export function appearanceTokens(colors: UiColors, shape: Shape): Record<string,
     '--list-font': fontStack(names.font),
     '--list-font-size': `${String(pick(NAME_SIZES, names.size - 1))}rem`,
     '--list-weight': names.bold ? '700' : '400',
-    '--name-shadow': names.shadow ? '1px 1px 2px rgb(0 0 0 / 0.5)' : 'none',
+    '--name-shadow': names.shadow ? '1px 1px 2px var(--shadow-color, rgb(0 0 0 / 0.5))' : 'none',
   }
 }
 

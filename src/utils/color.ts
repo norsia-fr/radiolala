@@ -14,6 +14,11 @@ export function perceivedLightness(hex: string): number {
 
 // Le contraste WCAG 2 pur choisit le noir sur les couleurs moyennes (bleu, rouge vifs) alors
 // que le blanc y est plus lisible ; un seuil sur la luminosité perçue suit mieux l'œil.
+/** ombre portée qui détache un texte : sombre sous un texte clair, claire sous un texte foncé */
+export function shadowFor(textColor: string): string {
+  return perceivedLightness(textColor) > 0.6 ? 'rgb(0 0 0 / 0.5)' : 'rgb(255 255 255 / 0.5)'
+}
+
 export function readableTextColor(background: string): '#000000' | '#ffffff' {
   return perceivedLightness(background) > 0.65 ? '#000000' : '#ffffff'
 }

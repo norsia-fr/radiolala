@@ -30,6 +30,15 @@
   --content-width: 32rem;
   /* place réservée en bas d'écran (boutons du player au pouce) */
   --bottom-inset: 0px;
+  /* texte lisible sur la couleur d'accent (--player-title) */
+  --accent-fg: #000000;
+  --danger-fg: #ff8a8a;
+  --warning-fg: #ffb36b;
+}
+
+:root[data-scheme='light'] {
+  --danger-fg: #b3261e;
+  --warning-fg: #8a4b00;
 }
 
 :root.bottom-buttons {

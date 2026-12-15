@@ -50,6 +50,7 @@ test('apparence : couleurs, forme, boutons en bas, mémorisées', async ({ page 
   await page.getByRole('tab', { name: 'Apparence' }).click()
   const section = page.getByRole('region', { name: 'Apparence' })
 
+  await section.locator('summary', { hasText: 'Couleurs' }).click()
   await section.getByLabel('Fond de la page').fill('#f4f1e8')
   await expect.poll(() => rootVar(page, '--page-bg')).toBe('#f4f1e8')
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
@@ -97,4 +98,51 @@ test('apparence : couleurs, forme, boutons en bas, mémorisées', async ({ page 
   const stored = await page.evaluate(() => localStorage.getItem('radiolala:appearance') ?? '')
   expect(stored).toContain('"font":"Rochester"')
   expect(stored).toContain('"gradient":"left"')
+})
+
+test('thèmes : appliquer, annuler, enregistrer, renommer, supprimer', async ({ page }) => {
+  await setup(page)
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  await page.getByRole('tab', { name: 'Apparence' }).click()
+  const row = page.locator('.library .row').first()
+  const rowColor = () => row.evaluate((el) => getComputedStyle(el).backgroundColor)
+  const before = await rowColor()
+
+  await expect(page.getByRole('button', { name: 'Thème Néon nuit' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.getByRole('button', { name: /Enregistrer l’apparence/ })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Thème Lumière du jour' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
+  await expect.poll(rowColor).toBe('rgb(253, 226, 228)')
+  await expect(page.getByRole('button', { name: 'Thème Lumière du jour' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
+  await expect.poll(rowColor).toBe(before)
+
+  await page.getByRole('button', { name: 'Thème Forêt' }).click()
+  await page.getByRole('button', { name: 'Au hasard' }).click()
+  await expect(page.getByText('Thème « au hasard » appliqué.')).toBeVisible()
+  await expect(page.getByText(/^Thème « .+ » appliqué\.$/)).toHaveCount(1)
+
+  await page.getByRole('button', { name: 'Enregistrer l’apparence actuelle' }).click()
+  await page.getByLabel('Nom du thème').fill('Le mien')
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  const mine = page.getByRole('button', { name: 'Thème Le mien', exact: true })
+  await expect(mine).toHaveAttribute('aria-pressed', 'true')
+  await expect(mine).toBeFocused()
+  await expect(page.getByRole('button', { name: /Enregistrer l’apparence/ })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Renommer le thème Le mien' }).click()
+  await page.getByLabel('Nom du thème').fill('Le nôtre')
+  await page.getByRole('button', { name: 'Renommer', exact: true }).click()
+  await page.getByRole('button', { name: 'Supprimer le thème Le nôtre' }).click()
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).click()
+  await expect(page.locator('.theme', { hasText: /Le n/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Enregistrer l’apparence actuelle' })).toBeVisible()
 })

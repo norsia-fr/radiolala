@@ -1,0 +1,78 @@
+import {
+  FONTS,
+  GRADIENTS,
+  PALETTE_SIZE,
+  type FontName,
+  type Shape,
+  type UiColors,
+} from '@/domain/appearance'
+import { readableTextColor } from '@/utils/color'
+import { oklchToHex } from './oklch'
+
+type Random = () => number
+
+const pickOne = <T>(list: readonly T[], random: Random): T =>
+  list[Math.floor(random() * list.length)] as T
+const between = (min: number, max: number, random: Random) => min + random() * (max - min)
+const rotate = (hue: number, offset: number) => (((hue + offset) % 360) + 360) % 360
+
+/** couleurs d'interface harmonieuses autour d'une teinte : sombre le plus souvent, parfois claire */
+export function randomColors(random: Random = Math.random): UiColors {
+  const hue = random() * 360
+  const accent = rotate(hue, pickOne([150, 180, 210], random))
+  const play = rotate(hue, pickOne([-40, 40, 120], random))
+  const light = random() < 0.25
+  const pageBg = light ? oklchToHex(0.95, 0.015, hue) : oklchToHex(0.17, 0.04, hue)
+  const playerBg = light ? oklchToHex(0.99, 0.01, hue) : oklchToHex(0.32, 0.12, hue)
+  const playBg = oklchToHex(light ? 0.55 : 0.72, 0.14, play)
+  const stopBg = oklchToHex(light ? 0.55 : 0.6, 0.19, rotate(25, between(-10, 10, random)))
+  return {
+    pageBg,
+    playerBg,
+    playerFg: light ? oklchToHex(0.38, 0.03, hue) : oklchToHex(0.88, 0.03, hue),
+    playerTitle: light ? oklchToHex(0.5, 0.16, accent) : oklchToHex(0.82, 0.15, accent),
+    playBg,
+    playFg: readableTextColor(playBg),
+    stopBg,
+    stopFg: readableTextColor(stopBg),
+  }
+}
+
+/** palette de liste : teintes réparties autour d'une teinte de départ */
+export function randomPalette(random: Random = Math.random): string[] {
+  const hue = random() * 360
+  const spread = pickOne([20, 35, 72], random)
+  const lightness = between(0.45, 0.75, random)
+  return Array.from({ length: PALETTE_SIZE }, (_, i) =>
+    oklchToHex(lightness + (i % 2) * 0.06, 0.15, rotate(hue, i * spread)),
+  )
+}
+
+export function randomShape(buttonsAtBottom: boolean, random: Random = Math.random): Shape {
+  const fonts = Object.keys(FONTS) as FontName[]
+  const bool = () => random() < 0.5
+  return {
+    player: {
+      font: pickOne(fonts, random),
+      titleSize: pickOne([2, 3, 4], random),
+      titleBold: bool(),
+      rounded: bool(),
+      gradient: pickOne(GRADIENTS, random),
+      buttonsAtBottom,
+      buttonHeight: pickOne([1, 2, 3], random),
+    },
+    list: {
+      rounded: bool(),
+      gradient: pickOne(GRADIENTS, random),
+      gap: pickOne([0, 1, 2, 3], random),
+      rowHeight: pickOne([1, 2, 3], random),
+      centered: bool(),
+    },
+    names: {
+      font: pickOne(fonts, random),
+      size: pickOne([2, 3, 4], random),
+      bold: bool(),
+      shadow: bool(),
+    },
+  }
+}

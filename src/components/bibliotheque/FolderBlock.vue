@@ -4,7 +4,7 @@ import { computed, inject } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import type { Folder } from '@/domain/library'
 import { useUiStore } from '@/stores/ui'
-import { readableTextColor } from '@/utils/color'
+import { readableTextColor, shadowFor } from '@/utils/color'
 import { DND } from './dnd'
 import RadioRow from './RadioRow.vue'
 
@@ -18,10 +18,10 @@ const open = computed(() => ui.openFolders.has(props.folder.id))
 const drop = computed(() =>
   dnd?.indicator.value?.targetId === props.folder.id ? dnd.indicator.value.position : null,
 )
-const colors = computed(() => ({
-  backgroundColor: props.folder.color,
-  color: props.folder.nameColor ?? readableTextColor(props.folder.color),
-}))
+const colors = computed(() => {
+  const text = props.folder.nameColor ?? readableTextColor(props.folder.color)
+  return { backgroundColor: props.folder.color, color: text, '--shadow-color': shadowFor(text) }
+})
 const tint = computed(() => ({
   backgroundColor: `color-mix(in oklch, ${props.folder.color} 22%, var(--page-bg))`,
 }))

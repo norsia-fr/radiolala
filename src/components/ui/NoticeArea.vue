@@ -12,6 +12,14 @@ const { notices } = storeToRefs(store)
     <p v-for="notice in notices" :key="notice.id" class="notice" :class="notice.kind">
       <span>{{ notice.text }}</span>
       <button
+        v-if="notice.action"
+        type="button"
+        class="text-button"
+        @click="store.runAction(notice)"
+      >
+        {{ notice.action.label }}
+      </button>
+      <button
         type="button"
         class="icon-button"
         aria-label="Fermer le message"

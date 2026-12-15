@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 import SegmentedChoice, { type Choice } from '@/components/ui/SegmentedChoice.vue'
+import ThemesSection from './ThemesSection.vue'
 import { FONTS, type FontName, type Gradient, type UiColors } from '@/domain/appearance'
 import { radiosOf } from '@/domain/library'
 import { useAppearanceStore } from '@/stores/appearance'
@@ -67,6 +68,11 @@ const letter = (font: FontName, size: number) => ({
 <template>
   <section class="appearance" aria-label="Apparence">
     <details open>
+      <summary>Thèmes</summary>
+      <ThemesSection />
+    </details>
+
+    <details>
       <summary>Couleurs de l’interface</summary>
       <div class="colors">
         <label v-for="c in COLORS" :key="c.key" class="color">

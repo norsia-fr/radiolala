@@ -65,7 +65,7 @@ input {
 .text-button.primary {
   border-color: var(--player-title);
   background: var(--player-title);
-  color: #000;
+  color: var(--accent-fg);
 }
 
 .text-button.danger {
@@ -100,7 +100,7 @@ input {
 }
 
 .field .error {
-  color: #ff8a8a;
+  color: var(--danger-fg);
   font-size: 0.85rem;
 }
 

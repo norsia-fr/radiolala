@@ -317,7 +317,7 @@ async function add(station: Station) {
   padding: 0 0.2rem;
   border-radius: 999px;
   background: var(--player-title);
-  color: #000;
+  color: var(--accent-fg);
   font-size: 0.7rem;
   line-height: 1rem;
   text-align: center;
@@ -422,7 +422,7 @@ summary::-webkit-details-marker {
   align-items: center;
   gap: 0.2rem;
   margin-left: 0.3rem;
-  color: #ffb36b;
+  color: var(--warning-fg);
 }
 
 dl {
