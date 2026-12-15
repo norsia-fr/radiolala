@@ -1,4 +1,4 @@
-import { FONTS, type FontName, type Shape, type UiColors } from '@/domain/appearance'
+import { FONTS, type FontName, type Gradient, type Shape, type UiColors } from '@/domain/appearance'
 import { perceivedLightness } from '@/utils/color'
 
 export type Scheme = 'light' | 'dark'
@@ -8,14 +8,25 @@ const BUTTON_HEIGHTS = [2.5, 3, 3.75]
 const GAPS = [0, 0.3, 0.6, 1]
 const ROW_HEIGHTS = [2.2, 2.8, 3.6]
 const NAME_SIZES = [0.95, 1.05, 1.15, 1.3, 1.5]
-const GRADIENT = 'linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.22))'
+const GRADIENT_SIDES: Record<Exclude<Gradient, 'none'>, string> = {
+  down: 'bottom',
+  up: 'top',
+  right: 'right',
+  left: 'left',
+}
+
+/** voile clair → foncé posé sur la couleur de fond */
+export function gradientImage(gradient: Gradient): string {
+  if (gradient === 'none') return 'none'
+  return `linear-gradient(to ${GRADIENT_SIDES[gradient]}, rgb(255 255 255 / 0.16), rgb(0 0 0 / 0.24))`
+}
 
 /** valeur d'un niveau (1 = premier élément, sauf base 0) */
 function pick(list: number[], index: number): number {
   return list[Math.min(Math.max(index, 0), list.length - 1)] ?? 0
 }
 
-function fontStack(font: FontName): string {
+export function fontStack(font: FontName): string {
   return `'${font}', system-ui, sans-serif`
 }
 
@@ -47,10 +58,10 @@ export function appearanceTokens(colors: UiColors, shape: Shape): Record<string,
     '--player-font-size': `clamp(${(title * 0.78).toFixed(2)}rem, 5vw, ${String(title)}rem)`,
     '--player-weight': player.titleBold ? '700' : '400',
     '--player-radius': player.rounded ? '1rem' : '0',
-    '--player-gradient': player.gradient ? GRADIENT : 'none',
+    '--player-gradient': gradientImage(player.gradient),
     '--button-height': `${String(pick(BUTTON_HEIGHTS, player.buttonHeight - 1))}rem`,
     '--list-radius': list.rounded ? '0.5rem' : '0',
-    '--list-gradient': list.gradient ? GRADIENT : 'none',
+    '--list-gradient': gradientImage(list.gradient),
     '--list-gap': `${String(pick(GAPS, list.gap))}rem`,
     '--row-height': `${String(pick(ROW_HEIGHTS, list.rowHeight - 1))}rem`,
     '--row-align': list.centered ? 'center' : 'flex-start',
@@ -58,7 +69,7 @@ export function appearanceTokens(colors: UiColors, shape: Shape): Record<string,
     '--list-font': fontStack(names.font),
     '--list-font-size': `${String(pick(NAME_SIZES, names.size - 1))}rem`,
     '--list-weight': names.bold ? '700' : '400',
-    '--name-shadow': names.shadow ? '1px 1px 2px rgb(0 0 0 / 0.75)' : 'none',
+    '--name-shadow': names.shadow ? '1px 1px 2px rgb(0 0 0 / 0.5)' : 'none',
   }
 }
 

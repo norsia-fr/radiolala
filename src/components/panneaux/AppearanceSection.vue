@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { FONTS, LEVELS, type FontName, type UiColors } from '@/domain/appearance'
+import { computed } from 'vue'
+import SegmentedChoice, { type Choice } from '@/components/ui/SegmentedChoice.vue'
+import { FONTS, type FontName, type Gradient, type UiColors } from '@/domain/appearance'
+import { radiosOf } from '@/domain/library'
 import { useAppearanceStore } from '@/stores/appearance'
+import { useLibraryStore } from '@/stores/library'
+import { fontStack, gradientImage } from '@/theming/appearance'
 
 const { appearance } = storeToRefs(useAppearanceStore())
+const { activePlaylist } = storeToRefs(useLibraryStore())
+const shape = computed(() => appearance.value.shape)
+const colors = computed(() => appearance.value.colors)
 
 const COLORS: { key: keyof UiColors; label: string }[] = [
   { key: 'pageBg', label: 'Fond de la page' },
@@ -16,8 +24,44 @@ const COLORS: { key: keyof UiColors; label: string }[] = [
   { key: 'stopFg', label: 'Icône Arrêt' },
 ]
 
-const fonts = Object.entries(FONTS) as [FontName, string][]
-const fontFamily = (font: FontName) => ({ fontFamily: `'${font}', system-ui, sans-serif` })
+const fonts: Choice<FontName>[] = (Object.entries(FONTS) as [FontName, string][]).map(
+  ([value, label]) => ({ value, label }),
+)
+const gradients: Choice<Gradient>[] = [
+  { value: 'none', label: 'Sans dégradé' },
+  { value: 'down', label: 'Dégradé vers le bas' },
+  { value: 'up', label: 'Dégradé vers le haut' },
+  { value: 'right', label: 'Dégradé vers la droite' },
+  { value: 'left', label: 'Dégradé vers la gauche' },
+]
+const sizes: Choice<number>[] = ['Très petite', 'Petite', 'Moyenne', 'Grande', 'Très grande'].map(
+  (label, i) => ({ value: i + 1, label }),
+)
+const heights: Choice<number>[] = ['Basse', 'Moyenne', 'Haute'].map((label, i) => ({
+  value: i + 1,
+  label,
+}))
+const gaps: Choice<number>[] = ['Aucun', 'Serré', 'Moyen', 'Large'].map((label, i) => ({
+  value: i,
+  label,
+}))
+
+/** échantillons dessinés dans les choix : on voit le résultat avant de choisir */
+const SAMPLE_SIZES = [0.8, 1, 1.2, 1.45, 1.7]
+const PILL_HEIGHTS = [0.55, 0.8, 1.05]
+const GAP_PX = [0, 2, 4, 7]
+const rowColor = computed(
+  () => radiosOf(activePlaylist.value).next().value?.radio.color ?? '#0d6efd',
+)
+
+const swatch = (color: string, gradient: Gradient) => ({
+  backgroundColor: color,
+  backgroundImage: gradientImage(gradient),
+})
+const letter = (font: FontName, size: number) => ({
+  fontFamily: fontStack(font),
+  fontSize: `${String(SAMPLE_SIZES[size - 1] ?? 1)}rem`,
+})
 </script>
 
 <template>
@@ -34,112 +78,109 @@ const fontFamily = (font: FontName) => ({ fontFamily: `'${font}', system-ui, san
 
     <details>
       <summary>Player</summary>
-      <label class="field">
-        Police du titre
-        <select
-          v-model="appearance.shape.player.font"
-          :style="fontFamily(appearance.shape.player.font)"
-        >
-          <option v-for="[key, label] in fonts" :key="key" :value="key">{{ label }}</option>
-        </select>
-      </label>
-      <label class="level">
-        <span>Taille du titre</span>
-        <input
-          v-model.number="appearance.shape.player.titleSize"
-          type="range"
-          :min="LEVELS.titleSize.min"
-          :max="LEVELS.titleSize.max"
-        />
-      </label>
-      <label class="switch">
-        <input v-model="appearance.shape.player.titleBold" type="checkbox" role="switch" />
+      <SegmentedChoice v-model="shape.player.font" label="Police du titre" :choices="fonts" grid>
+        <template #default="{ choice }">
+          <span class="font-sample" :style="{ fontFamily: fontStack(choice.value) }">
+            {{ choice.label }}
+          </span>
+        </template>
+      </SegmentedChoice>
+      <SegmentedChoice v-model="shape.player.titleSize" label="Taille du titre" :choices="sizes">
+        <template #default="{ choice }">
+          <span class="letter" :style="letter(shape.player.font, choice.value)">A</span>
+        </template>
+      </SegmentedChoice>
+      <SegmentedChoice v-model="shape.player.gradient" label="Dégradé" :choices="gradients">
+        <template #default="{ choice }">
+          <span class="swatch" :style="swatch(colors.playerBg, choice.value)"></span>
+        </template>
+      </SegmentedChoice>
+      <SegmentedChoice
+        v-model="shape.player.buttonHeight"
+        label="Hauteur des boutons"
+        :choices="heights"
+      >
+        <template #default="{ choice }">
+          <span
+            class="pill"
+            :style="{
+              height: `${String(PILL_HEIGHTS[choice.value - 1])}rem`,
+              backgroundColor: colors.playBg,
+            }"
+          ></span>
+        </template>
+      </SegmentedChoice>
+      <label class="switch setting">
         Titre en gras
+        <input v-model="shape.player.titleBold" type="checkbox" role="switch" />
       </label>
-      <label class="switch">
-        <input v-model="appearance.shape.player.rounded" type="checkbox" role="switch" />
+      <label class="switch setting">
         Coins arrondis
+        <input v-model="shape.player.rounded" type="checkbox" role="switch" />
       </label>
-      <label class="switch">
-        <input v-model="appearance.shape.player.gradient" type="checkbox" role="switch" />
-        Dégradé
-      </label>
-      <label class="switch">
-        <input v-model="appearance.shape.player.buttonsAtBottom" type="checkbox" role="switch" />
+      <label class="switch setting">
         Boutons Lecture et Arrêt en bas de l’écran
-      </label>
-      <label class="level">
-        <span>Hauteur des boutons</span>
-        <input
-          v-model.number="appearance.shape.player.buttonHeight"
-          type="range"
-          :min="LEVELS.buttonHeight.min"
-          :max="LEVELS.buttonHeight.max"
-        />
+        <input v-model="shape.player.buttonsAtBottom" type="checkbox" role="switch" />
       </label>
     </details>
 
     <details>
       <summary>Liste</summary>
-      <label class="switch">
-        <input v-model="appearance.shape.list.rounded" type="checkbox" role="switch" />
+      <SegmentedChoice v-model="shape.list.gradient" label="Dégradé" :choices="gradients">
+        <template #default="{ choice }">
+          <span class="swatch" :style="swatch(rowColor, choice.value)"></span>
+        </template>
+      </SegmentedChoice>
+      <SegmentedChoice v-model="shape.list.rowHeight" label="Hauteur des lignes" :choices="heights">
+        <template #default="{ choice }">
+          <span
+            class="pill wide"
+            :style="{
+              height: `${String(PILL_HEIGHTS[choice.value - 1])}rem`,
+              backgroundColor: rowColor,
+            }"
+          ></span>
+        </template>
+      </SegmentedChoice>
+      <SegmentedChoice v-model="shape.list.gap" label="Espacement" :choices="gaps">
+        <template #default="{ choice }">
+          <span class="stack" :style="{ gap: `${String(GAP_PX[choice.value])}px` }">
+            <i :style="{ backgroundColor: rowColor }"></i>
+            <i :style="{ backgroundColor: rowColor }"></i>
+          </span>
+        </template>
+      </SegmentedChoice>
+      <label class="switch setting">
         Coins arrondis
+        <input v-model="shape.list.rounded" type="checkbox" role="switch" />
       </label>
-      <label class="switch">
-        <input v-model="appearance.shape.list.gradient" type="checkbox" role="switch" />
-        Dégradé
-      </label>
-      <label class="switch">
-        <input v-model="appearance.shape.list.centered" type="checkbox" role="switch" />
+      <label class="switch setting">
         Noms centrés
-      </label>
-      <label class="level">
-        <span>Espacement</span>
-        <input
-          v-model.number="appearance.shape.list.gap"
-          type="range"
-          :min="LEVELS.gap.min"
-          :max="LEVELS.gap.max"
-        />
-      </label>
-      <label class="level">
-        <span>Hauteur des lignes</span>
-        <input
-          v-model.number="appearance.shape.list.rowHeight"
-          type="range"
-          :min="LEVELS.rowHeight.min"
-          :max="LEVELS.rowHeight.max"
-        />
+        <input v-model="shape.list.centered" type="checkbox" role="switch" />
       </label>
     </details>
 
     <details>
       <summary>Noms</summary>
-      <label class="field">
-        Police
-        <select
-          v-model="appearance.shape.names.font"
-          :style="fontFamily(appearance.shape.names.font)"
-        >
-          <option v-for="[key, label] in fonts" :key="key" :value="key">{{ label }}</option>
-        </select>
-      </label>
-      <label class="level">
-        <span>Taille</span>
-        <input
-          v-model.number="appearance.shape.names.size"
-          type="range"
-          :min="LEVELS.nameSize.min"
-          :max="LEVELS.nameSize.max"
-        />
-      </label>
-      <label class="switch">
-        <input v-model="appearance.shape.names.bold" type="checkbox" role="switch" />
+      <SegmentedChoice v-model="shape.names.font" label="Police" :choices="fonts" grid>
+        <template #default="{ choice }">
+          <span class="font-sample" :style="{ fontFamily: fontStack(choice.value) }">
+            {{ choice.label }}
+          </span>
+        </template>
+      </SegmentedChoice>
+      <SegmentedChoice v-model="shape.names.size" label="Taille" :choices="sizes">
+        <template #default="{ choice }">
+          <span class="letter" :style="letter(shape.names.font, choice.value)">A</span>
+        </template>
+      </SegmentedChoice>
+      <label class="switch setting">
         Gras
+        <input v-model="shape.names.bold" type="checkbox" role="switch" />
       </label>
-      <label class="switch">
-        <input v-model="appearance.shape.names.shadow" type="checkbox" role="switch" />
+      <label class="switch setting">
         Ombre portée
+        <input v-model="shape.names.shadow" type="checkbox" role="switch" />
       </label>
     </details>
   </section>
@@ -182,21 +223,50 @@ summary {
   height: 1.75rem;
 }
 
-.switch {
-  margin: 0.5rem 0;
+.setting {
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.7rem 0;
   font-size: 0.9rem;
 }
 
-.level {
+.font-sample {
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.letter {
+  line-height: 1;
+}
+
+.swatch {
+  width: 100%;
+  max-width: 2.6rem;
+  height: 1.6rem;
+  border-radius: 0.3rem;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+}
+
+.pill {
+  width: 1.8rem;
+  border-radius: 999px;
+}
+
+.pill.wide {
+  width: 2.4rem;
+  border-radius: 0.2rem;
+}
+
+.stack {
   display: grid;
-  grid-template-columns: 1fr 9rem;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0.5rem 0;
-  font-size: 0.9rem;
+  width: 2.2rem;
 }
 
-.level input {
-  accent-color: var(--player-title);
+.stack i {
+  height: 0.45rem;
+  border-radius: 0.15rem;
 }
 </style>

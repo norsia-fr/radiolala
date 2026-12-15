@@ -56,7 +56,8 @@ test('apparence : couleurs, forme, boutons en bas, mémorisées', async ({ page 
 
   const names = section.locator('details', { has: page.getByText('Noms', { exact: true }) })
   await names.locator('summary').click()
-  await names.getByRole('combobox').selectOption({ label: 'Rochester' })
+  await names.getByTitle('Rochester').click()
+  await expect(names.getByRole('radio', { name: 'Rochester' })).toBeChecked()
   await expect
     .poll(() =>
       page
@@ -76,12 +77,13 @@ test('apparence : couleurs, forme, boutons en bas, mémorisées', async ({ page 
     )
     .not.toBe('none')
 
-  await section.getByText('Player', { exact: true }).click()
-  await section.getByRole('switch', { name: 'Dégradé' }).first().check()
+  const player = section.locator('details', { has: page.getByText('Player', { exact: true }) })
+  await player.locator('summary').click()
+  await player.getByTitle('Dégradé vers la gauche').click()
   await expect
     .poll(() => page.locator('.player').evaluate((el) => getComputedStyle(el).backgroundImage))
-    .toContain('linear-gradient')
-  await section.getByRole('switch', { name: 'Boutons Lecture et Arrêt en bas de l’écran' }).check()
+    .toContain('linear-gradient(to left')
+  await player.getByRole('switch', { name: 'Boutons Lecture et Arrêt en bas de l’écran' }).check()
   await expect(page.locator('html')).toHaveClass(/bottom-buttons/)
   const viewport = page.viewportSize()
   const box = await page.locator('.player .buttons').boundingBox()
@@ -94,4 +96,5 @@ test('apparence : couleurs, forme, boutons en bas, mémorisées', async ({ page 
   await expect(page.locator('html')).toHaveClass(/bottom-buttons/)
   const stored = await page.evaluate(() => localStorage.getItem('radiolala:appearance') ?? '')
   expect(stored).toContain('"font":"Rochester"')
+  expect(stored).toContain('"gradient":"left"')
 })

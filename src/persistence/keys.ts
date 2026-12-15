@@ -39,6 +39,18 @@ export const HISTORY: PersistedSpec<typeof HistorySchema> = {
 
 export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
   key: 'appearance',
-  version: 1,
+  version: 2,
   schema: AppearanceSchema,
+  migrations: {
+    // v2 : le dégradé a un sens (oui → vers le bas)
+    1: (data) => {
+      const shape = (data as { shape?: Record<string, { gradient?: unknown } | undefined> }).shape
+      for (const zone of [shape?.player, shape?.list]) {
+        if (zone && typeof zone.gradient === 'boolean') {
+          zone.gradient = zone.gradient ? 'down' : 'none'
+        }
+      }
+      return data
+    },
+  },
 }

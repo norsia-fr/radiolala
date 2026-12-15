@@ -17,6 +17,11 @@ export const FONTS = {
 export type FontName = keyof typeof FONTS
 
 const FontSchema = v.picklist(Object.keys(FONTS) as FontName[])
+
+/** sens du dégradé : du clair vers le foncé */
+export const GRADIENTS = ['none', 'down', 'up', 'right', 'left'] as const
+export type Gradient = (typeof GRADIENTS)[number]
+const GradientSchema = v.picklist(GRADIENTS)
 const level = (min: number, max: number) =>
   v.pipe(v.number(), v.integer(), v.minValue(min), v.maxValue(max))
 
@@ -48,13 +53,13 @@ export const ShapeSchema = v.strictObject({
     titleSize: level(LEVELS.titleSize.min, LEVELS.titleSize.max),
     titleBold: v.boolean(),
     rounded: v.boolean(),
-    gradient: v.boolean(),
+    gradient: GradientSchema,
     buttonsAtBottom: v.boolean(),
     buttonHeight: level(LEVELS.buttonHeight.min, LEVELS.buttonHeight.max),
   }),
   list: v.strictObject({
     rounded: v.boolean(),
-    gradient: v.boolean(),
+    gradient: GradientSchema,
     gap: level(LEVELS.gap.min, LEVELS.gap.max),
     rowHeight: level(LEVELS.rowHeight.min, LEVELS.rowHeight.max),
     centered: v.boolean(),
@@ -119,11 +124,11 @@ export function defaultShape(): Shape {
       titleSize: 3,
       titleBold: true,
       rounded: true,
-      gradient: false,
+      gradient: 'none',
       buttonsAtBottom: false,
       buttonHeight: 2,
     },
-    list: { rounded: true, gradient: false, gap: 1, rowHeight: 2, centered: false },
+    list: { rounded: true, gradient: 'none', gap: 1, rowHeight: 2, centered: false },
     names: { font: 'SourceSans', size: 3, bold: true, shadow: false },
   }
 }

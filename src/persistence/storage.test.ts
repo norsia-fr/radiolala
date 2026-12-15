@@ -1,8 +1,9 @@
 import * as v from 'valibot'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defaultAppearance } from '@/domain/appearance'
 import { createInitialLibrary } from '@/domain/initialLibrary'
 import { defaultSettings } from '@/domain/settings'
-import { HISTORY, LIBRARY, SETTINGS } from './keys'
+import { APPEARANCE, HISTORY, LIBRARY, SETTINGS } from './keys'
 import { clearAll, createWriter, load, save, storageKey, type PersistedSpec } from './storage'
 
 const Counter = v.strictObject({ count: v.number() })
@@ -64,6 +65,20 @@ describe('load / save', () => {
     )
     const result = load(SETTINGS)
     expect(result.status === 'ok' && result.value.sleepTimer.fadePresets).toEqual(fadePresets)
+  })
+
+  it('apparence v1 : le dégradé oui/non devient un sens', () => {
+    const v1 = defaultAppearance() as unknown as {
+      shape: { player: { gradient: unknown }; list: { gradient: unknown } }
+    }
+    v1.shape.player.gradient = true
+    v1.shape.list.gradient = false
+    localStorage.setItem(storageKey('appearance'), JSON.stringify({ version: 1, data: v1 }))
+    const result = load(APPEARANCE)
+    expect(result.status).toBe('ok')
+    if (result.status !== 'ok') return
+    expect(result.value.shape.player.gradient).toBe('down')
+    expect(result.value.shape.list.gradient).toBe('none')
   })
 
   it('applique les migrations dans l’ordre', () => {
