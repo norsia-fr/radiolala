@@ -17,7 +17,13 @@ export const GROUP_DELAY_MS = 500
 /** le volume propre à une radio se règle depuis le player : ce n'est pas une modification à annuler */
 const withoutVolume = (key: string, value: unknown) => (key === 'volume' ? undefined : value)
 
-/** Annuler / Rétablir pour la bibliothèque et l'apparence : un instantané par étape */
+/** zone dont les modifications s'annulent (le panneau Options) */
+export const UNDO_ZONE_ATTRIBUTE = 'data-undo-zone'
+const INTERACTIONS = ['pointerdown', 'click', 'keydown', 'input', 'change'] as const
+
+/** Annuler / Rétablir pour les modifications faites depuis le panneau Options : un instantané
+ * par étape. Une modification faite ailleurs (fiche d'une radio, liste…) ne s'annule pas ici et
+ * vide l'historique : « Annuler » ne doit jamais la défaire en passant. */
 export const useEditsStore = defineStore('edits', () => {
   const { library } = storeToRefs(useLibraryStore())
   const { appearance } = storeToRefs(useAppearanceStore())
@@ -33,6 +39,20 @@ export const useEditsStore = defineStore('edits', () => {
 
   /** une modification attend d'être regroupée : elle compte déjà comme annulable */
   const pending = ref(false)
+
+  /** d'où vient la dernière interaction ; une fenêtre (dialog) garde la zone de celui qui l'a
+   * ouverte : « Nouvelle playlist » ou « Supprimer ? » ouverts depuis les options en font partie */
+  let inZone = false
+  function track(event: Event) {
+    if (!(event.target instanceof Element) || event.target.closest('dialog')) return
+    inZone = event.target.closest(`[${UNDO_ZONE_ATTRIBUTE}]`) !== null
+  }
+  for (const type of INTERACTIONS) document.addEventListener(type, track, true)
+
+  function forget() {
+    past.value = []
+    future.value = []
+  }
 
   function commit() {
     timer = undefined
@@ -56,15 +76,23 @@ export const useEditsStore = defineStore('edits', () => {
   watch(
     [library, appearance],
     () => {
-      clearTimeout(timer)
-      timer = undefined
+      const next = serialize()
       // la remise en place d'un instantané n'est pas une nouvelle modification
-      if (serialize() === current) {
+      if (next === current) {
+        clearTimeout(timer)
+        timer = undefined
         pending.value = false
         return
       }
-      timer = setTimeout(commit, GROUP_DELAY_MS)
-      pending.value = true
+      // hors des options mais pendant un regroupement : rattaché à l'étape en cours
+      if (inZone || timer !== undefined) {
+        clearTimeout(timer)
+        timer = setTimeout(commit, GROUP_DELAY_MS)
+        pending.value = true
+        return
+      }
+      if (compared(next) !== compared(current)) forget()
+      current = next
     },
     { deep: true },
   )

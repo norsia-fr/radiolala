@@ -3,8 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { radiosOf } from '@/domain/library'
 import { useAppearanceStore } from './appearance'
-import { GROUP_DELAY_MS, HISTORY_SIZE, useEditsStore } from './edits'
+import { GROUP_DELAY_MS, HISTORY_SIZE, UNDO_ZONE_ATTRIBUTE, useEditsStore } from './edits'
 import { useLibraryStore } from './library'
+
+/** une interaction dans le panneau Options, ailleurs, ou dans une fenêtre */
+function touch(where: 'options' | 'elsewhere' | 'dialog') {
+  const host = document.createElement(where === 'dialog' ? 'dialog' : 'div')
+  if (where === 'options') host.setAttribute(UNDO_ZONE_ATTRIBUTE, '')
+  const button = document.createElement('button')
+  host.append(button)
+  document.body.append(host)
+  button.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+  host.remove()
+}
 
 async function settle() {
   await nextTick()
@@ -26,6 +37,7 @@ describe('Annuler / Rétablir', () => {
     const library = useLibraryStore()
     const appearance = useAppearanceStore()
     const edits = useEditsStore()
+    touch('options')
     return { library, appearance, edits }
   }
 
@@ -112,5 +124,43 @@ describe('Annuler / Rétablir', () => {
     }
     expect(steps).toBe(HISTORY_SIZE)
     expect(appearance.appearance.colors.pageBg).toBe('#000014')
+  })
+
+  it('une modification faite ailleurs ne s’annule pas et vide l’historique', async () => {
+    const { library, appearance, edits } = setup()
+    appearance.appearance.colors.pageBg = '#111111'
+    await settle()
+    edits.undo()
+    expect(edits.canRedo).toBe(true)
+    touch('elsewhere')
+    library.activePlaylist.name = 'Renommée ailleurs'
+    await settle()
+    expect(edits.canUndo).toBe(false)
+    expect(edits.canRedo).toBe(false)
+    expect(library.activePlaylist.name).toBe('Renommée ailleurs')
+  })
+
+  it('ailleurs, le volume d’une radio ne vide pas l’historique', async () => {
+    const { library, appearance, edits } = setup()
+    appearance.appearance.colors.pageBg = '#111111'
+    await settle()
+    touch('elsewhere')
+    const radio = radiosOf(library.activePlaylist).next().value?.radio
+    if (radio) radio.volume = 0.2
+    await settle()
+    expect(edits.canUndo).toBe(true)
+  })
+
+  it('une fenêtre ouverte depuis les options en fait partie', async () => {
+    const { library, edits } = setup()
+    touch('dialog')
+    library.activePlaylist.name = 'Confirmée'
+    await settle()
+    expect(edits.canUndo).toBe(true)
+    touch('elsewhere')
+    touch('dialog')
+    library.activePlaylist.name = 'Ailleurs'
+    await settle()
+    expect(edits.canUndo).toBe(false)
   })
 })

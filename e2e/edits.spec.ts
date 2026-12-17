@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('annuler / rétablir dans les options : playlists comprises, au clavier aussi', async ({
+test('annuler / rétablir dans les options seulement : playlists comprises, au clavier aussi', async ({
   page,
 }) => {
   await page.goto('/')
@@ -32,4 +32,23 @@ test('annuler / rétablir dans les options : playlists comprises, au clavier aus
   await expect(page.locator('.empty-playlist')).toHaveCount(0)
   await page.keyboard.press('Control+Shift+z')
   await expect(page.locator('.empty-playlist')).toBeVisible()
+
+  await page.keyboard.press('Control+z')
+  await expect(page.locator('.empty-playlist')).toHaveCount(0)
+  await expect(redo).toBeVisible()
+
+  await panel.getByRole('button', { name: 'Fermer options' }).click()
+  await page
+    .getByRole('button', { name: /^Fiche de / })
+    .first()
+    .click()
+  await page.getByRole('button', { name: 'Modifier' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Modifier la radio' })
+  await dialog.getByLabel('Nom').fill('Renommée dans sa fiche')
+  await dialog.getByRole('button', { name: 'Enregistrer' }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  await expect(page.getByText('Renommée dans sa fiche')).toBeVisible()
+  await expect(undo).toHaveCount(0)
+  await expect(redo).toHaveCount(0)
 })

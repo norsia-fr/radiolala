@@ -65,6 +65,7 @@ async function onTabKey(event: KeyboardEvent) {
 
 <template>
   <SidePanel
+    data-undo-zone
     side="left"
     title="Options"
     :open="panel === 'options'"
