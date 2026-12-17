@@ -25,7 +25,7 @@ const styles = computed(() => [
 const isCurrent = (shape: Shape) => sameShape(shape, appearance.value.shape)
 const canSave = computed(() => !styles.value.some((s) => isCurrent(s.shape)))
 /** les styles se montrent dans les couleurs actuelles */
-const radios = computed(() => store.currentRadios())
+const radios = computed(() => appearance.value.radios)
 </script>
 
 <template>

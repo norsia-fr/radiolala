@@ -22,7 +22,13 @@ const actions = usePresetActions({
   removed: 'Les couleurs actuelles ne changent pas.',
 })
 
-const order = ref<PaletteOrder>('forward')
+/** changer l'ordre recolore aussitôt la liste */
+const order = computed({
+  get: () => appearance.value.radioOrder,
+  set: (value: PaletteOrder) => {
+    store.setRadioOrder(value)
+  },
+})
 const orders: Choice<PaletteOrder>[] = [
   { value: 'forward', label: 'Dans l’ordre' },
   { value: 'reverse', label: 'Dans l’ordre inverse' },
@@ -51,12 +57,11 @@ const palettes = computed(() => [
   ...BUILTIN_PALETTES.map((p) => ({ ...p, id: undefined })),
   ...appearance.value.palettes.map((p) => ({ ...p, key: p.id })),
 ])
-const isCurrent = (colors: UiColors) => sameColors(colors, appearance.value.colors)
+const isCurrent = (palette: { colors: UiColors; radios: readonly string[] }) =>
+  sameColors(palette.colors, appearance.value.colors) &&
+  palette.radios.join() === appearance.value.radios.join()
 /** enregistrer n'a de sens que si ces couleurs ne forment pas déjà une palette */
-const canSave = computed(() => {
-  const radios = store.currentRadios().join()
-  return !palettes.value.some((p) => isCurrent(p.colors) && p.radios.join() === radios)
-})
+const canSave = computed(() => !palettes.value.some((p) => isCurrent(p)))
 const canResetNames = computed(() => hasNameColors(activePlaylist.value))
 const fill = ref(activePlaylist.value.items[0]?.color ?? '#0d6efd')
 </script>
@@ -73,15 +78,15 @@ const fill = ref(activePlaylist.value.items[0]?.color ?? '#0d6efd')
         :colors="palette.colors"
         :shape="appearance.shape"
         :radios="palette.radios"
-        :current="isCurrent(palette.colors)"
+        :current="isCurrent(palette)"
         :custom="palette.id !== undefined"
-        @choose="store.choosePalette(palette, order)"
+        @choose="store.choosePalette(palette)"
         @rename="palette.id && actions.rename({ id: palette.id, name: palette.name })"
         @remove="palette.id && actions.remove({ id: palette.id, name: palette.name })"
       />
     </ul>
     <div class="buttons">
-      <button type="button" class="text-button" @click="store.randomColors(order)">
+      <button type="button" class="text-button" @click="store.randomColors()">
         <AppIcon name="dice" /> Au hasard
       </button>
       <button
@@ -105,6 +110,14 @@ const fill = ref(activePlaylist.value.items[0]?.color ?? '#0d6efd')
         </span>
       </template>
     </SegmentedChoice>
+    <button
+      v-if="order === 'random'"
+      type="button"
+      class="text-button"
+      @click="store.setRadioOrder('random')"
+    >
+      <AppIcon name="dice" /> Mélanger à nouveau
+    </button>
 
     <details class="sub">
       <summary>Retoucher les couleurs</summary>

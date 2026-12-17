@@ -14,7 +14,6 @@ import {
   applyPalette,
   clearNameColors,
   fillColor,
-  paletteFromPlaylist,
   restoreColors,
   snapshotColors,
   type PaletteOrder,
@@ -68,6 +67,8 @@ export const useAppearanceStore = defineStore('appearance', () => {
   function change(message: string, mutate: (playlist: Playlist) => void) {
     const before = {
       colors: cloneData(appearance.value.colors),
+      radios: [...appearance.value.radios],
+      radioOrder: appearance.value.radioOrder,
       shape: cloneData(appearance.value.shape),
     }
     const playlist = activePlaylist.value
@@ -79,6 +80,8 @@ export const useAppearanceStore = defineStore('appearance', () => {
         label: 'Annuler',
         run: () => {
           appearance.value.colors = before.colors
+          appearance.value.radios = before.radios
+          appearance.value.radioOrder = before.radioOrder
           appearance.value.shape = before.shape
           restoreColors(playlist, radioColors)
         },
@@ -86,10 +89,25 @@ export const useAppearanceStore = defineStore('appearance', () => {
     })
   }
 
-  function choosePalette(palette: PaletteLike, order: PaletteOrder) {
+  function choosePalette(palette: PaletteLike) {
     change(`Couleurs « ${palette.name} » appliquées.`, (playlist) => {
       appearance.value.colors = cloneData(palette.colors)
-      applyPalette(playlist, palette.radios, order)
+      appearance.value.radios = [...palette.radios]
+      applyPalette(playlist, palette.radios, appearance.value.radioOrder)
+    })
+  }
+
+  const ORDER_LABELS: Record<PaletteOrder, string> = {
+    forward: 'dans l’ordre',
+    reverse: 'dans l’ordre inverse',
+    random: 'au hasard',
+  }
+
+  /** change l'ordre et recolore aussitôt la liste (au hasard : nouveau tirage à chaque appel) */
+  function setRadioOrder(order: PaletteOrder) {
+    change(`Couleurs des radios ${ORDER_LABELS[order]}.`, (playlist) => {
+      appearance.value.radioOrder = order
+      applyPalette(playlist, appearance.value.radios, order)
     })
   }
 
@@ -101,8 +119,8 @@ export const useAppearanceStore = defineStore('appearance', () => {
     })
   }
 
-  function randomColors(order: PaletteOrder) {
-    choosePalette({ name: 'au hasard', ...randomPalette() }, order)
+  function randomColors() {
+    choosePalette({ name: 'au hasard', ...randomPalette() })
   }
 
   function randomStyle() {
@@ -114,6 +132,7 @@ export const useAppearanceStore = defineStore('appearance', () => {
 
   function fillList(color: string) {
     change('Même couleur pour toutes les radios.', (playlist) => {
+      appearance.value.radios = Array.from({ length: PALETTE_SIZE }, () => color)
       fillColor(playlist, color)
     })
   }
@@ -122,19 +141,12 @@ export const useAppearanceStore = defineStore('appearance', () => {
     change('Noms en couleur automatique.', clearNameColors)
   }
 
-  /** les couleurs actuelles des radios, complétées en boucle jusqu'à 5 */
-  function currentRadios(): string[] {
-    const colors = paletteFromPlaylist(activePlaylist.value, PALETTE_SIZE)
-    const source = colors.length > 0 ? colors : ['#0d6efd']
-    return Array.from({ length: PALETTE_SIZE }, (_, i) => source[i % source.length] as string)
-  }
-
   function savePalette(name: string): CustomPalette {
     const palette: CustomPalette = {
       id: newId(),
       name,
       colors: cloneData(appearance.value.colors),
-      radios: currentRadios(),
+      radios: [...appearance.value.radios],
     }
     appearance.value.palettes.push(palette)
     return palette
@@ -161,7 +173,7 @@ export const useAppearanceStore = defineStore('appearance', () => {
 
   return {
     appearance,
-    currentRadios,
+    setRadioOrder,
     choosePalette,
     chooseStyle,
     randomColors,

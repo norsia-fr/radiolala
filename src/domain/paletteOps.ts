@@ -1,7 +1,9 @@
 import type { Id } from './common'
 import type { Playlist, Radio } from './library'
 
-export type PaletteOrder = 'forward' | 'reverse' | 'random'
+import type { PaletteOrder } from './appearance'
+
+export type { PaletteOrder }
 
 /** suite de `count` couleurs tirées de la palette, jamais deux voisines identiques
  * (sauf palette d'une seule couleur) */

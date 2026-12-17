@@ -109,6 +109,9 @@ test('couleurs : palettes complètes, ordre, annuler, enregistrer, outils', asyn
     'true',
   )
   await section.getByTitle('Dans l’ordre inverse').click()
+  await expect.poll(() => css('backgroundColor')).toBe('rgb(220, 53, 69)')
+  await expect(page.getByText('Couleurs des radios dans l’ordre inverse.')).toBeVisible()
+  await expect(section.getByRole('button', { name: 'Mélanger à nouveau' })).toHaveCount(0)
   await section.getByRole('button', { name: 'Couleurs Pastel' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
   await expect.poll(() => css('backgroundColor')).toBe('rgb(219, 205, 240)')
@@ -118,7 +121,9 @@ test('couleurs : palettes complètes, ordre, annuler, enregistrer, outils', asyn
   )
   await page.getByRole('button', { name: 'Annuler' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
-  await expect.poll(() => css('backgroundColor')).toBe('rgb(13, 110, 253)')
+  await expect.poll(() => css('backgroundColor')).toBe('rgb(220, 53, 69)')
+  await section.getByTitle('Au hasard', { exact: true }).click()
+  await expect(section.getByRole('button', { name: 'Mélanger à nouveau' })).toBeVisible()
 
   await section.getByRole('button', { name: 'Couleurs Forêt' }).click()
   await section.getByRole('button', { name: 'Au hasard' }).first().click()

@@ -442,6 +442,7 @@ function onPlay() {
 .title {
   margin: 0;
   overflow-wrap: anywhere;
+  text-align: center;
   color: var(--player-title);
   font-family: var(--player-font);
   font-size: var(--player-font-size);
@@ -455,7 +456,7 @@ function onPlay() {
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
 }
 

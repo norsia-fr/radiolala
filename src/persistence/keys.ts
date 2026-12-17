@@ -1,4 +1,4 @@
-import { AppearanceSchema } from '@/domain/appearance'
+import { AppearanceSchema, defaultRadios } from '@/domain/appearance'
 import { newId } from '@/domain/common'
 import { HistorySchema } from '@/domain/history'
 import { LibrarySchema } from '@/domain/library'
@@ -40,7 +40,7 @@ export const HISTORY: PersistedSpec<typeof HistorySchema> = {
 
 export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
   key: 'appearance',
-  version: 3,
+  version: 4,
   schema: AppearanceSchema,
   migrations: {
     // v2 : le dégradé a un sens (oui → vers le bas)
@@ -76,5 +76,7 @@ export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
         styles: themes.map((t) => ({ id: newId(), name: t.name, shape: t.shape })),
       }
     },
+    // v4 : couleurs de radios et ordre de la palette en cours
+    3: (data) => ({ ...(data as object), radios: defaultRadios(), radioOrder: 'forward' }),
   },
 }

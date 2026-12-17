@@ -96,8 +96,15 @@ export const CustomStyleSchema = v.strictObject({
 })
 export type CustomStyle = v.InferOutput<typeof CustomStyleSchema>
 
+/** ordre d'application des couleurs de radios */
+export const PALETTE_ORDERS = ['forward', 'reverse', 'random'] as const
+export type PaletteOrder = (typeof PALETTE_ORDERS)[number]
+
 export const AppearanceSchema = v.strictObject({
   colors: UiColorsSchema,
+  /** couleurs de radios de la palette en cours (la liste, elle, peut avoir été retouchée) */
+  radios: PaletteColorsSchema,
+  radioOrder: v.picklist(PALETTE_ORDERS),
   shape: ShapeSchema,
   palettes: v.pipe(v.array(CustomPaletteSchema), v.maxLength(50)),
   styles: v.pipe(v.array(CustomStyleSchema), v.maxLength(50)),
@@ -118,6 +125,10 @@ export function defaultColors(): UiColors {
   }
 }
 
+export function defaultRadios(): string[] {
+  return ['#0d6efd', '#0dcaf0', '#198754', '#ffc107', '#dc3545']
+}
+
 export function defaultShape(): Shape {
   return {
     player: {
@@ -135,5 +146,12 @@ export function defaultShape(): Shape {
 }
 
 export function defaultAppearance(): Appearance {
-  return { colors: defaultColors(), shape: defaultShape(), palettes: [], styles: [] }
+  return {
+    colors: defaultColors(),
+    radios: defaultRadios(),
+    radioOrder: 'forward',
+    shape: defaultShape(),
+    palettes: [],
+    styles: [],
+  }
 }
