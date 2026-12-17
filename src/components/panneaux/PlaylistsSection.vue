@@ -2,7 +2,7 @@
 import { storeToRefs } from 'pinia'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { createInitialPlaylist } from '@/domain/initialLibrary'
-import { createPlaylist, duplicatePlaylist, type Playlist } from '@/domain/library'
+import { createPlaylist, duplicatePlaylist, MAX_PLAYLISTS, type Playlist } from '@/domain/library'
 import { mergePlaylist, radioCount, removePlaylist } from '@/domain/libraryOps'
 import { useDialogsStore } from '@/stores/dialogs'
 import { useLibraryStore } from '@/stores/library'
@@ -14,7 +14,6 @@ const dialogs = useDialogsStore()
 const notices = useNoticesStore()
 const ui = useUiStore()
 
-const MAX_PLAYLISTS = 100
 const plural = (n: number, word: string) => `${String(n)} ${word}${n > 1 ? 's' : ''}`
 
 function full() {

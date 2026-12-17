@@ -1,7 +1,9 @@
 import { nextTick } from 'vue'
+import { MAX_PRESETS } from '@/domain/appearance'
 import type { Id } from '@/domain/common'
 import { useAppearanceStore } from '@/stores/appearance'
 import { useDialogsStore } from '@/stores/dialogs'
+import { useNoticesStore } from '@/stores/notices'
 
 interface Wording {
   /** « palettes » ou « styles » dans le store */
@@ -17,8 +19,14 @@ interface Wording {
 export function usePresetActions(wording: Wording) {
   const store = useAppearanceStore()
   const dialogs = useDialogsStore()
+  const notices = useNoticesStore()
 
   async function save(create: (name: string) => { id: Id }) {
+    // au-delà, l'apparence enregistrée serait refusée au prochain chargement
+    if (store.appearance[wording.kind].length >= MAX_PRESETS) {
+      notices.notify(`${String(MAX_PRESETS)} ${wording.kind} au plus.`, 'error')
+      return
+    }
     const name = await dialogs.prompt({
       title: `Enregistrer ${wording.the}`,
       message: wording.saveMessage,

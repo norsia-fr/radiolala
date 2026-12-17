@@ -70,9 +70,11 @@ export const PlaylistSchema = v.strictObject({
 })
 export type Playlist = v.InferOutput<typeof PlaylistSchema>
 
+export const MAX_PLAYLISTS = 100
+
 export const LibrarySchema = v.pipe(
   v.strictObject({
-    playlists: v.pipe(v.array(PlaylistSchema), v.minLength(1), v.maxLength(100)),
+    playlists: v.pipe(v.array(PlaylistSchema), v.minLength(1), v.maxLength(MAX_PLAYLISTS)),
     activePlaylistId: IdSchema,
   }),
   v.check(
@@ -85,15 +87,21 @@ export type Library = v.InferOutput<typeof LibrarySchema>
 
 export const PlaylistTemplateSchema = v.strictObject({
   name: nameSchema(80),
-  items: v.array(
-    v.variant('kind', [
-      v.strictObject({ kind: v.literal('radio'), ...radioData }),
-      v.strictObject({
-        kind: v.literal('folder'),
-        ...folderData,
-        radios: v.array(v.strictObject({ kind: v.literal('radio'), ...radioData })),
-      }),
-    ]),
+  items: v.pipe(
+    v.array(
+      v.variant('kind', [
+        v.strictObject({ kind: v.literal('radio'), ...radioData }),
+        v.strictObject({
+          kind: v.literal('folder'),
+          ...folderData,
+          radios: v.pipe(
+            v.array(v.strictObject({ kind: v.literal('radio'), ...radioData })),
+            v.maxLength(1000),
+          ),
+        }),
+      ]),
+    ),
+    v.maxLength(2000),
   ),
 })
 export type PlaylistTemplate = v.InferOutput<typeof PlaylistTemplateSchema>

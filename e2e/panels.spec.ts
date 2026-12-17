@@ -94,7 +94,12 @@ test('rien au-dessus de la liste ; rubrique Ordre seulement si utile', async ({ 
   await setup(page, ['Seule'])
   await expect(page.locator('.library > :first-child')).toHaveJSProperty('tagName', 'UL')
   await page.getByRole('button', { name: 'Options' }).click()
-  await expect(options(page).getByRole('tab')).toHaveText(['Ajouter', 'Playlists', 'Apparence'])
+  await expect(options(page).getByRole('tab')).toHaveText([
+    'Ajouter',
+    'Playlists',
+    'Apparence',
+    'Données',
+  ])
 })
 
 test('playlist vide : le bouton mène à la rubrique Ajouter', async ({ page }) => {

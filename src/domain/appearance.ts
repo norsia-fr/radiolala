@@ -100,14 +100,17 @@ export type CustomStyle = v.InferOutput<typeof CustomStyleSchema>
 export const PALETTE_ORDERS = ['forward', 'reverse', 'random'] as const
 export type PaletteOrder = (typeof PALETTE_ORDERS)[number]
 
+/** palettes, et styles, personnels au plus */
+export const MAX_PRESETS = 50
+
 export const AppearanceSchema = v.strictObject({
   colors: UiColorsSchema,
   /** couleurs de radios de la palette en cours (la liste, elle, peut avoir été retouchée) */
   radios: PaletteColorsSchema,
   radioOrder: v.picklist(PALETTE_ORDERS),
   shape: ShapeSchema,
-  palettes: v.pipe(v.array(CustomPaletteSchema), v.maxLength(50)),
-  styles: v.pipe(v.array(CustomStyleSchema), v.maxLength(50)),
+  palettes: v.pipe(v.array(CustomPaletteSchema), v.maxLength(MAX_PRESETS)),
+  styles: v.pipe(v.array(CustomStyleSchema), v.maxLength(MAX_PRESETS)),
 })
 export type Appearance = v.InferOutput<typeof AppearanceSchema>
 
