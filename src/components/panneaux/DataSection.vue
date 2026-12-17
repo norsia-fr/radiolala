@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import type { Id } from '@/domain/common'
+import { createInitialPlaylist } from '@/domain/initialLibrary'
 import { radioCount } from '@/domain/libraryOps'
 import {
   buildShareFile,
@@ -13,13 +14,17 @@ import {
   shareFileName,
   type ShareFile,
 } from '@/domain/share'
+import { appRegistration, clearAppCache } from '@/persistence/appCache'
+import { clearAll } from '@/persistence/storage'
 import { useAppearanceStore } from '@/stores/appearance'
+import { useDialogsStore } from '@/stores/dialogs'
 import { useLibraryStore } from '@/stores/library'
 import { useNoticesStore } from '@/stores/notices'
 
-const { library } = storeToRefs(useLibraryStore())
+const { library, activePlaylist } = storeToRefs(useLibraryStore())
 const { appearance } = storeToRefs(useAppearanceStore())
 const notices = useNoticesStore()
+const dialogs = useDialogsStore()
 
 const plural = (n: number, word: string) => `${String(n)} ${word}${n > 1 ? 's' : ''}`
 
@@ -138,6 +143,76 @@ function runImport() {
   const report = importShareFile(pending.value, importChoice.value, library.value, appearance.value)
   pending.value = null
   notices.notify(describeReport(report))
+}
+
+/* ---- Nettoyer ---- */
+
+const UNDO_HINT = 'Vous pourrez annuler avec la flèche ↶ en haut du panneau.'
+
+async function emptyPlaylist() {
+  const playlist = activePlaylist.value
+  const ok = await dialogs.confirm({
+    title: `Vider « ${playlist.name} »`,
+    message: `Ses ${plural(radioCount(playlist), 'radio')} et ses dossiers seront retirés. ${UNDO_HINT}`,
+    confirmLabel: 'Vider',
+    danger: true,
+  })
+  if (ok) playlist.items = []
+}
+
+/** déjà la seule liste initiale, intacte ? alors rien à réinitialiser */
+const withoutIds = (value: unknown) =>
+  JSON.stringify(value, (key, data: unknown) => (key === 'id' ? undefined : data))
+const isInitial = computed(() => {
+  const [only, ...others] = library.value.playlists
+  if (!only || others.length) return false
+  const initial = createInitialPlaylist()
+  return only.name === initial.name && withoutIds(only.items) === withoutIds(initial.items)
+})
+
+async function resetPlaylists() {
+  const count = library.value.playlists.length
+  const ok = await dialogs.confirm({
+    title: 'Revenir à la liste initiale',
+    message: `${count > 1 ? `Vos ${String(count)} playlists seront remplacées` : 'Votre playlist sera remplacée'} par la liste initiale. ${UNDO_HINT}`,
+    confirmLabel: 'Remplacer',
+    danger: true,
+  })
+  if (!ok) return
+  const initial = createInitialPlaylist()
+  library.value.playlists = [initial]
+  library.value.activePlaylistId = initial.id
+}
+
+async function eraseAll() {
+  const ok = await dialogs.confirm({
+    title: 'Tout effacer',
+    message:
+      'Playlists, apparence, palettes et styles personnels, historique et réglages de Radiolala seront effacés de cet appareil. Cela ne peut pas être annulé : exportez d’abord ce que vous voulez garder.',
+    confirmLabel: 'Tout effacer',
+    danger: true,
+  })
+  if (!ok) return
+  clearAll()
+  location.reload()
+}
+
+/** seulement s'il y a une installation (service worker) à réparer */
+const installed = ref(false)
+onMounted(async () => {
+  installed.value = (await appRegistration()) !== undefined
+})
+
+async function resetCache() {
+  const ok = await dialogs.confirm({
+    title: 'Vider le cache de l’application',
+    message:
+      'À utiliser en cas de souci après une mise à jour. L’application va se recharger (la lecture s’arrête) ; vos données sont gardées.',
+    confirmLabel: 'Vider et recharger',
+  })
+  if (!ok) return
+  await clearAppCache()
+  location.reload()
 }
 
 const exportedOn = computed(() =>
@@ -281,6 +356,34 @@ const exportedOn = computed(() =>
         </div>
       </div>
     </details>
+
+    <details>
+      <summary>Nettoyer</summary>
+      <div class="cleanup">
+        <div v-if="activePlaylist.items.length" class="action">
+          <button type="button" class="text-button danger" @click="emptyPlaylist">
+            Vider « {{ activePlaylist.name }} »
+          </button>
+          <span class="hint">Retire toutes ses radios et ses dossiers.</span>
+        </div>
+        <div v-if="!isInitial" class="action">
+          <button type="button" class="text-button danger" @click="resetPlaylists">
+            Revenir à la liste initiale
+          </button>
+          <span class="hint">Remplace toutes vos playlists par celle de départ.</span>
+        </div>
+        <div class="action">
+          <button type="button" class="text-button danger" @click="eraseAll">Tout effacer</button>
+          <span class="hint">Toutes les données de Radiolala sur cet appareil, sans retour.</span>
+        </div>
+        <div v-if="installed" class="action">
+          <button type="button" class="text-button" @click="resetCache">
+            Vider le cache de l’application
+          </button>
+          <span class="hint">En secours après une mise à jour ; vos données sont gardées.</span>
+        </div>
+      </div>
+    </details>
   </section>
 </template>
 
@@ -352,6 +455,21 @@ small {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+}
+
+.cleanup {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.action {
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+}
+
+.action .hint {
+  margin: 0;
 }
 
 .drop {

@@ -70,11 +70,16 @@ export function load<TSchema extends v.GenericSchema>(
   return result.success ? { status: 'ok', value: result.output } : reject('schema')
 }
 
+/** après « Tout effacer », plus aucune écriture : sinon les écritures différées (et celle faite
+ * quand la page se cache, au rechargement) remettraient aussitôt les données effacées */
+let frozen = false
+
 export function save<TSchema extends v.GenericSchema>(
   spec: PersistedSpec<TSchema>,
   value: v.InferOutput<TSchema>,
   storage: Storage = localStorage,
 ): SaveResult {
+  if (frozen) return 'ok'
   try {
     storage.setItem(storageKey(spec.key), JSON.stringify({ version: spec.version, data: value }))
     return 'ok'
@@ -135,7 +140,10 @@ export function flushWhenHidden(flush: () => void): () => void {
   }
 }
 
+/** efface toutes les données de Radiolala (et seulement elles : l'origine peut être partagée)
+ * et bloque les écritures jusqu'au rechargement de la page */
 export function clearAll(storage: Storage = localStorage): void {
+  frozen = true
   const keys: string[] = []
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i)

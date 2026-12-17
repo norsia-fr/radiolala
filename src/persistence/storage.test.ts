@@ -4,7 +4,7 @@ import { defaultAppearance } from '@/domain/appearance'
 import { createInitialLibrary } from '@/domain/initialLibrary'
 import { defaultSettings } from '@/domain/settings'
 import { APPEARANCE, HISTORY, LIBRARY, SETTINGS } from './keys'
-import { clearAll, createWriter, load, save, storageKey, type PersistedSpec } from './storage'
+import { createWriter, load, save, storageKey, type PersistedSpec } from './storage'
 
 const Counter = v.strictObject({ count: v.number() })
 
@@ -189,12 +189,29 @@ describe('createWriter', () => {
 })
 
 describe('clearAll', () => {
-  it('n’efface que les données de Radiolala (origine partagée)', () => {
+  // clearAll bloque les écritures du module : chaque test prend un module neuf
+  const fresh = async () => {
+    vi.resetModules()
+    return import('./storage')
+  }
+
+  it('n’efface que les données de Radiolala (origine partagée)', async () => {
+    const storage = await fresh()
     localStorage.setItem('radiolala:library', 'x')
     localStorage.setItem('radiolala:settings:rejete', 'x')
     localStorage.setItem('options', 'autre projet')
     localStorage.setItem('galinf:prefs', 'autre projet')
-    clearAll()
+    storage.clearAll()
     expect(Object.keys(localStorage).sort()).toEqual(['galinf:prefs', 'options'])
+  })
+
+  it('puis plus aucune écriture, même différée', async () => {
+    const storage = await fresh()
+    const writer = storage.createWriter(LIBRARY)
+    writer.schedule(createInitialLibrary())
+    storage.clearAll()
+    writer.flush()
+    expect(storage.save(LIBRARY, createInitialLibrary())).toBe('ok')
+    expect(localStorage.length).toBe(0)
   })
 })
