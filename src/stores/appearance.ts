@@ -9,21 +9,17 @@ import {
   type UiColors,
 } from '@/domain/appearance'
 import { cloneData, newId, type Id } from '@/domain/common'
-import type { Playlist } from '@/domain/library'
 import {
   applyPalette,
   clearNameColors,
   fillColor,
   replaceColors,
-  restoreColors,
-  snapshotColors,
   type PaletteOrder,
 } from '@/domain/paletteOps'
 import { APPEARANCE } from '@/persistence/keys'
 import { applyAppearance } from '@/theming/appearance'
 import { randomPalette, randomShape } from '@/theming/random'
 import { useLibraryStore } from './library'
-import { useNoticesStore } from './notices'
 import { usePersisted } from './persisted'
 
 export interface PaletteLike {
@@ -53,7 +49,6 @@ export function sameShape(a: Shape, b: Shape): boolean {
 export const useAppearanceStore = defineStore('appearance', () => {
   const appearance = usePersisted(APPEARANCE, 'Apparence', defaultAppearance)
   const { activePlaylist } = storeToRefs(useLibraryStore())
-  const notices = useNoticesStore()
 
   watch(
     () => [appearance.value.colors, appearance.value.shape] as const,
@@ -63,73 +58,18 @@ export const useAppearanceStore = defineStore('appearance', () => {
     { deep: true, immediate: true },
   )
 
-  /** dernier changement annulable ; des changements successifs de même clé (générateur,
-   * retouches) forment une seule session : « Annuler » revient à l'état d'avant la session */
-  let session: { key: string | undefined; playlist: Playlist; undo: () => void } | null = null
-
-  /** change l'apparence et/ou les couleurs de la liste ; « Annuler » rétablit tout, couleurs
-   * des radios comprises (seul le dernier changement s'annule) */
-  function change(message: string, mutate: (playlist: Playlist) => void, key?: string) {
-    const playlist = activePlaylist.value
-    if (key === undefined || session?.key !== key || session.playlist !== playlist) {
-      const before = {
-        colors: cloneData(appearance.value.colors),
-        radios: [...appearance.value.radios],
-        radioOrder: appearance.value.radioOrder,
-        shape: cloneData(appearance.value.shape),
-      }
-      const radioColors = snapshotColors(playlist)
-      session = {
-        key,
-        playlist,
-        undo: () => {
-          appearance.value.colors = before.colors
-          appearance.value.radios = before.radios
-          appearance.value.radioOrder = before.radioOrder
-          appearance.value.shape = before.shape
-          restoreColors(playlist, radioColors)
-        },
-      }
-    }
-    const { undo } = session
-    mutate(playlist)
-    notices.notify(message, 'info', 8000, {
-      group: 'appearance',
-      action: {
-        label: 'Annuler',
-        run: () => {
-          undo()
-          session = null
-        },
-      },
-    })
-  }
-
   /** palette du générateur, appliquée en direct : la première fois comme une palette choisie,
-   * ensuite chaque radio garde sa place (pas de nouveau tirage pendant qu'on règle) */
-  function generate(palette: { colors: UiColors; radios: readonly string[] }) {
-    const continuing = session?.key === 'generator' && session.playlist === activePlaylist.value
+   * ensuite (continuing) chaque radio garde sa place, sans nouveau tirage pendant qu'on règle */
+  function generate(palette: { colors: UiColors; radios: readonly string[] }, continuing: boolean) {
     const previous = [...appearance.value.radios]
-    change(
-      'Couleurs créées.',
-      (playlist) => {
-        appearance.value.colors = cloneData(palette.colors)
-        appearance.value.radios = [...palette.radios]
-        if (continuing) replaceColors(playlist, previous, palette.radios)
-        else applyPalette(playlist, palette.radios, appearance.value.radioOrder)
-      },
-      'generator',
-    )
+    appearance.value.colors = cloneData(palette.colors)
+    appearance.value.radios = [...palette.radios]
+    if (continuing) replaceColors(activePlaylist.value, previous, palette.radios)
+    else applyPalette(activePlaylist.value, palette.radios, appearance.value.radioOrder)
   }
 
   function setUiColor(key: keyof UiColors, color: string) {
-    change(
-      'Couleurs retouchées.',
-      () => {
-        appearance.value.colors[key] = color
-      },
-      'retouch',
-    )
+    appearance.value.colors[key] = color
   }
 
   /** retouche une couleur de la palette des radios, et les radios qui la portent (si la
@@ -137,46 +77,29 @@ export const useAppearanceStore = defineStore('appearance', () => {
   function setRadioColor(index: number, color: string) {
     const old = appearance.value.radios[index]?.toLowerCase()
     if (old === undefined) return
-    change(
-      'Couleurs retouchées.',
-      (playlist) => {
-        appearance.value.radios = appearance.value.radios.map((c) =>
-          c.toLowerCase() === old ? color : c,
-        )
-        replaceColors(playlist, [old], [color])
-      },
-      'retouch',
+    appearance.value.radios = appearance.value.radios.map((c) =>
+      c.toLowerCase() === old ? color : c,
     )
+    replaceColors(activePlaylist.value, [old], [color])
   }
 
   function choosePalette(palette: PaletteLike) {
-    change(`Couleurs « ${palette.name} » appliquées.`, (playlist) => {
-      appearance.value.colors = cloneData(palette.colors)
-      appearance.value.radios = [...palette.radios]
-      applyPalette(playlist, palette.radios, appearance.value.radioOrder)
-    })
-  }
-
-  const ORDER_LABELS: Record<PaletteOrder, string> = {
-    forward: 'dans l’ordre',
-    reverse: 'dans l’ordre inverse',
-    random: 'au hasard',
+    appearance.value.colors = cloneData(palette.colors)
+    appearance.value.radios = [...palette.radios]
+    applyPalette(activePlaylist.value, palette.radios, appearance.value.radioOrder)
   }
 
   /** change l'ordre et recolore aussitôt la liste (au hasard : nouveau tirage à chaque appel) */
   function setRadioOrder(order: PaletteOrder) {
-    change(`Couleurs des radios ${ORDER_LABELS[order]}.`, (playlist) => {
-      appearance.value.radioOrder = order
-      applyPalette(playlist, appearance.value.radios, order)
-    })
+    appearance.value.radioOrder = order
+    applyPalette(activePlaylist.value, appearance.value.radios, order)
   }
 
+  /** « boutons en bas » est une préférence d'ergonomie : un style n'y touche pas */
   function chooseStyle(style: StyleLike) {
-    change(`Style « ${style.name} » appliqué.`, () => {
-      const buttonsAtBottom = appearance.value.shape.player.buttonsAtBottom
-      appearance.value.shape = cloneData(style.shape)
-      appearance.value.shape.player.buttonsAtBottom = buttonsAtBottom
-    })
+    const buttonsAtBottom = appearance.value.shape.player.buttonsAtBottom
+    appearance.value.shape = cloneData(style.shape)
+    appearance.value.shape.player.buttonsAtBottom = buttonsAtBottom
   }
 
   function randomColors() {
@@ -191,14 +114,12 @@ export const useAppearanceStore = defineStore('appearance', () => {
   }
 
   function fillList(color: string) {
-    change('Même couleur pour toutes les radios.', (playlist) => {
-      appearance.value.radios = Array.from({ length: PALETTE_SIZE }, () => color)
-      fillColor(playlist, color)
-    })
+    appearance.value.radios = Array.from({ length: PALETTE_SIZE }, () => color)
+    fillColor(activePlaylist.value, color)
   }
 
   function autoNameColors() {
-    change('Noms en couleur automatique.', clearNameColors)
+    clearNameColors(activePlaylist.value)
   }
 
   function savePalette(name: string): CustomPalette {

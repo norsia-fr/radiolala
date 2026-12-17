@@ -9,8 +9,6 @@ import {
   paletteFromPlaylist,
   paletteSequence,
   replaceColors,
-  restoreColors,
-  snapshotColors,
 } from './paletteOps'
 
 const radio = (color = '#000000'): Radio => ({
@@ -64,35 +62,21 @@ describe('applyPalette', () => {
     expect(inside.map((r) => r.color)).toEqual(['#333333', '#111111'])
   })
 
-  it('« Annuler » rend les couleurs d’avant', () => {
-    const inside = [radio('#abcdef')]
-    const list = playlist([radio('#123456'), folder(inside)])
-    const snapshot = snapshotColors(list)
-    applyPalette(list, COLORS)
-    restoreColors(list, snapshot)
-    expect(list.items[0]?.color).toBe('#123456')
-    expect(inside[0]?.color).toBe('#abcdef')
-  })
-
   it('refait une palette depuis les couleurs de la liste', () => {
     const list = playlist([radio('#aaaaaa'), folder([radio('#bbbbbb'), radio('#aaaaaa')])])
     expect(paletteFromPlaylist(list, 5)).toEqual(['#aaaaaa', '#000000', '#bbbbbb'])
   })
 
-  it('une couleur pour toutes, noms automatiques, et Annuler rend aussi les noms', () => {
+  it('une couleur pour toutes, noms automatiques', () => {
     const named = { ...radio('#123456'), nameColor: '#ff0000' }
     const inside = [radio()]
     const list = playlist([named, folder(inside)])
-    const snapshot = snapshotColors(list)
     expect(hasNameColors(list)).toBe(true)
     fillColor(list, '#abcdef')
     clearNameColors(list)
     expect(list.items.every((item) => item.color === '#abcdef')).toBe(true)
     expect(inside[0]?.color).toBe('#abcdef')
     expect(hasNameColors(list)).toBe(false)
-    restoreColors(list, snapshot)
-    expect(list.items[0]).toMatchObject({ color: '#123456', nameColor: '#ff0000' })
-    expect('nameColor' in (list.items[1] ?? {})).toBe(false)
   })
 })
 

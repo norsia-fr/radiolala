@@ -1,0 +1,35 @@
+import { expect, test } from '@playwright/test'
+
+test('annuler / rétablir dans les options : playlists comprises, au clavier aussi', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  const panel = page.getByRole('complementary', { name: 'Options' })
+  const undo = panel.getByRole('button', { name: 'Annuler', exact: true })
+  const redo = panel.getByRole('button', { name: 'Rétablir', exact: true })
+  await expect(undo).toHaveCount(0)
+  await expect(redo).toHaveCount(0)
+
+  await page.getByRole('tab', { name: 'Playlists' }).click()
+  await panel.getByRole('button', { name: 'Nouvelle playlist vide' }).click()
+  await page.getByLabel('Nom').fill('Vide')
+  await page.getByRole('button', { name: 'Créer', exact: true }).click()
+  await expect(page.locator('.empty-playlist')).toBeVisible()
+  await expect(undo).toBeVisible()
+  await expect(redo).toBeHidden()
+
+  await undo.click()
+  await expect(page.locator('.empty-playlist')).toHaveCount(0)
+  await expect(panel.getByText('Vide', { exact: true })).toHaveCount(0)
+  await expect(undo).toBeHidden()
+  await expect(redo).toBeVisible()
+  await redo.click()
+  await expect(page.locator('.empty-playlist')).toBeVisible()
+
+  await panel.getByRole('tab', { name: 'Playlists' }).focus()
+  await page.keyboard.press('Control+z')
+  await expect(page.locator('.empty-playlist')).toHaveCount(0)
+  await page.keyboard.press('Control+Shift+z')
+  await expect(page.locator('.empty-playlist')).toBeVisible()
+})

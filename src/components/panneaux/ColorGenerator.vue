@@ -38,9 +38,12 @@ const previews = computed(() => ({
   },
 }))
 
-/** chaque réglage s'applique aussitôt aux couleurs actuelles */
+/** chaque réglage s'applique aussitôt aux couleurs actuelles ; après le premier, les radios
+ * gardent leur place dans la palette */
+let generated = false
 watch([main, harmony, ambiance], ([color, h, a]) => {
-  store.generate(generatePalette(color, h, a))
+  store.generate(generatePalette(color, h, a), generated)
+  generated = true
 })
 </script>
 

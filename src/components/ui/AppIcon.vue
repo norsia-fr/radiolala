@@ -30,6 +30,8 @@ export type IconName =
   | 'warning'
   | 'brush'
   | 'dice'
+  | 'undo'
+  | 'redo'
 
 interface Shape {
   d: string
@@ -97,6 +99,8 @@ const ICONS: Record<IconName, Shape[]> = {
     { d: 'M10.5 13.5c-2 0-3.5 1.5-3.5 3.5 0 1.2-.8 2.2-2.5 2.5 3 1.5 7.5.5 8-3.5z', fill: true },
   ],
   warning: [{ d: 'M12 3.5L2.5 20h19zM12 10v4.5' }, { d: 'M12 17.3v.1' }],
+  undo: [{ d: 'M8.5 13.5L4 9l4.5-4.5M4 9h10.5a5.5 5.5 0 0 1 0 11H10' }],
+  redo: [{ d: 'M15.5 13.5L20 9l-4.5-4.5M20 9H9.5a5.5 5.5 0 0 0 0 11H14' }],
 }
 
 const props = defineProps<{ name: IconName }>()

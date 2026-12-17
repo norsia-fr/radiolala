@@ -7,8 +7,10 @@ import PlayerBar from '@/components/player/PlayerBar.vue'
 import DialogHost from '@/components/ui/DialogHost.vue'
 import NoticeArea from '@/components/ui/NoticeArea.vue'
 import { useAppearanceStore } from '@/stores/appearance'
+import { useEditsStore } from '@/stores/edits'
 
 useAppearanceStore()
+useEditsStore()
 usePanelGestures()
 </script>
 

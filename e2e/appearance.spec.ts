@@ -41,6 +41,14 @@ async function setup(page: Page) {
   await page.goto('/')
 }
 
+const undoButton = (page: Page) => page.getByRole('button', { name: 'Annuler', exact: true })
+const redoButton = (page: Page) => page.getByRole('button', { name: 'Rétablir', exact: true })
+/** les retouches rapprochées forment une seule étape : on laisse passer le délai de regroupement */
+const nextStep = (page: Page) => page.waitForTimeout(600)
+async function undoAll(page: Page) {
+  while (await undoButton(page).isVisible()) await undoButton(page).click()
+}
+
 const rootVar = (page: Page, name: string) =>
   page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n), name)
 
@@ -110,8 +118,8 @@ test('couleurs : palettes complètes, ordre, annuler, enregistrer, outils', asyn
   )
   await section.getByTitle('Dans l’ordre inverse').click()
   await expect.poll(() => css('backgroundColor')).toBe('rgb(220, 53, 69)')
-  await expect(page.getByText('Couleurs des radios dans l’ordre inverse.')).toBeVisible()
   await expect(section.getByRole('button', { name: 'Mélanger à nouveau' })).toHaveCount(0)
+  await nextStep(page)
   await section.getByRole('button', { name: 'Couleurs Pastel' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
   await expect.poll(() => css('backgroundColor')).toBe('rgb(219, 205, 240)')
@@ -119,16 +127,22 @@ test('couleurs : palettes complètes, ordre, annuler, enregistrer, outils', asyn
     'aria-pressed',
     'true',
   )
-  await page.getByRole('button', { name: 'Annuler' }).click()
+  await undoButton(page).click()
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
   await expect.poll(() => css('backgroundColor')).toBe('rgb(220, 53, 69)')
+  await redoButton(page).click()
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
+  await undoButton(page).click()
+  await expect(redoButton(page)).toBeVisible()
   await section.getByTitle('Au hasard', { exact: true }).click()
   await expect(section.getByRole('button', { name: 'Mélanger à nouveau' })).toBeVisible()
 
   await section.getByRole('button', { name: 'Couleurs Forêt' }).click()
   await section.getByRole('button', { name: 'Au hasard' }).first().click()
-  await expect(page.getByText('Couleurs « au hasard » appliquées.')).toBeVisible()
-  await expect(page.getByText(/» appliqué(e)?s?\.$/)).toHaveCount(1)
+  await expect(section.getByRole('button', { name: 'Couleurs Forêt' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
 
   await section.getByRole('button', { name: 'Enregistrer ces couleurs' }).click()
   await page.getByLabel('Nom de la palette').fill('La mienne')
@@ -154,7 +168,7 @@ test('couleurs : palettes complètes, ordre, annuler, enregistrer, outils', asyn
   await expect(section.getByRole('button', { name: 'Noms en couleur automatique' })).toHaveCount(0)
 })
 
-test('générateur et retouches : en direct, un seul Annuler, alerte de lisibilité', async ({
+test('générateur et retouches : en direct, annuler, rétablir, alerte de lisibilité', async ({
   page,
 }) => {
   await setup(page)
@@ -168,18 +182,20 @@ test('générateur et retouches : en direct, un seul Annuler, alerte de lisibili
   await section.locator('summary', { hasText: 'Créer des couleurs' }).click()
   await expect(neon).toHaveAttribute('aria-pressed', 'true')
   await section.getByLabel('Couleur principale').fill('#ff0000')
-  await expect(page.getByText('Couleurs créées.')).toBeVisible()
   await expect(neon).toHaveAttribute('aria-pressed', 'false')
   await expect.poll(background).not.toBe('rgb(13, 110, 253)')
   await section.getByRole('group', { name: 'Harmonie' }).getByTitle('Trio').click()
   await section.getByRole('group', { name: 'Ambiance' }).getByTitle('Claire').click()
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
-  await expect(page.getByText('Couleurs créées.')).toHaveCount(1)
 
-  await page.getByRole('button', { name: 'Annuler' }).click()
+  await undoAll(page)
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
   await expect(neon).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(background).toBe('rgb(13, 110, 253)')
+  while (await redoButton(page).isVisible()) await redoButton(page).click()
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
+  await undoAll(page)
+  await expect(neon).toHaveAttribute('aria-pressed', 'true')
 
   await section.locator('summary', { hasText: 'Retoucher les couleurs' }).click()
   await section.getByLabel('Couleur de radio 1').fill('#123456')
@@ -187,7 +203,7 @@ test('générateur et retouches : en direct, un seul Annuler, alerte de lisibili
   await expect(section.getByRole('list', { name: 'Couleurs peu lisibles' })).toHaveCount(0)
   await section.getByLabel('Titre et accents').fill('#2e0264')
   await expect(section.getByText('Peu lisible : titre sur le fond du player')).toBeVisible()
-  await page.getByRole('button', { name: 'Annuler' }).click()
+  await undoAll(page)
   await expect.poll(background).toBe('rgb(13, 110, 253)')
   await expect(section.getByRole('list', { name: 'Couleurs peu lisibles' })).toHaveCount(0)
   await expect(neon).toHaveAttribute('aria-pressed', 'true')
@@ -209,11 +225,14 @@ test('style : choisir, annuler, enregistrer ; les couleurs ne bougent pas', asyn
   await section.getByRole('button', { name: 'Style Élégant' }).click()
   await expect.poll(() => rootVar(page, '--list-font')).toContain('Merriweather')
   expect(await pageBg()).toBe(before)
-  await page.getByRole('button', { name: 'Annuler' }).click()
+  await undoButton(page).click()
   await expect.poll(() => rootVar(page, '--list-font')).toContain('SourceSans')
 
   await section.getByRole('button', { name: 'Au hasard' }).nth(1).click()
-  await expect(page.getByText('Style « au hasard » appliqué.')).toBeVisible()
+  await expect(section.getByRole('button', { name: 'Style Néon' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
   expect(await pageBg()).toBe(before)
   await section.getByRole('button', { name: 'Enregistrer ce style' }).click()
   await page.getByLabel('Nom du style').fill('Le mien')

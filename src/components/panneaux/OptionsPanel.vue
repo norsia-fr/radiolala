@@ -3,6 +3,7 @@ import { storeToRefs } from 'pinia'
 import { computed, nextTick } from 'vue'
 import AppIcon, { type IconName } from '@/components/ui/AppIcon.vue'
 import { useAppStore } from '@/stores/app'
+import { useEditsStore } from '@/stores/edits'
 import { useLibraryStore } from '@/stores/library'
 import { useUiStore, type OptionsTab } from '@/stores/ui'
 import AddSection from './AddSection.vue'
@@ -16,6 +17,25 @@ const { panel, optionsTab } = storeToRefs(ui)
 const { canReorder } = storeToRefs(useLibraryStore())
 const app = useAppStore()
 const { needRefresh } = storeToRefs(app)
+const edits = useEditsStore()
+const { canUndo, canRedo } = storeToRefs(edits)
+
+/** Ctrl+Z / Ctrl+Maj+Z (ou Ctrl+Y) dans le panneau, sauf dans un champ texte qui a les siens */
+function onKey(event: KeyboardEvent) {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return
+  const target = event.target
+  if (
+    target instanceof HTMLTextAreaElement ||
+    (target instanceof HTMLInputElement && !['color', 'radio', 'checkbox'].includes(target.type))
+  ) {
+    return
+  }
+  const key = event.key.toLowerCase()
+  if (key === 'z' && !event.shiftKey) edits.undo()
+  else if (key === 'y' || (key === 'z' && event.shiftKey)) edits.redo()
+  else return
+  event.preventDefault()
+}
 
 const TABS: { key: OptionsTab; label: string; icon: IconName }[] = [
   { key: 'add', label: 'Ajouter', icon: 'plus' },
@@ -44,7 +64,37 @@ async function onTabKey(event: KeyboardEvent) {
 </script>
 
 <template>
-  <SidePanel side="left" title="Options" :open="panel === 'options'" @close="panel = null">
+  <SidePanel
+    side="left"
+    title="Options"
+    :open="panel === 'options'"
+    @close="panel = null"
+    @keydown="onKey"
+  >
+    <template #actions>
+      <template v-if="canUndo || canRedo">
+        <button
+          type="button"
+          class="icon-button"
+          :class="{ unavailable: !canUndo }"
+          aria-label="Annuler"
+          title="Annuler"
+          @click="edits.undo()"
+        >
+          <AppIcon name="undo" />
+        </button>
+        <button
+          type="button"
+          class="icon-button"
+          :class="{ unavailable: !canRedo }"
+          aria-label="Rétablir"
+          title="Rétablir"
+          @click="edits.redo()"
+        >
+          <AppIcon name="redo" />
+        </button>
+      </template>
+    </template>
     <template #nav>
       <nav class="tabs" role="tablist" aria-label="Rubriques" @keydown="onTabKey">
         <button
@@ -83,6 +133,11 @@ async function onTabKey(event: KeyboardEvent) {
 </template>
 
 <style scoped>
+/* la flèche inutile s'efface sans décaler l'autre */
+.unavailable {
+  visibility: hidden;
+}
+
 .tabs {
   display: flex;
   border-bottom: 1px solid color-mix(in oklch, currentColor 15%, transparent);

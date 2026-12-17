@@ -1,4 +1,3 @@
-import type { Id } from './common'
 import type { Playlist, Radio } from './library'
 
 import type { PaletteOrder } from './appearance'
@@ -60,26 +59,6 @@ function* everyItem(playlist: Playlist): Generator<Colored> {
   for (const item of playlist.items) {
     yield item
     if (item.kind === 'folder') yield* item.radios
-  }
-}
-
-export type ColorSnapshot = Map<Id, { color: string; nameColor: string | undefined }>
-
-export function snapshotColors(playlist: Playlist): ColorSnapshot {
-  const snapshot: ColorSnapshot = new Map()
-  for (const item of everyItem(playlist)) {
-    snapshot.set(item.id, { color: item.color, nameColor: item.nameColor })
-  }
-  return snapshot
-}
-
-export function restoreColors(playlist: Playlist, snapshot: ColorSnapshot): void {
-  for (const item of everyItem(playlist)) {
-    const saved = snapshot.get(item.id)
-    if (!saved) continue
-    item.color = saved.color
-    if (saved.nameColor === undefined) delete item.nameColor
-    else item.nameColor = saved.nameColor
   }
 }
 

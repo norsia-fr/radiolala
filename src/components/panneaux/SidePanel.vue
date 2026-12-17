@@ -34,6 +34,7 @@ watch(
   >
     <header>
       <h2 :id="titleId">{{ title }}</h2>
+      <div class="actions"><slot name="actions" /></div>
       <button
         type="button"
         class="icon-button"
@@ -99,10 +100,10 @@ watch(
 }
 
 header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem;
   padding: 0.6rem 0.6rem 0.6rem 1rem;
   border-bottom: 1px solid color-mix(in oklch, currentColor 15%, transparent);
 }
@@ -110,6 +111,15 @@ header {
 h2 {
   margin: 0;
   font-size: 1.2rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+header > .icon-button {
+  justify-self: end;
 }
 
 .body {
