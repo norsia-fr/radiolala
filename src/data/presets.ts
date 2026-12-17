@@ -81,7 +81,7 @@ export const BUILTIN_PALETTES: BuiltinPalette[] = [
     colors: {
       pageBg: '#0e1a12',
       playerBg: '#2d6a4f',
-      playerFg: '#dad7cd',
+      playerFg: '#e9e6dc',
       playerTitle: '#e9c46a',
       playBg: '#52796f',
       playFg: '#dad7cd',
@@ -96,7 +96,7 @@ export const BUILTIN_PALETTES: BuiltinPalette[] = [
     colors: {
       pageBg: '#fff5f7',
       playerBg: '#fad2e1',
-      playerFg: '#6d6875',
+      playerFg: '#5a5562',
       playerTitle: '#8a4f6d',
       playBg: '#c5dedd',
       playFg: '#41555a',

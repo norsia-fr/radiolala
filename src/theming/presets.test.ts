@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { CustomPaletteSchema, CustomStyleSchema } from '@/domain/appearance'
 import { BUILTIN_PALETTES, BUILTIN_STYLES } from '@/data/presets'
 import { sameColors, sameShape } from '@/stores/appearance'
+import { contrastIssues } from './generator'
 import { oklchToHex } from './oklch'
 import { randomPalette, randomShape } from './random'
 
@@ -18,6 +19,15 @@ describe('oklchToHex', () => {
 })
 
 describe('palettes et styles intégrés', () => {
+  it('sont lisibles', () => {
+    for (const palette of BUILTIN_PALETTES) {
+      expect({ name: palette.name, issues: contrastIssues(palette.colors) }).toEqual({
+        name: palette.name,
+        issues: [],
+      })
+    }
+  })
+
   it('respectent le schéma et sont tous différents', () => {
     for (const { key: _key, ...palette } of BUILTIN_PALETTES) {
       expect(v.safeParse(CustomPaletteSchema, { id: ID, ...palette }).success).toBe(true)

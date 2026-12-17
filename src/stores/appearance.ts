@@ -14,6 +14,7 @@ import {
   applyPalette,
   clearNameColors,
   fillColor,
+  replaceColors,
   restoreColors,
   snapshotColors,
   type PaletteOrder,
@@ -62,31 +63,90 @@ export const useAppearanceStore = defineStore('appearance', () => {
     { deep: true, immediate: true },
   )
 
+  /** dernier changement annulable ; des changements successifs de même clé (générateur,
+   * retouches) forment une seule session : « Annuler » revient à l'état d'avant la session */
+  let session: { key: string | undefined; playlist: Playlist; undo: () => void } | null = null
+
   /** change l'apparence et/ou les couleurs de la liste ; « Annuler » rétablit tout, couleurs
    * des radios comprises (seul le dernier changement s'annule) */
-  function change(message: string, mutate: (playlist: Playlist) => void) {
-    const before = {
-      colors: cloneData(appearance.value.colors),
-      radios: [...appearance.value.radios],
-      radioOrder: appearance.value.radioOrder,
-      shape: cloneData(appearance.value.shape),
-    }
+  function change(message: string, mutate: (playlist: Playlist) => void, key?: string) {
     const playlist = activePlaylist.value
-    const radioColors = snapshotColors(playlist)
-    mutate(playlist)
-    notices.notify(message, 'info', 8000, {
-      group: 'appearance',
-      action: {
-        label: 'Annuler',
-        run: () => {
+    if (key === undefined || session?.key !== key || session.playlist !== playlist) {
+      const before = {
+        colors: cloneData(appearance.value.colors),
+        radios: [...appearance.value.radios],
+        radioOrder: appearance.value.radioOrder,
+        shape: cloneData(appearance.value.shape),
+      }
+      const radioColors = snapshotColors(playlist)
+      session = {
+        key,
+        playlist,
+        undo: () => {
           appearance.value.colors = before.colors
           appearance.value.radios = before.radios
           appearance.value.radioOrder = before.radioOrder
           appearance.value.shape = before.shape
           restoreColors(playlist, radioColors)
         },
+      }
+    }
+    const { undo } = session
+    mutate(playlist)
+    notices.notify(message, 'info', 8000, {
+      group: 'appearance',
+      action: {
+        label: 'Annuler',
+        run: () => {
+          undo()
+          session = null
+        },
       },
     })
+  }
+
+  /** palette du générateur, appliquée en direct : la première fois comme une palette choisie,
+   * ensuite chaque radio garde sa place (pas de nouveau tirage pendant qu'on règle) */
+  function generate(palette: { colors: UiColors; radios: readonly string[] }) {
+    const continuing = session?.key === 'generator' && session.playlist === activePlaylist.value
+    const previous = [...appearance.value.radios]
+    change(
+      'Couleurs créées.',
+      (playlist) => {
+        appearance.value.colors = cloneData(palette.colors)
+        appearance.value.radios = [...palette.radios]
+        if (continuing) replaceColors(playlist, previous, palette.radios)
+        else applyPalette(playlist, palette.radios, appearance.value.radioOrder)
+      },
+      'generator',
+    )
+  }
+
+  function setUiColor(key: keyof UiColors, color: string) {
+    change(
+      'Couleurs retouchées.',
+      () => {
+        appearance.value.colors[key] = color
+      },
+      'retouch',
+    )
+  }
+
+  /** retouche une couleur de la palette des radios, et les radios qui la portent (si la
+   * palette répète cette couleur, toutes ses occurrences suivent : la liste ne les distingue pas) */
+  function setRadioColor(index: number, color: string) {
+    const old = appearance.value.radios[index]?.toLowerCase()
+    if (old === undefined) return
+    change(
+      'Couleurs retouchées.',
+      (playlist) => {
+        appearance.value.radios = appearance.value.radios.map((c) =>
+          c.toLowerCase() === old ? color : c,
+        )
+        replaceColors(playlist, [old], [color])
+      },
+      'retouch',
+    )
   }
 
   function choosePalette(palette: PaletteLike) {
@@ -175,6 +235,9 @@ export const useAppearanceStore = defineStore('appearance', () => {
     appearance,
     setRadioOrder,
     choosePalette,
+    generate,
+    setUiColor,
+    setRadioColor,
     chooseStyle,
     randomColors,
     randomStyle,

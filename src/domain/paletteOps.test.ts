@@ -8,6 +8,7 @@ import {
   hasNameColors,
   paletteFromPlaylist,
   paletteSequence,
+  replaceColors,
   restoreColors,
   snapshotColors,
 } from './paletteOps'
@@ -92,5 +93,20 @@ describe('applyPalette', () => {
     restoreColors(list, snapshot)
     expect(list.items[0]).toMatchObject({ color: '#123456', nameColor: '#ff0000' })
     expect('nameColor' in (list.items[1] ?? {})).toBe(false)
+  })
+})
+
+describe('replaceColors', () => {
+  it('remplace rang pour rang, sans enchaîner, sans tenir compte de la casse', () => {
+    const inside = [radio('#222222')]
+    const list = playlist([radio('#111111'), folder(inside), radio('#ABCDEF'), radio('#333333')])
+    replaceColors(list, ['#111111', '#222222', '#abcdef'], ['#222222', '#444444', '#555555'])
+    expect(list.items.map((item) => item.color)).toEqual([
+      '#222222',
+      '#000000',
+      '#555555',
+      '#333333',
+    ])
+    expect(inside[0]?.color).toBe('#444444')
   })
 })

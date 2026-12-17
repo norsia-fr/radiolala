@@ -146,12 +146,51 @@ test('couleurs : palettes complètes, ordre, annuler, enregistrer, outils', asyn
 
   await section.locator('summary', { hasText: 'Retoucher les couleurs' }).click()
   await section.getByLabel('Couleur pour toutes les radios').fill('#00ff00')
-  await section.getByRole('button', { name: 'Même couleur pour toutes les radios' }).click()
+  await section.getByRole('button', { name: 'Même couleur pour toutes' }).click()
   await expect.poll(() => css('backgroundColor')).toBe('rgb(0, 255, 0)')
   await expect.poll(() => css('color')).toBe('rgb(255, 0, 0)')
   await section.getByRole('button', { name: 'Noms en couleur automatique' }).click()
   await expect.poll(() => css('color')).toBe('rgb(0, 0, 0)')
   await expect(section.getByRole('button', { name: 'Noms en couleur automatique' })).toHaveCount(0)
+})
+
+test('générateur et retouches : en direct, un seul Annuler, alerte de lisibilité', async ({
+  page,
+}) => {
+  await setup(page)
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  await page.getByRole('tab', { name: 'Apparence' }).click()
+  const section = page.getByRole('region', { name: 'Apparence' })
+  const row = page.locator('.library .row').first()
+  const background = () => row.evaluate((el) => getComputedStyle(el).backgroundColor)
+  const neon = section.getByRole('button', { name: 'Couleurs Néon nuit' })
+
+  await section.locator('summary', { hasText: 'Créer des couleurs' }).click()
+  await expect(neon).toHaveAttribute('aria-pressed', 'true')
+  await section.getByLabel('Couleur principale').fill('#ff0000')
+  await expect(page.getByText('Couleurs créées.')).toBeVisible()
+  await expect(neon).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(background).not.toBe('rgb(13, 110, 253)')
+  await section.getByRole('group', { name: 'Harmonie' }).getByTitle('Trio').click()
+  await section.getByRole('group', { name: 'Ambiance' }).getByTitle('Claire').click()
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
+  await expect(page.getByText('Couleurs créées.')).toHaveCount(1)
+
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
+  await expect(neon).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(background).toBe('rgb(13, 110, 253)')
+
+  await section.locator('summary', { hasText: 'Retoucher les couleurs' }).click()
+  await section.getByLabel('Couleur de radio 1').fill('#123456')
+  await expect.poll(background).toBe('rgb(18, 52, 86)')
+  await expect(section.getByRole('list', { name: 'Couleurs peu lisibles' })).toHaveCount(0)
+  await section.getByLabel('Titre et accents').fill('#2e0264')
+  await expect(section.getByText('Peu lisible : titre sur le fond du player')).toBeVisible()
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect.poll(background).toBe('rgb(13, 110, 253)')
+  await expect(section.getByRole('list', { name: 'Couleurs peu lisibles' })).toHaveCount(0)
+  await expect(neon).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('style : choisir, annuler, enregistrer ; les couleurs ne bougent pas', async ({ page }) => {

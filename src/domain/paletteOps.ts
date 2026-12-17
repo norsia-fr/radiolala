@@ -106,3 +106,18 @@ export function paletteFromPlaylist(playlist: Playlist, size: number): string[] 
   }
   return seen
 }
+
+/** remplace des couleurs de palette par d'autres (rang pour rang) partout dans la playlist :
+ * chaque radio garde sa place dans la palette */
+export function replaceColors(playlist: Playlist, from: readonly string[], to: readonly string[]) {
+  const map = new Map<string, string>()
+  from.forEach((color, i) => {
+    const next = to[i]
+    const key = color.toLowerCase()
+    if (next !== undefined && !map.has(key)) map.set(key, next)
+  })
+  for (const item of everyItem(playlist)) {
+    const next = map.get(item.color.toLowerCase())
+    if (next !== undefined) item.color = next
+  }
+}

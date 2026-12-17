@@ -5,9 +5,11 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import SegmentedChoice, { type Choice } from '@/components/ui/SegmentedChoice.vue'
 import type { UiColors } from '@/domain/appearance'
 import { hasNameColors, type PaletteOrder } from '@/domain/paletteOps'
+import { contrastIssues } from '@/theming/generator'
 import { BUILTIN_PALETTES } from '@/data/presets'
 import { sameColors, useAppearanceStore } from '@/stores/appearance'
 import { useLibraryStore } from '@/stores/library'
+import ColorGenerator from './ColorGenerator.vue'
 import PresetCard from './PresetCard.vue'
 import { usePresetActions } from './presetActions'
 
@@ -64,6 +66,7 @@ const isCurrent = (palette: { colors: UiColors; radios: readonly string[] }) =>
 const canSave = computed(() => !palettes.value.some((p) => isCurrent(p)))
 const canResetNames = computed(() => hasNameColors(activePlaylist.value))
 const fill = ref(activePlaylist.value.items[0]?.color ?? '#0d6efd')
+const issues = computed(() => contrastIssues(appearance.value.colors))
 </script>
 
 <template>
@@ -120,17 +123,42 @@ const fill = ref(activePlaylist.value.items[0]?.color ?? '#0d6efd')
     </button>
 
     <details class="sub">
+      <summary>Créer des couleurs</summary>
+      <ColorGenerator />
+    </details>
+
+    <details class="sub">
       <summary>Retoucher les couleurs</summary>
       <div class="pickers">
         <label v-for="c in COLORS" :key="c.key" class="color">
-          <input v-model="appearance.colors[c.key]" type="color" />
+          <input
+            type="color"
+            :value="appearance.colors[c.key]"
+            @input="store.setUiColor(c.key, ($event.target as HTMLInputElement).value)"
+          />
           {{ c.label }}
         </label>
       </div>
+      <ul v-if="issues.length" class="issues" aria-label="Couleurs peu lisibles">
+        <li v-for="issue in issues" :key="issue.label">
+          <AppIcon name="warning" /> Peu lisible : {{ issue.label.toLowerCase() }}
+        </li>
+      </ul>
+      <fieldset class="radios">
+        <legend>Couleurs des radios</legend>
+        <input
+          v-for="(color, i) in appearance.radios"
+          :key="i"
+          type="color"
+          :value="color"
+          :aria-label="`Couleur de radio ${i + 1}`"
+          @input="store.setRadioColor(i, ($event.target as HTMLInputElement).value)"
+        />
+      </fieldset>
       <div class="fill">
         <input v-model="fill" type="color" aria-label="Couleur pour toutes les radios" />
         <button type="button" class="text-button" @click="store.fillList(fill)">
-          Même couleur pour toutes les radios
+          Même couleur pour toutes
         </button>
       </div>
       <button
@@ -200,8 +228,38 @@ const fill = ref(activePlaylist.value.items[0]?.color ?? '#0d6efd')
   cursor: pointer;
 }
 
-.color input {
+.color input,
+.radios input {
   width: 2.5rem;
   height: 1.75rem;
+}
+
+.issues {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--warning-fg);
+  font-size: 0.85rem;
+}
+
+.issues li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.radios legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-size: 0.9rem;
 }
 </style>
