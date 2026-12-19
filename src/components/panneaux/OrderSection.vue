@@ -4,12 +4,14 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import { sortPlaylist, type SortKey } from '@/domain/libraryOps'
 import { useLibraryStore } from '@/stores/library'
 import { useNoticesStore } from '@/stores/notices'
+import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
 
 const { activePlaylist } = storeToRefs(useLibraryStore())
 const ui = useUiStore()
 const { reorganizing } = storeToRefs(ui)
 const notices = useNoticesStore()
+const { settings } = storeToRefs(useSettingsStore())
 
 const SORTS: { key: SortKey; label: string }[] = [
   { key: 'name', label: 'nom' },
@@ -31,17 +33,19 @@ function sort({ key, label }: (typeof SORTS)[number]) {
 
 <template>
   <section class="order-section" aria-label="Ordre">
-    <h3>À la main</h3>
-    <button
-      type="button"
-      class="text-button"
-      :class="{ primary: reorganizing }"
-      :aria-pressed="reorganizing"
-      @click="reorganize"
-    >
-      <AppIcon :name="reorganizing ? 'close' : 'move'" />
-      {{ reorganizing ? 'Terminer la réorganisation' : 'Réorganiser la liste' }}
-    </button>
+    <template v-if="!settings.listHidden">
+      <h3>À la main</h3>
+      <button
+        type="button"
+        class="text-button"
+        :class="{ primary: reorganizing }"
+        :aria-pressed="reorganizing"
+        @click="reorganize"
+      >
+        <AppIcon :name="reorganizing ? 'close' : 'move'" />
+        {{ reorganizing ? 'Terminer la réorganisation' : 'Réorganiser la liste' }}
+      </button>
+    </template>
 
     <h3>Trier</h3>
     <p class="note">

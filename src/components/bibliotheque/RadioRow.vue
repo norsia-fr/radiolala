@@ -8,6 +8,8 @@ import { usePlayerStore } from '@/stores/player'
 import { useUiStore } from '@/stores/ui'
 import { readableTextColor, shadowFor } from '@/utils/color'
 import { DND } from './dnd'
+import RowInfo from './RowInfo.vue'
+import { useRowSheet } from './useRowSheet'
 
 const props = defineProps<{ radio: Radio; parentId: Id | null }>()
 
@@ -16,6 +18,7 @@ const { nowPlaying, state } = storeToRefs(player)
 const ui = useUiStore()
 const { reorganizing } = storeToRefs(ui)
 const dnd = inject(DND)
+const sheet = useRowSheet(() => props.radio.id)
 
 const current = computed(() => nowPlaying.value?.id === props.radio.id)
 const activity = computed(() => {
@@ -53,6 +56,7 @@ function onKeyDown(event: KeyboardEvent) {
       activity,
       {
         current,
+        'bare-start': sheet.infoAt.value !== 'left',
         dragged: dnd?.dragging.value?.id === radio.id,
         [`drop-${drop}`]: drop,
       },
@@ -61,16 +65,14 @@ function onKeyDown(event: KeyboardEvent) {
     :data-id="radio.id"
     data-kind="radio"
     :data-parent="parentId ?? ''"
+    v-on="sheet.listeners"
+    @click.capture="sheet.onClickCapture"
   >
-    <button
-      v-if="!reorganizing"
-      type="button"
-      class="row-icon"
-      :aria-label="`Fiche de ${radio.name}`"
-      @click="ui.sheet = { kind: 'item', id: radio.id }"
-    >
-      <AppIcon name="info" />
-    </button>
+    <RowInfo
+      v-if="sheet.infoAt.value === 'left'"
+      :label="`Fiche de ${radio.name}`"
+      @open="sheet.open"
+    />
     <span v-if="current" class="eq" aria-hidden="true"><i /><i /><i /><i /></span>
     <button
       type="button"
@@ -81,6 +83,12 @@ function onKeyDown(event: KeyboardEvent) {
       {{ radio.name }}
       <span v-if="current" class="visually-hidden">({{ activityLabel }})</span>
     </button>
+    <RowInfo
+      v-if="sheet.infoAt.value === 'right'"
+      end
+      :label="`Fiche de ${radio.name}`"
+      @open="sheet.open"
+    />
     <button
       v-if="reorganizing && dnd"
       type="button"

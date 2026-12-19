@@ -8,6 +8,7 @@ const BUTTON_HEIGHTS = [2.5, 3, 3.75]
 const GAPS = [0, 0.3, 0.6, 1]
 const ROW_HEIGHTS = [2.2, 2.8, 3.6]
 const NAME_SIZES = [0.95, 1.05, 1.15, 1.3, 1.5]
+const LETTER_SPACINGS = [0, 0.04, 0.08, 0.14]
 const GRADIENT_SIDES: Record<Exclude<Gradient, 'none'>, string> = {
   down: 'bottom',
   up: 'top',
@@ -70,6 +71,10 @@ export function appearanceTokens(colors: UiColors, shape: Shape): Record<string,
     '--list-font': fontStack(names.font),
     '--list-font-size': `${String(pick(NAME_SIZES, names.size - 1))}rem`,
     '--list-weight': names.bold ? '700' : '400',
+    '--folder-weight': names.folderBold ? '700' : '400',
+    '--letter-spacing': `${String(pick(LETTER_SPACINGS, names.letterSpacing))}em`,
+    // vide : on retombe sur la largeur de tokens.css
+    '--content-width': list.fullWidth ? '100%' : '',
     '--name-shadow': names.shadow ? '1px 1px 2px var(--shadow-color, rgb(0 0 0 / 0.5))' : 'none',
   }
 }

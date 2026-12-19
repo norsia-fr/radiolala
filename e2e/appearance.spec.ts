@@ -87,6 +87,7 @@ test('retouches : couleurs, style, boutons en bas, mémorisés', async ({ page }
   await expect
     .poll(() => page.locator('.player').evaluate((el) => getComputedStyle(el).backgroundImage))
     .toContain('linear-gradient(to left')
+  await section.locator('summary', { hasText: 'Affichage' }).click()
   await section.getByRole('switch', { name: 'Boutons Lecture et Arrêt en bas de l’écran' }).check()
   await expect(page.locator('html')).toHaveClass(/bottom-buttons/)
   const viewport = page.viewportSize()
@@ -101,6 +102,81 @@ test('retouches : couleurs, style, boutons en bas, mémorisés', async ({ page }
   const stored = await page.evaluate(() => localStorage.getItem('radiolala:appearance') ?? '')
   expect(stored).toContain('"font":"Rochester"')
   expect(stored).toContain('"gradient":"left"')
+})
+
+test('noms : interlettrage, gras des radios et des dossiers', async ({ page }) => {
+  await setup(page)
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  await page.getByRole('tab', { name: 'Apparence' }).click()
+  const section = page.getByRole('region', { name: 'Apparence' })
+  await section.locator('summary', { hasText: /^Style$/ }).click()
+  await section.locator('summary', { hasText: 'Retoucher le style' }).click()
+  await section.getByRole('group', { name: 'Interlettrage' }).getByTitle('Large').click()
+  await expect.poll(() => rootVar(page, '--letter-spacing')).toBe('0.14em')
+  await section.getByRole('switch', { name: 'Dossiers en gras' }).uncheck()
+  await expect.poll(() => rootVar(page, '--folder-weight')).toBe('400')
+  await expect.poll(() => rootVar(page, '--list-weight')).toBe('700')
+})
+
+test('affichage : « i » à droite ou masqué, fiche au clic droit et à l’appui long', async ({
+  page,
+}) => {
+  await setup(page)
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  await page.getByRole('tab', { name: 'Apparence' }).click()
+  const section = page.getByRole('region', { name: 'Apparence' })
+  await section.locator('summary', { hasText: 'Affichage' }).click()
+  const info = section.getByRole('group', { name: 'Bouton « i » des fiches' })
+  const row = page.locator('.library .row').first()
+  const main = row.locator('.row-main')
+  const sheet = page.getByRole('dialog', { name: 'Radio Test' })
+
+  await info.getByTitle('À droite').click()
+  await expect(row.locator('.row-main + .row-icon')).toHaveAccessibleName('Fiche de Radio Test')
+
+  await info.getByTitle('Masqué').click()
+  await expect(row.locator('.row-icon')).toHaveCount(0)
+  await expect(section.getByText(/appui long/)).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await main.click({ button: 'right' })
+  await expect(sheet).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+
+  const box = await main.boundingBox()
+  const at = { clientX: (box?.x ?? 0) + 20, clientY: (box?.y ?? 0) + 10, pointerType: 'touch' }
+  await main.dispatchEvent('pointerdown', at)
+  await page.waitForTimeout(700)
+  await main.dispatchEvent('pointerup', at)
+  await main.dispatchEvent('click')
+  await expect(sheet).toBeVisible()
+  await expect(page.locator('.row.current')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+
+  await main.dispatchEvent('pointerdown', at)
+  await main.dispatchEvent('pointerup', at)
+  await main.dispatchEvent('click')
+  await expect(page.locator('.row.current')).toHaveCount(1)
+  await expect(sheet).toBeHidden()
+})
+
+test('affichage : pleine largeur et liste masquée', async ({ page }) => {
+  await setup(page)
+  const width = () => page.locator('.library').evaluate((el) => el.getBoundingClientRect().width)
+  const narrow = await width()
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  await page.getByRole('tab', { name: 'Apparence' }).click()
+  const section = page.getByRole('region', { name: 'Apparence' })
+  await section.locator('summary', { hasText: 'Affichage' }).click()
+  await section.getByRole('switch', { name: 'Player et liste sur toute la largeur' }).check()
+  await expect.poll(width).toBeGreaterThan(narrow + 100)
+
+  await section.getByRole('switch', { name: /Masquer la liste/ }).check()
+  await expect(page.getByRole('region', { name: 'Liste des radios' })).toHaveCount(0)
+  await page.reload()
+  await expect(page.locator('.player')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Liste des radios' })).toHaveCount(0)
 })
 
 test('couleurs : palettes complètes, ordre, annuler, enregistrer, outils', async ({ page }) => {

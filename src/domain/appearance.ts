@@ -32,7 +32,12 @@ export const LEVELS = {
   gap: { min: 0, max: 3 },
   rowHeight: { min: 1, max: 3 },
   nameSize: { min: 1, max: 5 },
+  letterSpacing: { min: 0, max: 3 },
 } as const
+
+/** place du bouton « i » (fiche) dans chaque ligne */
+export const INFO_POSITIONS = ['left', 'right', 'hidden'] as const
+export type InfoPosition = (typeof INFO_POSITIONS)[number]
 
 /** couleurs de l'interface ; texte de la page, panneaux et mode clair/sombre en sont déduits */
 export const UiColorsSchema = v.strictObject({
@@ -63,11 +68,17 @@ export const ShapeSchema = v.strictObject({
     gap: level(LEVELS.gap.min, LEVELS.gap.max),
     rowHeight: level(LEVELS.rowHeight.min, LEVELS.rowHeight.max),
     centered: v.boolean(),
+    info: v.picklist(INFO_POSITIONS),
+    /** sur grand écran, player et liste occupent toute la largeur */
+    fullWidth: v.boolean(),
   }),
   names: v.strictObject({
     font: FontSchema,
     size: level(LEVELS.nameSize.min, LEVELS.nameSize.max),
+    letterSpacing: level(LEVELS.letterSpacing.min, LEVELS.letterSpacing.max),
+    /** gras des noms de radios, et des noms de dossiers */
     bold: v.boolean(),
+    folderBold: v.boolean(),
     shadow: v.boolean(),
   }),
 })
@@ -143,8 +154,23 @@ export function defaultShape(): Shape {
       buttonsAtBottom: false,
       buttonHeight: 2,
     },
-    list: { rounded: true, gradient: 'none', gap: 1, rowHeight: 2, centered: false },
-    names: { font: 'SourceSans', size: 3, bold: true, shadow: false },
+    list: {
+      rounded: true,
+      gradient: 'none',
+      gap: 1,
+      rowHeight: 2,
+      centered: false,
+      info: 'left',
+      fullWidth: false,
+    },
+    names: {
+      font: 'SourceSans',
+      size: 3,
+      letterSpacing: 0,
+      bold: true,
+      folderBold: true,
+      shadow: false,
+    },
   }
 }
 
@@ -156,5 +182,14 @@ export function defaultAppearance(): Appearance {
     shape: defaultShape(),
     palettes: [],
     styles: [],
+  }
+}
+
+/** préférences d'ergonomie (boutons en bas, « i », pleine largeur) : un style n'y touche pas */
+export function withErgonomics(shape: Shape, from: Shape): Shape {
+  return {
+    ...shape,
+    player: { ...shape.player, buttonsAtBottom: from.player.buttonsAtBottom },
+    list: { ...shape.list, info: from.list.info, fullWidth: from.list.fullWidth },
   }
 }

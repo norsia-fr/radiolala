@@ -8,6 +8,7 @@ import {
   type Appearance,
   type CustomPalette,
   type CustomStyle,
+  withErgonomics,
 } from './appearance'
 import { cloneData, nameSchema, newId, TimestampSchema } from './common'
 import {
@@ -184,10 +185,13 @@ export function importShareFile(
   }
 
   if (choice.appearance && file.appearance) {
-    const buttonsAtBottom = appearance.shape.player.buttonsAtBottom
     const { colors, radios, radioOrder, shape } = cloneData(file.appearance)
-    Object.assign(appearance, { colors, radios, radioOrder, shape })
-    appearance.shape.player.buttonsAtBottom = buttonsAtBottom
+    Object.assign(appearance, {
+      colors,
+      radios,
+      radioOrder,
+      shape: withErgonomics(shape, appearance.shape),
+    })
     report.appearance = true
   }
 

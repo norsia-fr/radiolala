@@ -6,6 +6,8 @@ import type { Folder } from '@/domain/library'
 import { useUiStore } from '@/stores/ui'
 import { readableTextColor, shadowFor } from '@/utils/color'
 import { DND } from './dnd'
+import RowInfo from './RowInfo.vue'
+import { useRowSheet } from './useRowSheet'
 import RadioRow from './RadioRow.vue'
 
 const props = defineProps<{ folder: Folder }>()
@@ -13,6 +15,7 @@ const props = defineProps<{ folder: Folder }>()
 const ui = useUiStore()
 const { reorganizing } = storeToRefs(ui)
 const dnd = inject(DND)
+const sheet = useRowSheet(() => props.folder.id)
 
 const open = computed(() => ui.openFolders.has(props.folder.id))
 const drop = computed(() =>
@@ -44,21 +47,19 @@ function onKeyDown(event: KeyboardEvent) {
   >
     <div
       class="row folder"
-      :class="{ 'drop-into': drop === 'into' }"
+      :class="{ 'drop-into': drop === 'into', 'bare-start': sheet.infoAt.value !== 'left' }"
       :style="colors"
       :data-id="folder.id"
       data-kind="folder"
       data-parent=""
+      v-on="sheet.listeners"
+      @click.capture="sheet.onClickCapture"
     >
-      <button
-        v-if="!reorganizing"
-        type="button"
-        class="row-icon"
-        :aria-label="`Fiche du dossier ${folder.name}`"
-        @click="ui.sheet = { kind: 'item', id: folder.id }"
-      >
-        <AppIcon name="info" />
-      </button>
+      <RowInfo
+        v-if="sheet.infoAt.value === 'left'"
+        :label="`Fiche du dossier ${folder.name}`"
+        @open="sheet.open"
+      />
       <button
         type="button"
         class="row-main"
@@ -69,6 +70,12 @@ function onKeyDown(event: KeyboardEvent) {
         {{ folder.name }}
         <span class="count">({{ folder.radios.length }})</span>
       </button>
+      <RowInfo
+        v-if="sheet.infoAt.value === 'right'"
+        end
+        :label="`Fiche du dossier ${folder.name}`"
+        @open="sheet.open"
+      />
       <button
         v-if="reorganizing && dnd"
         type="button"

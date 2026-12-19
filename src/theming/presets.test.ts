@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { describe, expect, it } from 'vitest'
-import { CustomPaletteSchema, CustomStyleSchema } from '@/domain/appearance'
+import { CustomPaletteSchema, CustomStyleSchema, defaultShape } from '@/domain/appearance'
 import { BUILTIN_PALETTES, BUILTIN_STYLES } from '@/data/presets'
 import { sameColors, sameShape } from '@/stores/appearance'
 import { contrastIssues } from './generator'
@@ -49,13 +49,18 @@ describe('palettes et styles intégrés', () => {
 })
 
 describe('au hasard', () => {
-  it('palette et style toujours valides ; « boutons en bas » conservé', () => {
+  it('palette et style toujours valides ; ergonomie conservée', () => {
+    const current = defaultShape()
+    current.player.buttonsAtBottom = true
+    current.list.info = 'right'
+    current.list.fullWidth = true
     for (let i = 0; i < 50; i++) {
       const palette = { id: ID, name: 'x', ...randomPalette() }
       expect(v.safeParse(CustomPaletteSchema, palette).success).toBe(true)
-      const shape = randomShape(true)
+      const shape = randomShape(current)
       expect(v.safeParse(CustomStyleSchema, { id: ID, name: 'x', shape }).success).toBe(true)
       expect(shape.player.buttonsAtBottom).toBe(true)
+      expect(shape.list).toMatchObject({ info: 'right', fullWidth: true })
     }
   })
 })

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { nextTick, provide, watch } from 'vue'
+import { nextTick, onUnmounted, provide, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import type { Id } from '@/domain/common'
 import { locate, moveItem, shiftItem } from '@/domain/libraryOps'
@@ -55,6 +55,10 @@ provide(DND, {
   shift: (id, offset) => {
     void shift(id, offset)
   },
+})
+
+onUnmounted(() => {
+  reorganizing.value = false
 })
 
 watch(revealId, async (id) => {

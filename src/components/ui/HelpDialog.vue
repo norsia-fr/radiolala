@@ -23,9 +23,9 @@ const technical = ref(false)
     <details @toggle="technical = ($event.target as HTMLDetailsElement).open">
       <summary>Infos techniques</summary>
       <p>
-        Radiolala est un logiciel libre (licence GPL-3.0). Pour signaler un problème, joignez si
-        possible le diagnostic ci-dessous : il ne contient que l'état technique de l'application,
-        aucun nom de radio ni de playlist.
+        Radiolala est un logiciel libre (licence GPL-3.0), par Norsia. Pour signaler un problème,
+        joignez si possible le diagnostic ci-dessous : il ne contient que l'état technique de
+        l'application, aucun nom de radio ni de playlist.
       </p>
       <ul class="links">
         <li>

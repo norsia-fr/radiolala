@@ -2,7 +2,7 @@ import { LINKS } from './data/links'
 
 export function printConsoleBanner(): void {
   console.log(
-    '\n %c %c ✰ Radiolala ✰ %c %c  Minimalist Radio Player by Norsia  \n\n',
+    '\n %c %c ✰ Radiolala ✰ %c %c  WebRadios player by Norsia  \n',
     'background: #000000; padding: 5px 0; font-size: 2em',
     'color: #000000; background: #ffdf3d; padding: 5px 0; font-size: 2em',
     'background: #000000; padding: 5px 0; font-size: 2em',

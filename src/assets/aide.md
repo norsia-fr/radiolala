@@ -22,7 +22,7 @@ Radiolala est un lecteur de radios en ligne. Il fonctionne dans le navigateur, s
 
 - Quand le navigateur le permet, un bouton **Installer l'application** apparaît en bas du panneau Options. Radiolala s'ouvre alors depuis l'écran d'accueil ou le bureau, en plein écran.
 - Sur iPhone et iPad, dans Safari : bouton **Partager**, puis **Sur l'écran d'accueil**.
-- Pour jouer avec le pouce sur un téléphone : Options → Apparence → Style → Retoucher le style → **Boutons Lecture et Arrêt en bas de l'écran**.
+- Pour jouer avec le pouce sur un téléphone : Options → Apparence → Affichage → **Boutons Lecture et Arrêt en bas de l'écran**.
 
 ## Vos radios
 
@@ -37,7 +37,7 @@ Les réglages se trouvent dans le panneau **Options** (icône en haut à gauche)
 
 ### Fiches des radios et des dossiers
 
-- Le **i** d'une ligne ouvre sa fiche : genres, pays, langues, format, liens vers le site et le flux, volume mémorisé.
+- Le **i** d'une ligne ouvre sa fiche : genres, pays, langues, format, liens vers le site et le flux, volume mémorisé. Un appui long sur la ligne (ou un clic droit) l'ouvre aussi, même quand le **i** est masqué.
 - **Modifier** : nom, adresses, description, genres, couleurs, dossier ou playlist.
 - **Supprimer** : une confirmation est demandée. Un dossier peut être supprimé seul (ses radios restent) ou avec ses radios.
 
@@ -60,7 +60,7 @@ Les réglages se trouvent dans le panneau **Options** (icône en haut à gauche)
 
 ## Apparence
 
-Options → **Apparence** réunit deux réglages indépendants : les **couleurs** et le **style**. Changer l'un ne touche jamais à l'autre, et chaque carte montre son aperçu avec l'autre réglage actuel.
+Options → **Apparence** réunit deux réglages indépendants, les **couleurs** et le **style**, plus quelques préférences d'**affichage**. Changer l'un ne touche jamais à l'autre, et chaque carte montre son aperçu avec l'autre réglage actuel.
 
 ### Couleurs
 
@@ -73,8 +73,17 @@ Options → **Apparence** réunit deux réglages indépendants : les **couleurs*
 
 ### Style
 
-- Le style règle la forme : polices, tailles, arrondis, dégradés, espacements, ombre des noms. Six styles sont fournis, plus **Au hasard**.
+- Le style règle la forme : polices, tailles, arrondis, dégradés, espacements, interlettrage, gras, ombre des noms. Six styles sont fournis, plus **Au hasard**.
 - **Retoucher le style** détaille chaque réglage pour le player, la liste et les noms des radios.
+
+### Affichage
+
+Ces préférences ne changent pas quand vous choisissez un autre style :
+
+- **Bouton « i » des fiches** : à gauche, à droite ou masqué.
+- **Boutons Lecture et Arrêt en bas de l'écran**, pratique au pouce.
+- **Player et liste sur toute la largeur** (sur un grand écran).
+- **Masquer la liste** : seul le player reste, pour écouter la radio en cours sans rien d'autre à l'écran.
 
 ### Enregistrer et annuler
 

@@ -52,9 +52,11 @@ export function randomPalette(random: Random = Math.random) {
   return { colors: randomColors(random, hue), radios: randomRadios(random, rotate(hue, 30)) }
 }
 
-export function randomShape(buttonsAtBottom: boolean, random: Random = Math.random): Shape {
+/** style au hasard ; l'ergonomie est reprise de `current` */
+export function randomShape(current: Shape, random: Random = Math.random): Shape {
   const fonts = Object.keys(FONTS) as FontName[]
   const bool = () => random() < 0.5
+  const bold = bool()
   return {
     player: {
       font: pickOne(fonts, random),
@@ -62,7 +64,7 @@ export function randomShape(buttonsAtBottom: boolean, random: Random = Math.rand
       titleBold: bool(),
       rounded: bool(),
       gradient: pickOne(GRADIENTS, random),
-      buttonsAtBottom,
+      buttonsAtBottom: current.player.buttonsAtBottom,
       buttonHeight: pickOne([1, 2, 3], random),
     },
     list: {
@@ -71,11 +73,15 @@ export function randomShape(buttonsAtBottom: boolean, random: Random = Math.rand
       gap: pickOne([0, 1, 2, 3], random),
       rowHeight: pickOne([1, 2, 3], random),
       centered: bool(),
+      info: current.list.info,
+      fullWidth: current.list.fullWidth,
     },
     names: {
       font: pickOne(fonts, random),
       size: pickOne([2, 3, 4], random),
-      bold: bool(),
+      letterSpacing: pickOne([0, 0, 1, 2], random),
+      bold,
+      folderBold: random() < 0.8 ? bold : !bold,
       shadow: bool(),
     },
   }

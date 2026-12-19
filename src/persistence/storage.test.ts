@@ -114,6 +114,36 @@ describe('load / save', () => {
     expect(result.value.styles.map((s) => s.name)).toEqual(['Le mien'])
   })
 
+  it('apparence v4 : « i » à gauche, largeur normale, gras des dossiers repris des radios', () => {
+    const v4 = defaultAppearance() as unknown as {
+      shape: { list: Record<string, unknown>; names: Record<string, unknown> }
+      styles: unknown[]
+    }
+    const strip = (shape: typeof v4.shape, bold: boolean) => {
+      delete shape.list.info
+      delete shape.list.fullWidth
+      delete shape.names.letterSpacing
+      delete shape.names.folderBold
+      shape.names.bold = bold
+      return shape
+    }
+    strip(v4.shape, true)
+    v4.styles = [
+      {
+        id: '7b6aca3d-dfa3-47dd-9f57-820b04c3f339',
+        name: 'Fin',
+        shape: strip(structuredClone(defaultAppearance().shape), false),
+      },
+    ]
+    localStorage.setItem(storageKey('appearance'), JSON.stringify({ version: 4, data: v4 }))
+    const result = load(APPEARANCE)
+    expect(result.status).toBe('ok')
+    if (result.status !== 'ok') return
+    expect(result.value.shape.list).toMatchObject({ info: 'left', fullWidth: false })
+    expect(result.value.shape.names).toMatchObject({ letterSpacing: 0, folderBold: true })
+    expect(result.value.styles[0]?.shape.names).toMatchObject({ bold: false, folderBold: false })
+  })
+
   it('applique les migrations dans l’ordre', () => {
     const spec: PersistedSpec<typeof Counter> = {
       key: 'compteur',

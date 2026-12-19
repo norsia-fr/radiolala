@@ -40,7 +40,7 @@ export const HISTORY: PersistedSpec<typeof HistorySchema> = {
 
 export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
   key: 'appearance',
-  version: 4,
+  version: 5,
   schema: AppearanceSchema,
   migrations: {
     // v2 : le dégradé a un sens (oui → vers le bas)
@@ -78,5 +78,20 @@ export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
     },
     // v4 : couleurs de radios et ordre de la palette en cours
     3: (data) => ({ ...(data as object), radios: defaultRadios(), radioOrder: 'forward' }),
+    // v5 : position du « i », pleine largeur, interlettrage, gras propre aux dossiers
+    4: (data) => {
+      const old = data as { shape?: unknown; styles?: { shape?: unknown }[] }
+      const upgrade = (shape: unknown) => {
+        const s = shape as {
+          list?: Record<string, unknown>
+          names?: Record<string, unknown>
+        } | null
+        if (s?.list) Object.assign(s.list, { info: 'left', fullWidth: false })
+        if (s?.names) Object.assign(s.names, { letterSpacing: 0, folderBold: s.names.bold })
+      }
+      upgrade(old.shape)
+      for (const style of old.styles ?? []) upgrade(style.shape)
+      return data
+    },
   },
 }

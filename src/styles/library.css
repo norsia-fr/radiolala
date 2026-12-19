@@ -19,6 +19,15 @@
   font-family: var(--list-font);
   font-size: var(--list-font-size);
   font-weight: var(--list-weight);
+  letter-spacing: var(--letter-spacing);
+  /* l'appui long ouvre la fiche : pas de menu ni de sélection du système */
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.library .row.folder,
+.drag-clone .row.folder {
+  font-weight: var(--folder-weight);
 }
 
 @media (hover: hover) {
@@ -64,6 +73,16 @@
   opacity: 0.4;
 }
 
+.library .row-icon.end,
+.drag-clone .row-icon.end {
+  padding: 0 0.7rem 0 0.2rem;
+}
+
+.library .row:has(> .row-icon.end) > .row-main,
+.drag-clone:has(> .row-icon.end) > .row-main {
+  padding-right: 0.2rem;
+}
+
 .library .row-icon:hover,
 .library .row-icon:focus-visible {
   opacity: 1;
@@ -79,7 +98,9 @@
   touch-action: none;
 }
 
-.library .reorganizing .row-main {
+.library .row.bare-start:not(.current) > .row-main,
+.drag-clone.bare-start:not(.current) > .row-main,
+.drag-clone .bare-start:not(.current) > .row-main {
   padding-left: 0.8rem;
 }
 

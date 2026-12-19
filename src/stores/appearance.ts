@@ -7,6 +7,7 @@ import {
   type CustomStyle,
   type Shape,
   type UiColors,
+  withErgonomics,
 } from '@/domain/appearance'
 import { cloneData, newId, type Id } from '@/domain/common'
 import {
@@ -37,13 +38,9 @@ export function sameColors(a: UiColors, b: UiColors): boolean {
   return JSON.stringify(a) === JSON.stringify(b)
 }
 
-/** même forme, sans tenir compte de « boutons en bas » (préférence d'ergonomie) */
+/** même forme, sans tenir compte des préférences d'ergonomie */
 export function sameShape(a: Shape, b: Shape): boolean {
-  const strip = (shape: Shape) => ({
-    ...shape,
-    player: { ...shape.player, buttonsAtBottom: false },
-  })
-  return JSON.stringify(strip(a)) === JSON.stringify(strip(b))
+  return JSON.stringify(withErgonomics(a, b)) === JSON.stringify(b)
 }
 
 export const useAppearanceStore = defineStore('appearance', () => {
@@ -95,11 +92,8 @@ export const useAppearanceStore = defineStore('appearance', () => {
     applyPalette(activePlaylist.value, appearance.value.radios, order)
   }
 
-  /** « boutons en bas » est une préférence d'ergonomie : un style n'y touche pas */
   function chooseStyle(style: StyleLike) {
-    const buttonsAtBottom = appearance.value.shape.player.buttonsAtBottom
-    appearance.value.shape = cloneData(style.shape)
-    appearance.value.shape.player.buttonsAtBottom = buttonsAtBottom
+    appearance.value.shape = withErgonomics(cloneData(style.shape), appearance.value.shape)
   }
 
   function randomColors() {
@@ -109,7 +103,7 @@ export const useAppearanceStore = defineStore('appearance', () => {
   function randomStyle() {
     chooseStyle({
       name: 'au hasard',
-      shape: randomShape(appearance.value.shape.player.buttonsAtBottom),
+      shape: randomShape(appearance.value.shape),
     })
   }
 

@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 import SegmentedChoice, { type Choice } from '@/components/ui/SegmentedChoice.vue'
-import { FONTS, type FontName, type Gradient } from '@/domain/appearance'
+import { FONTS, type FontName, type Gradient, type InfoPosition } from '@/domain/appearance'
 import { radiosOf } from '@/domain/library'
 import { useAppearanceStore } from '@/stores/appearance'
 import { useLibraryStore } from '@/stores/library'
+import { useSettingsStore } from '@/stores/settings'
 import { fontStack, gradientImage } from '@/theming/appearance'
 import ColorsSection from './ColorsSection.vue'
 import StylesSection from './StylesSection.vue'
 
 const { appearance } = storeToRefs(useAppearanceStore())
 const { activePlaylist } = storeToRefs(useLibraryStore())
+const { settings } = storeToRefs(useSettingsStore())
 const shape = computed(() => appearance.value.shape)
 const colors = computed(() => appearance.value.colors)
 
@@ -32,6 +34,25 @@ const heights: Choice<number>[] = ['Basse', 'Moyenne', 'Haute'].map((label, i) =
   value: i + 1,
   label,
 }))
+const spacings: Choice<number>[] = ['Normal', 'Léger', 'Moyen', 'Large'].map((label, i) => ({
+  value: i,
+  label,
+}))
+const infoPositions: Choice<InfoPosition>[] = [
+  { value: 'left', label: 'À gauche' },
+  { value: 'right', label: 'À droite' },
+  { value: 'hidden', label: 'Masqué' },
+]
+
+/** « pleine largeur » ne change rien sur un écran plus étroit que la colonne */
+const wide = window.matchMedia('(min-width: 36rem)')
+const isWide = ref(wide.matches)
+const onWide = (event: MediaQueryListEvent) => (isWide.value = event.matches)
+wide.addEventListener('change', onWide)
+onScopeDispose(() => {
+  wide.removeEventListener('change', onWide)
+})
+
 const gaps: Choice<number>[] = ['Aucun', 'Serré', 'Moyen', 'Large'].map((label, i) => ({
   value: i,
   label,
@@ -39,6 +60,7 @@ const gaps: Choice<number>[] = ['Aucun', 'Serré', 'Moyen', 'Large'].map((label,
 
 /** échantillons dessinés dans les choix : on voit le résultat avant de choisir */
 const SAMPLE_SIZES = [0.8, 1, 1.2, 1.45, 1.7]
+const SAMPLE_SPACINGS = [0, 0.06, 0.12, 0.22]
 const PILL_HEIGHTS = [0.55, 0.8, 1.05]
 const GAP_PX = [0, 2, 4, 7]
 const rowColor = computed(
@@ -108,10 +130,6 @@ const letter = (font: FontName, size: number) => ({
           Coins arrondis
           <input v-model="shape.player.rounded" type="checkbox" role="switch" />
         </label>
-        <label class="switch setting">
-          Boutons Lecture et Arrêt en bas de l’écran
-          <input v-model="shape.player.buttonsAtBottom" type="checkbox" role="switch" />
-        </label>
 
         <h4>Liste</h4>
         <SegmentedChoice v-model="shape.list.gradient" label="Dégradé" :choices="gradients">
@@ -164,15 +182,59 @@ const letter = (font: FontName, size: number) => ({
             <span class="letter" :style="letter(shape.names.font, choice.value)">A</span>
           </template>
         </SegmentedChoice>
+        <SegmentedChoice
+          v-model="shape.names.letterSpacing"
+          label="Interlettrage"
+          :choices="spacings"
+        >
+          <template #default="{ choice }">
+            <span
+              class="spacing"
+              :style="{
+                fontFamily: fontStack(shape.names.font),
+                letterSpacing: `${String(SAMPLE_SPACINGS[choice.value])}em`,
+              }"
+              >Abc</span
+            >
+          </template>
+        </SegmentedChoice>
         <label class="switch setting">
-          Gras
+          Radios en gras
           <input v-model="shape.names.bold" type="checkbox" role="switch" />
+        </label>
+        <label class="switch setting">
+          Dossiers en gras
+          <input v-model="shape.names.folderBold" type="checkbox" role="switch" />
         </label>
         <label class="switch setting">
           Ombre portée
           <input v-model="shape.names.shadow" type="checkbox" role="switch" />
         </label>
       </details>
+    </details>
+
+    <details>
+      <summary>Affichage</summary>
+      <SegmentedChoice
+        v-model="shape.list.info"
+        label="Bouton « i » des fiches"
+        :choices="infoPositions"
+      />
+      <p v-if="shape.list.info === 'hidden'" class="hint">
+        Fiche d’une radio ou d’un dossier : appui long sur sa ligne (clic droit à la souris).
+      </p>
+      <label class="switch setting">
+        Boutons Lecture et Arrêt en bas de l’écran
+        <input v-model="shape.player.buttonsAtBottom" type="checkbox" role="switch" />
+      </label>
+      <label v-if="isWide" class="switch setting">
+        Player et liste sur toute la largeur
+        <input v-model="shape.list.fullWidth" type="checkbox" role="switch" />
+      </label>
+      <label class="switch setting">
+        Masquer la liste (seul le player reste)
+        <input v-model="settings.listHidden" type="checkbox" role="switch" />
+      </label>
     </details>
   </section>
 </template>
@@ -248,6 +310,16 @@ summary {
 
 .letter {
   line-height: 1;
+}
+
+.spacing {
+  font-size: 0.95rem;
+}
+
+.hint {
+  margin: 0.2rem 0 0.6rem;
+  font-size: 0.85rem;
+  opacity: 0.8;
 }
 
 .swatch {
