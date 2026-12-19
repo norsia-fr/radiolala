@@ -14,7 +14,7 @@ import {
   locate,
   mergePlaylist,
   moveItem,
-  newItemColors,
+  nextItemColors,
   radioCount,
   removeItem,
   removePlaylist,
@@ -61,11 +61,17 @@ describe('ajout et suppression', () => {
     valid(library)
   })
 
-  it('reprend les couleurs du dernier élément de premier niveau', () => {
+  it('prend la couleur suivante de la palette, la couleur du nom du dernier élément', () => {
+    const palette = ['#111111', '#222222', '#333333']
     const playlist = createPlaylist('Vide')
-    expect(newItemColors(playlist).color).toBe('#0d6efd')
-    addRadio(playlist, data('X', { color: '#aa0000', nameColor: '#ffffff' }))
-    expect(newItemColors(playlist)).toEqual({ color: '#aa0000', nameColor: '#ffffff' })
+    expect(nextItemColors(playlist, palette)).toEqual({ color: '#111111' })
+    expect(nextItemColors(playlist, []).color).toBe('#0d6efd')
+    addRadio(playlist, data('X', { color: '#333333', nameColor: '#ffffff' }))
+    expect(nextItemColors(playlist, palette)).toEqual({ color: '#111111', nameColor: '#ffffff' })
+    addRadio(playlist, data('Y', { color: '#222222' }))
+    expect(nextItemColors(playlist, palette)).toEqual({ color: '#333333' })
+    addRadio(playlist, data('Z', { color: '#abcdef' }))
+    expect(nextItemColors(playlist, palette).color).toBe('#111111')
   })
 
   it('supprime un dossier seul en gardant ses radios à sa place', () => {

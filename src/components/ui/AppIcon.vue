@@ -14,6 +14,9 @@ export type IconName =
   | 'close'
   | 'plus'
   | 'info'
+  | 'eye'
+  | 'radio'
+  | 'folder'
   | 'grip'
   | 'chevron'
   | 'folder-plus'
@@ -79,6 +82,15 @@ const ICONS: Record<IconName, Shape[]> = {
   edit: [{ d: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4' }],
   trash: [{ d: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3' }],
   check: [{ d: 'M4.5 12.5l5 5 10-11' }],
+  eye: [
+    { d: 'M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z' },
+    { d: 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z' },
+  ],
+  radio: [
+    { d: 'M4 9h16v11H4zM7 9l10-5M7 13h3M7 16.5h3' },
+    { d: 'M15 12.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' },
+  ],
+  folder: [{ d: 'M3.5 6h6l2 2.5h9V19h-17z' }],
   options: [
     { d: 'M3.5 7h9M18.5 7h2M3.5 17h3M12.5 17h8' },
     {

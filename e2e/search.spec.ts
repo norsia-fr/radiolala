@@ -75,6 +75,8 @@ async function setup(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Ajouter' }).click()
+  await page.getByRole('button', { name: 'Radio', exact: true }).click()
+  await page.getByRole('button', { name: 'Rechercher', exact: true }).click()
   return api
 }
 

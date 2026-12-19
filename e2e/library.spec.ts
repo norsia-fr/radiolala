@@ -134,28 +134,68 @@ test('déplacement au clavier par la poignée', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Déplacer Delta/ })).toBeFocused()
 })
 
-test('ajouter une radio, avec vérification du formulaire', async ({ page }) => {
+test('ajouter : radio à la main avec vérification, puis « Terminé »', async ({ page }) => {
   await setup(page)
-  await openOptions(page, 'Ajouter')
-  await page.getByRole('button', { name: 'Radio (saisie manuelle)' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Nouvelle radio' })
-  await dialog.getByLabel('Nom').fill('Écho')
-  await dialog.getByLabel('Adresse du flux').fill('javascript:alert(1)')
-  await dialog.getByRole('button', { name: 'Ajouter' }).click()
-  await expect(dialog.getByText('Indiquez une adresse commençant par http://')).toBeVisible()
+  const panel = await openOptions(page, 'Ajouter')
+  await expect(panel.getByLabel('Nom', { exact: true })).toHaveCount(0)
+  await panel.getByRole('button', { name: 'Radio', exact: true }).click()
+  await panel.getByRole('button', { name: 'À la main' }).click()
+  await panel.getByLabel('Nom', { exact: true }).fill('Écho')
+  await panel.getByLabel('Adresse du flux').fill('javascript:alert(1)')
+  await panel.getByRole('button', { name: 'Ajouter', exact: true }).click()
+  await expect(panel.getByText('Indiquez une adresse commençant par http://')).toBeVisible()
 
-  await dialog.getByLabel('Adresse du flux').fill('https://flux.exemple.test/echo.mp3')
-  await dialog.getByLabel('Genres').fill('Jazz, soul')
-  await dialog.getByLabel('Pays').selectOption('BE')
-  await dialog.getByLabel('Dossier').selectOption({ label: 'Dossier' })
-  await dialog.getByRole('button', { name: 'Ajouter' }).click()
-  await expect(dialog).toHaveCount(0)
+  await panel.getByLabel('Adresse du flux').fill('https://flux.exemple.test/echo.mp3')
+  await panel.getByText('Plus de détails').click()
+  await panel.getByLabel('Genres').fill('Jazz, soul')
+  await panel.getByLabel('Pays').selectOption('BE')
+  await panel.getByLabel('Dossier').selectOption({ label: 'Dossier' })
+  await panel.getByRole('button', { name: 'Ajouter', exact: true }).click()
+  await expect(panel.getByText('« Écho » ajoutée dans « Tests ».')).toBeVisible()
+  await expect(panel.getByLabel('Nom', { exact: true })).toHaveCount(0)
 
   expect(await order(page)).toEqual(['Alpha', 'Dossier', '› Bravo', '› Écho', 'Charlie', 'Delta'])
+  await panel.getByRole('button', { name: 'Ajouter une autre radio' }).click()
+  await expect(panel.getByLabel('Nom', { exact: true })).toHaveValue('')
+  await panel.getByRole('button', { name: 'À la main' }).click()
+  await expect(panel.getByLabel('Nom', { exact: true })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+
   await page.getByRole('button', { name: 'Fiche de Écho' }).click()
   const sheet = page.getByRole('dialog', { name: 'Écho' })
   await expect(sheet.getByText('Belgique')).toBeVisible()
   await expect(sheet.getByText('jazz, soul')).toBeVisible()
+})
+
+test('ajouter : dossier dans une autre playlist, aperçu sans changer la courante', async ({
+  page,
+}) => {
+  await setup(page)
+  const panel = await openOptions(page, 'Playlists')
+  await panel.getByRole('button', { name: 'Dupliquer' }).click()
+  await page
+    .getByRole('dialog', { name: 'Dupliquer la playlist' })
+    .getByRole('button', { name: 'Dupliquer' })
+    .click()
+  await panel.getByRole('tab', { name: 'Ajouter' }).click()
+  await panel.getByLabel('Dans').selectOption({ label: 'Copie de Tests' })
+  await panel.getByRole('button', { name: 'Dossier', exact: true }).click()
+  await panel.getByLabel('Nom du dossier').fill('Nouveau')
+  await panel.getByRole('button', { name: 'Créer' }).click()
+  await expect(panel.getByText('Dossier « Nouveau » créé dans « Copie de Tests ».')).toBeVisible()
+  expect(await order(page)).toEqual(['Alpha', 'Dossier', 'Charlie', 'Delta'])
+
+  const eye = panel.getByRole('button', { name: 'Voir « Copie de Tests » dans la liste' })
+  await eye.click()
+  await expect(eye).toHaveAttribute('aria-pressed', 'true')
+  expect(await order(page)).toEqual(['Alpha', 'Dossier', 'Charlie', 'Delta', 'Nouveau'])
+  await expect(page.getByText('Aperçu de « Copie de Tests »')).toBeVisible()
+  await page.getByRole('button', { name: 'Revenir à « Tests »' }).click()
+  expect(await order(page)).toEqual(['Alpha', 'Dossier', 'Charlie', 'Delta'])
+  await expect(eye).toHaveAttribute('aria-pressed', 'false')
+
+  await panel.getByRole('button', { name: 'Terminé' }).click()
+  await expect(panel.getByLabel('Nom du dossier')).toHaveCount(0)
 })
 
 test('modifier une radio et la sortir de son dossier', async ({ page }) => {

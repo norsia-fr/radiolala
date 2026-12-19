@@ -16,7 +16,7 @@ import { useDragAndDrop, type DropIndicator } from './useDragAndDrop'
 const libraryStore = useLibraryStore()
 const { library, activePlaylist } = storeToRefs(libraryStore)
 const ui = useUiStore()
-const { reorganizing, revealId } = storeToRefs(ui)
+const { reorganizing, revealId, previewed, previewId, shownPlaylist } = storeToRefs(ui)
 
 function onDrop(id: Id, { targetId, position }: DropIndicator) {
   const target = locate(library.value, targetId)
@@ -74,14 +74,22 @@ watch(revealId, async (id) => {
 
 <template>
   <section class="library" aria-label="Liste des radios">
+    <div v-if="previewed" class="preview-bar" role="status">
+      <p>
+        <AppIcon name="eye" /> Aperçu de « <strong>{{ previewed.name }}</strong> »
+      </p>
+      <button type="button" class="text-button" @click="previewId = null">
+        Revenir à « {{ activePlaylist.name }} »
+      </button>
+    </div>
     <ul :class="{ reorganizing }">
-      <template v-for="item in activePlaylist.items" :key="item.id">
+      <template v-for="item in shownPlaylist.items" :key="item.id">
         <RadioRow v-if="item.kind === 'radio'" :radio="item" :parent-id="null" />
         <FolderBlock v-else :folder="item" />
       </template>
     </ul>
-    <div v-if="activePlaylist.items.length === 0" class="empty-playlist">
-      <p>« {{ activePlaylist.name }} » est vide.</p>
+    <div v-if="shownPlaylist.items.length === 0" class="empty-playlist">
+      <p>« {{ shownPlaylist.name }} » est vide.</p>
       <button type="button" class="text-button primary" @click="ui.openOptions('add')">
         <AppIcon name="plus" /> Ajouter une radio
       </button>
@@ -111,6 +119,25 @@ watch(revealId, async (id) => {
 
 .library:has(.reorganize-bar) {
   padding-bottom: calc(9rem + var(--bottom-inset));
+}
+
+.preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.4rem 0.4rem 0.4rem 0.8rem;
+  border: 2px dashed var(--player-title);
+  border-radius: 0.55rem;
+}
+
+.preview-bar p {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
 }
 
 .empty-playlist {

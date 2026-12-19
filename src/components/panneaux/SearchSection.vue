@@ -4,9 +4,10 @@ import { computed, nextTick, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import { COUNTRY_CODES } from '@/data/codes'
 import { RADIO_BROWSER_LANGUAGES } from '@/data/radioBrowserLanguages'
-import { addRadio, newItemColors } from '@/domain/libraryOps'
+import { radiosOf, type Playlist } from '@/domain/library'
+import { addRadio, nextItemColors } from '@/domain/libraryOps'
 import { RESULT_LIMITS, type Station } from '@/services/radioBrowser'
-import { useLibraryStore } from '@/stores/library'
+import { useAppearanceStore } from '@/stores/appearance'
 import { usePlayerStore } from '@/stores/player'
 import { useSearchStore } from '@/stores/search'
 import { collator, countryName, languageName } from '@/utils/names'
@@ -14,8 +15,10 @@ import { safeUrl } from '@/utils/safeUrl'
 
 const search = useSearchStore()
 const { criteria, status, results, searched, server } = storeToRefs(search)
-const libraryStore = useLibraryStore()
-const { activePlaylist } = storeToRefs(libraryStore)
+/** playlist où ranger les radios ajoutées */
+const props = defineProps<{ playlist: Playlist }>()
+const { appearance } = storeToRefs(useAppearanceStore())
+const colors = () => nextItemColors(props.playlist, appearance.value.radios)
 const player = usePlayerStore()
 const { nowPlaying, isActive } = storeToRefs(player)
 
@@ -81,14 +84,17 @@ function toggleListen(station: Station) {
     player.stop()
     return
   }
-  player.playExternal({ ...station.data, ...newItemColors(activePlaylist.value) })
+  player.playExternal({ ...station.data, ...colors() })
   search.countClick(station)
 }
 
-const added = (station: Station) => libraryStore.inActivePlaylist(station.data.streamUrl)
+const added = (station: Station) =>
+  Array.from(radiosOf(props.playlist)).some(
+    ({ radio }) => radio.streamUrl === station.data.streamUrl,
+  )
 
 async function add(station: Station) {
-  addRadio(activePlaylist.value, { ...station.data, ...newItemColors(activePlaylist.value) })
+  addRadio(props.playlist, { ...station.data, ...colors() })
   await nextTick()
   document.getElementById(`added-${station.id}`)?.focus()
 }
@@ -96,7 +102,7 @@ async function add(station: Station) {
 
 <template>
   <section class="search" aria-labelledby="search-title">
-    <h3 id="search-title" class="title">Rechercher une radio</h3>
+    <h3 id="search-title" class="visually-hidden">Rechercher une radio</h3>
     <form role="search" aria-labelledby="search-title" @submit.prevent="search.run()">
       <div class="bar">
         <input
@@ -258,8 +264,8 @@ async function add(station: Station) {
           :id="`added-${station.id}`"
           class="added"
           tabindex="-1"
-          :aria-label="`${station.data.name} est dans « ${activePlaylist.name} »`"
-          :title="`Dans « ${activePlaylist.name} »`"
+          :aria-label="`${station.data.name} est dans « ${playlist.name} »`"
+          :title="`Dans « ${playlist.name} »`"
         >
           <AppIcon name="check" />
         </span>
@@ -267,8 +273,8 @@ async function add(station: Station) {
           v-else
           type="button"
           class="icon-button"
-          :aria-label="`Ajouter ${station.data.name} à « ${activePlaylist.name} »`"
-          :title="`Ajouter à « ${activePlaylist.name} »`"
+          :aria-label="`Ajouter ${station.data.name} à « ${playlist.name} »`"
+          :title="`Ajouter à « ${playlist.name} »`"
           @click="add(station)"
         >
           <AppIcon name="plus" />
@@ -279,11 +285,6 @@ async function add(station: Station) {
 </template>
 
 <style scoped>
-.title {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
-}
-
 .bar {
   display: flex;
   align-items: center;

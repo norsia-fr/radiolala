@@ -28,10 +28,4 @@ function close() {
     :folder-id="item.id"
     @close="close"
   />
-  <RadioSheet
-    v-else-if="sheet?.kind === 'new-radio'"
-    :radio-id="null"
-    :folder-id="sheet.folderId"
-    @close="close"
-  />
 </template>

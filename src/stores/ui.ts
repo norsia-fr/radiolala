@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import type { Id } from '@/domain/common'
 import { useLibraryStore } from './library'
 
-export type Sheet = { kind: 'item'; id: Id } | { kind: 'new-radio'; folderId: Id | null }
+export type Sheet = { kind: 'item'; id: Id }
 export type PanelName = 'options' | 'history'
 export type OptionsTab = 'add' | 'playlists' | 'order' | 'appearance' | 'data'
 
@@ -17,6 +17,24 @@ export const useUiStore = defineStore('ui', () => {
   const optionsTab = ref<OptionsTab>('add')
   /** élément à faire défiler jusqu'à l'écran (consommé par la liste) */
   const revealId = ref<Id | null>(null)
+  /** playlist où « Ajouter » range les nouveautés (null : la playlist affichée) */
+  const addTargetId = ref<Id | null>(null)
+  /** aperçu d'une autre playlist dans la liste, sans changer la playlist courante */
+  const previewId = ref<Id | null>(null)
+
+  const playlistById = (id: Id | null) =>
+    id ? libraryStore.library.playlists.find((p) => p.id === id) : undefined
+  const addTarget = computed(() => playlistById(addTargetId.value) ?? libraryStore.activePlaylist)
+  const previewed = computed(() => {
+    const playlist = playlistById(previewId.value)
+    return playlist && playlist !== libraryStore.activePlaylist ? playlist : undefined
+  })
+  watch(
+    () => libraryStore.library.activePlaylistId,
+    () => (previewId.value = null),
+  )
+  /** playlist montrée par la liste : l'aperçu s'il y en a un, sinon la courante */
+  const shownPlaylist = computed(() => previewed.value ?? libraryStore.activePlaylist)
 
   function toggleFolder(id: Id) {
     if (openFolders.has(id)) openFolders.delete(id)
@@ -26,8 +44,9 @@ export const useUiStore = defineStore('ui', () => {
   function reveal(id: Id) {
     const found = libraryStore.find(id)
     if (!found) return
-    if (found.playlist.id !== libraryStore.library.activePlaylistId) {
+    if (found.playlist !== shownPlaylist.value) {
       libraryStore.library.activePlaylistId = found.playlist.id
+      previewId.value = null
     }
     if (found.folder) openFolders.add(found.folder.id)
     revealId.value = id
@@ -54,6 +73,11 @@ export const useUiStore = defineStore('ui', () => {
     panel,
     optionsTab,
     revealId,
+    addTargetId,
+    addTarget,
+    previewId,
+    previewed,
+    shownPlaylist,
     toggleFolder,
     reveal,
     openOptions,

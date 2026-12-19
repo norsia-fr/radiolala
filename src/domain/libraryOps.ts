@@ -48,10 +48,20 @@ export function radioCount(playlist: Playlist): number {
 const FALLBACK_COLOR = '#0d6efd'
 
 /** couleurs d'un nouvel élément : celles du dernier élément de premier niveau */
-export function newItemColors(playlist: Playlist): { color: string; nameColor?: string } {
+/**
+ * couleurs d'un nouvel élément : la couleur qui suit, dans la palette, celle du dernier élément
+ * (la couleur du nom suit le dernier élément)
+ */
+export function nextItemColors(
+  playlist: Playlist,
+  palette: readonly string[],
+): { color: string; nameColor?: string } {
   const last = playlist.items.at(-1)
-  if (!last) return { color: FALLBACK_COLOR }
-  return last.nameColor ? { color: last.color, nameColor: last.nameColor } : { color: last.color }
+  const colors = palette.length > 0 ? palette : [FALLBACK_COLOR]
+  const index = last ? colors.findIndex((c) => c.toLowerCase() === last.color.toLowerCase()) : -1
+  const next = index >= 0 ? index + 1 : playlist.items.length
+  const color = colors[next % colors.length] ?? FALLBACK_COLOR
+  return last?.nameColor ? { color, nameColor: last.nameColor } : { color }
 }
 
 export function addRadio(playlist: Playlist, data: RadioData, folderId?: Id | null): Radio {
