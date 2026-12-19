@@ -172,11 +172,7 @@ test('ajouter : dossier dans une autre playlist, aperçu sans changer la courant
 }) => {
   await setup(page)
   const panel = await openOptions(page, 'Playlists')
-  await panel.getByRole('button', { name: 'Dupliquer' }).click()
-  await page
-    .getByRole('dialog', { name: 'Dupliquer la playlist' })
-    .getByRole('button', { name: 'Dupliquer' })
-    .click()
+  await panel.getByRole('button', { name: 'Dupliquer Tests' }).click()
   await panel.getByRole('tab', { name: 'Ajouter' }).click()
   await panel.getByLabel('Dans').selectOption({ label: 'Copie de Tests' })
   await panel.getByRole('button', { name: 'Dossier', exact: true }).click()
@@ -231,14 +227,36 @@ test('trier par nom', async ({ page }) => {
   expect(await order(page)).toEqual(['Dossier', 'Alpha', 'Charlie', 'Delta'])
 })
 
+test('playlists : renommer et créer sur place, recharger la liste initiale', async ({ page }) => {
+  await setup(page)
+  const panel = await openOptions(page, 'Playlists')
+  await panel.getByRole('button', { name: 'Renommer Tests' }).click()
+  await panel.getByLabel('Nouveau nom de « Tests »').fill('Matin')
+  await page.keyboard.press('Enter')
+  await expect(panel.getByText('Matin', { exact: true })).toBeVisible()
+
+  await panel.getByRole('button', { name: 'Renommer Matin' }).click()
+  await panel.getByLabel('Nouveau nom de « Matin »').fill('Autre')
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeVisible()
+  await expect(panel.getByText('Matin', { exact: true })).toBeVisible()
+
+  await panel.getByRole('button', { name: 'Nouvelle playlist' }).click()
+  await panel.getByLabel('Nom de la nouvelle playlist').fill('Soir')
+  await page.keyboard.press('Enter')
+  await expect(panel.getByText('Soir', { exact: true })).toBeVisible()
+  expect(await order(page)).toEqual(['Alpha', 'Dossier', 'Charlie', 'Delta'])
+
+  const reload = panel.getByRole('button', { name: 'Recharger la liste initiale' })
+  await reload.click()
+  await expect(panel.locator('.playlists > li')).toHaveCount(3)
+  await expect(reload).toHaveCount(0)
+})
+
 test('playlists : dupliquer (copie indépendante), fusionner, supprimer', async ({ page }) => {
   await setup(page)
   const sheet = await openOptions(page, 'Playlists')
-  await sheet.getByRole('button', { name: 'Dupliquer' }).click()
-  await page
-    .getByRole('dialog', { name: 'Dupliquer la playlist' })
-    .getByRole('button', { name: 'Dupliquer' })
-    .click()
+  await sheet.getByRole('button', { name: 'Dupliquer Tests' }).click()
   await expect(sheet.getByText('Copie de Tests')).toBeVisible()
 
   await sheet.getByRole('button', { name: 'Afficher' }).click()

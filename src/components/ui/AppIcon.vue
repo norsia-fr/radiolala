@@ -17,6 +17,7 @@ export type IconName =
   | 'eye'
   | 'radio'
   | 'folder'
+  | 'copy'
   | 'grip'
   | 'chevron'
   | 'folder-plus'
@@ -91,6 +92,7 @@ const ICONS: Record<IconName, Shape[]> = {
     { d: 'M15 12.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' },
   ],
   folder: [{ d: 'M3.5 6h6l2 2.5h9V19h-17z' }],
+  copy: [{ d: 'M8.5 8.5h11v11h-11zM15.5 8.5v-4h-11v11h4' }],
   options: [
     { d: 'M3.5 7h9M18.5 7h2M3.5 17h3M12.5 17h8' },
     {

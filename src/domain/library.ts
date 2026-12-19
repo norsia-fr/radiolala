@@ -169,3 +169,12 @@ export function duplicatePlaylist(playlist: Playlist, name: string, now = Date.n
 export function playlistFromTemplate(template: PlaylistTemplate, now = Date.now()): Playlist {
   return createPlaylist(template.name, template.items, now)
 }
+
+/** un nom déjà pris reçoit un numéro : « Jazz (2) » */
+export function freeName(name: string, taken: readonly string[]): string {
+  if (!taken.includes(name)) return name
+  for (let i = 2; ; i++) {
+    const candidate = `${name.slice(0, 74)} (${String(i)})`
+    if (!taken.includes(candidate)) return candidate
+  }
+}

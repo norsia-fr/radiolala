@@ -222,10 +222,8 @@ test.describe('au doigt', () => {
     await setup(page)
     await page.getByRole('button', { name: 'Options' }).click()
     await options(page).getByRole('tab', { name: 'Playlists' }).click()
-    await options(page).getByRole('button', { name: 'Dupliquer' }).click()
-    await page
-      .getByRole('dialog', { name: 'Dupliquer la playlist' })
-      .getByRole('button', { name: 'Dupliquer' })
+    await options(page)
+      .getByRole('button', { name: /^Dupliquer / })
       .click()
     await options(page).getByRole('button', { name: 'Afficher' }).click()
     await expect(options(page)).toBeHidden()

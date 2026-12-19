@@ -12,6 +12,7 @@ import {
 } from './appearance'
 import { cloneData, nameSchema, newId, TimestampSchema } from './common'
 import {
+  freeName,
   MAX_PLAYLISTS,
   PlaylistTemplateSchema,
   playlistFromTemplate,
@@ -141,15 +142,6 @@ export interface ImportReport {
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
-
-/** un nom déjà pris reçoit un numéro : « Jazz (2) » */
-function freeName(name: string, taken: readonly string[]): string {
-  if (!taken.includes(name)) return name
-  for (let i = 2; ; i++) {
-    const candidate = `${name.slice(0, 74)} (${String(i)})`
-    if (!taken.includes(candidate)) return candidate
-  }
-}
 
 /** ajoute le contenu choisi : playlists nouvelles (pas de fusion), palettes et styles sans
  * doublon exact ; « boutons en bas » reste une préférence de l'appareil */

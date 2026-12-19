@@ -89,9 +89,10 @@ test('nettoyer : vider et revenir à la liste initiale (annulables), tout efface
   await expect(section.getByRole('button', { name: 'Revenir à la liste initiale' })).toHaveCount(0)
 
   await page.getByRole('tab', { name: 'Playlists' }).click()
-  await page.getByRole('button', { name: 'Nouvelle playlist vide' }).click()
-  await page.getByLabel('Nom').fill('À effacer')
+  await page.getByRole('button', { name: 'Nouvelle playlist' }).click()
+  await page.getByLabel('Nom de la nouvelle playlist').fill('À effacer')
   await page.getByRole('button', { name: 'Créer', exact: true }).click()
+  await page.getByRole('button', { name: 'Afficher' }).click()
   await expect(page.locator('.empty-playlist')).toBeVisible()
   await page.waitForTimeout(600)
   await page.getByRole('tab', { name: 'Données' }).click()

@@ -3,7 +3,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, reactive, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import type { Id } from '@/domain/common'
-import { createInitialPlaylist } from '@/domain/initialLibrary'
+import { createInitialPlaylist, isInitialPlaylist } from '@/domain/initialLibrary'
 import { radioCount } from '@/domain/libraryOps'
 import {
   buildShareFile,
@@ -161,13 +161,9 @@ async function emptyPlaylist() {
 }
 
 /** déjà la seule liste initiale, intacte ? alors rien à réinitialiser */
-const withoutIds = (value: unknown) =>
-  JSON.stringify(value, (key, data: unknown) => (key === 'id' ? undefined : data))
 const isInitial = computed(() => {
   const [only, ...others] = library.value.playlists
-  if (!only || others.length) return false
-  const initial = createInitialPlaylist()
-  return only.name === initial.name && withoutIds(only.items) === withoutIds(initial.items)
+  return Boolean(only && others.length === 0 && isInitialPlaylist(only))
 })
 
 async function resetPlaylists() {
