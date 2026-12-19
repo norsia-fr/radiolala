@@ -20,9 +20,6 @@
   font-size: var(--list-font-size);
   font-weight: var(--list-weight);
   letter-spacing: var(--letter-spacing);
-  /* l'appui long ouvre la fiche : pas de menu ni de sélection du système */
-  -webkit-touch-callout: none;
-  user-select: none;
 }
 
 .library .row.folder,

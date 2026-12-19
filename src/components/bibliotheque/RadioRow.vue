@@ -65,8 +65,6 @@ function onKeyDown(event: KeyboardEvent) {
     :data-id="radio.id"
     data-kind="radio"
     :data-parent="parentId ?? ''"
-    v-on="sheet.listeners"
-    @click.capture="sheet.onClickCapture"
   >
     <RowInfo
       v-if="sheet.infoAt.value === 'left'"

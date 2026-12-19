@@ -52,8 +52,6 @@ function onKeyDown(event: KeyboardEvent) {
       :data-id="folder.id"
       data-kind="folder"
       data-parent=""
-      v-on="sheet.listeners"
-      @click.capture="sheet.onClickCapture"
     >
       <RowInfo
         v-if="sheet.infoAt.value === 'left'"

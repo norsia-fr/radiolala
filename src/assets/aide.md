@@ -37,7 +37,7 @@ Les réglages se trouvent dans le panneau **Options** (icône en haut à gauche)
 
 ### Fiches des radios et des dossiers
 
-- Le **i** d'une ligne ouvre sa fiche : genres, pays, langues, format, liens vers le site et le flux, volume mémorisé. Un appui long sur la ligne (ou un clic droit) l'ouvre aussi, même quand le **i** est masqué.
+- Le **i** d'une ligne ouvre sa fiche : genres, pays, langues, format, liens vers le site et le flux, volume mémorisé.
 - **Modifier** : nom, adresses, description, genres, couleurs, dossier ou playlist.
 - **Supprimer** : une confirmation est demandée. Un dossier peut être supprimé seul (ses radios restent) ou avec ses radios.
 
@@ -80,7 +80,7 @@ Options → **Apparence** réunit deux réglages indépendants, les **couleurs**
 
 Ces préférences ne changent pas quand vous choisissez un autre style :
 
-- **Bouton « i » des fiches** : à gauche, à droite ou masqué.
+- **Bouton « i » des fiches** : à gauche, à droite ou masqué. Masqué, les fiches ne s'ouvrent plus : une fois vos playlists réglées, plus de modification par mégarde.
 - **Boutons Lecture et Arrêt en bas de l'écran**, pratique au pouce.
 - **Player et liste sur toute la largeur** (sur un grand écran).
 - **Masquer la liste** : seul le player reste, pour écouter la radio en cours sans rien d'autre à l'écran.

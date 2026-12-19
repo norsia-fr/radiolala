@@ -221,7 +221,7 @@ const letter = (font: FontName, size: number) => ({
         :choices="infoPositions"
       />
       <p v-if="shape.list.info === 'hidden'" class="hint">
-        Fiche d’une radio ou d’un dossier : appui long sur sa ligne (clic droit à la souris).
+        Les fiches ne s’ouvrent plus : pas de modification par mégarde.
       </p>
       <label class="switch setting">
         Boutons Lecture et Arrêt en bas de l’écran

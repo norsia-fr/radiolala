@@ -118,9 +118,7 @@ test('noms : interlettrage, gras des radios et des dossiers', async ({ page }) =
   await expect.poll(() => rootVar(page, '--list-weight')).toBe('700')
 })
 
-test('affichage : « i » à droite ou masqué, fiche au clic droit et à l’appui long', async ({
-  page,
-}) => {
+test('affichage : « i » à droite ou masqué (fiches fermées)', async ({ page }) => {
   await setup(page)
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Apparence' }).click()
@@ -128,37 +126,16 @@ test('affichage : « i » à droite ou masqué, fiche au clic droit et à l’ap
   await section.locator('summary', { hasText: 'Affichage' }).click()
   const info = section.getByRole('group', { name: 'Bouton « i » des fiches' })
   const row = page.locator('.library .row').first()
-  const main = row.locator('.row-main')
-  const sheet = page.getByRole('dialog', { name: 'Radio Test' })
 
   await info.getByTitle('À droite').click()
   await expect(row.locator('.row-main + .row-icon')).toHaveAccessibleName('Fiche de Radio Test')
 
   await info.getByTitle('Masqué').click()
   await expect(row.locator('.row-icon')).toHaveCount(0)
-  await expect(section.getByText(/appui long/)).toBeVisible()
+  await expect(section.getByText(/ne s’ouvrent plus/)).toBeVisible()
   await page.keyboard.press('Escape')
-
-  await main.click({ button: 'right' })
-  await expect(sheet).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(sheet).toBeHidden()
-
-  const box = await main.boundingBox()
-  const at = { clientX: (box?.x ?? 0) + 20, clientY: (box?.y ?? 0) + 10, pointerType: 'touch' }
-  await main.dispatchEvent('pointerdown', at)
-  await page.waitForTimeout(700)
-  await main.dispatchEvent('pointerup', at)
-  await main.dispatchEvent('click')
-  await expect(sheet).toBeVisible()
-  await expect(page.locator('.row.current')).toHaveCount(0)
-  await page.keyboard.press('Escape')
-
-  await main.dispatchEvent('pointerdown', at)
-  await main.dispatchEvent('pointerup', at)
-  await main.dispatchEvent('click')
-  await expect(page.locator('.row.current')).toHaveCount(1)
-  await expect(sheet).toBeHidden()
+  await row.locator('.row-main').click({ button: 'right' })
+  await expect(page.getByRole('dialog', { name: 'Radio Test' })).toHaveCount(0)
 })
 
 test('affichage : pleine largeur et liste masquée', async ({ page }) => {
