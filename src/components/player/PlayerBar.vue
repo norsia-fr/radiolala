@@ -199,7 +199,7 @@ function onPlay() {
         </div>
       </div>
 
-      <h1 class="title">
+      <h1 class="title" :class="{ 'above-buttons': hasButtons && !buttonsAtBottom }">
         <template v-if="preview">{{ preview.name }}</template>
         <button
           v-else-if="nowPlaying"
@@ -448,6 +448,11 @@ function onPlay() {
   font-size: var(--player-font-size);
   font-weight: var(--player-weight);
   line-height: 1.2;
+}
+
+/* --title-gap remplace l'espacement normal de la grille */
+.title.above-buttons {
+  margin-bottom: calc(var(--title-gap) - 0.5rem);
 }
 
 .title button {

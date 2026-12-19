@@ -114,12 +114,17 @@ describe('load / save', () => {
     expect(result.value.styles.map((s) => s.name)).toEqual(['Le mien'])
   })
 
-  it('apparence v4 : « i » à gauche, largeur normale, gras des dossiers repris des radios', () => {
+  it('apparence v4 : « i » à gauche, largeur normale, gras des dossiers repris, espace du titre', () => {
     const v4 = defaultAppearance() as unknown as {
-      shape: { list: Record<string, unknown>; names: Record<string, unknown> }
+      shape: {
+        player: Record<string, unknown>
+        list: Record<string, unknown>
+        names: Record<string, unknown>
+      }
       styles: unknown[]
     }
     const strip = (shape: typeof v4.shape, bold: boolean) => {
+      delete shape.player.titleGap
       delete shape.list.info
       delete shape.list.fullWidth
       delete shape.names.letterSpacing
@@ -142,6 +147,7 @@ describe('load / save', () => {
     expect(result.value.shape.list).toMatchObject({ info: 'left', fullWidth: false })
     expect(result.value.shape.names).toMatchObject({ letterSpacing: 0, folderBold: true })
     expect(result.value.styles[0]?.shape.names).toMatchObject({ bold: false, folderBold: false })
+    expect(result.value.styles[0]?.shape.player.titleGap).toBe(8)
   })
 
   it('applique les migrations dans l’ordre', () => {

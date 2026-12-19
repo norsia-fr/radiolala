@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, onScopeDispose, ref } from 'vue'
+import { computed, onScopeDispose, ref, useId } from 'vue'
 import SegmentedChoice, { type Choice } from '@/components/ui/SegmentedChoice.vue'
-import { FONTS, type FontName, type Gradient, type InfoPosition } from '@/domain/appearance'
+import { FONTS, LEVELS, type FontName, type Gradient, type InfoPosition } from '@/domain/appearance'
 import { radiosOf } from '@/domain/library'
 import { useAppearanceStore } from '@/stores/appearance'
 import { useLibraryStore } from '@/stores/library'
@@ -14,6 +14,7 @@ import StylesSection from './StylesSection.vue'
 const { appearance } = storeToRefs(useAppearanceStore())
 const { activePlaylist } = storeToRefs(useLibraryStore())
 const { settings } = storeToRefs(useSettingsStore())
+const titleGapId = useId()
 const shape = computed(() => appearance.value.shape)
 const colors = computed(() => appearance.value.colors)
 
@@ -122,6 +123,18 @@ const letter = (font: FontName, size: number) => ({
             ></span>
           </template>
         </SegmentedChoice>
+        <div v-if="!shape.player.buttonsAtBottom" class="range">
+          <label :for="titleGapId">Espace sous le titre</label>
+          <output :for="titleGapId">{{ shape.player.titleGap }} px</output>
+          <input
+            :id="titleGapId"
+            v-model.number="shape.player.titleGap"
+            type="range"
+            :min="LEVELS.titleGap.min"
+            :max="LEVELS.titleGap.max"
+            step="1"
+          />
+        </div>
         <label class="switch setting">
           Titre en gras
           <input v-model="shape.player.titleBold" type="checkbox" role="switch" />
@@ -220,9 +233,6 @@ const letter = (font: FontName, size: number) => ({
         label="Bouton « i » des fiches"
         :choices="infoPositions"
       />
-      <p v-if="shape.list.info === 'hidden'" class="hint">
-        Les fiches ne s’ouvrent plus : pas de modification par mégarde.
-      </p>
       <label class="switch setting">
         Boutons Lecture et Arrêt en bas de l’écran
         <input v-model="shape.player.buttonsAtBottom" type="checkbox" role="switch" />
@@ -316,10 +326,18 @@ summary {
   font-size: 0.95rem;
 }
 
-.hint {
-  margin: 0.2rem 0 0.6rem;
-  font-size: 0.85rem;
-  opacity: 0.8;
+.range {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.3rem 1rem;
+  margin: 0.7rem 0;
+  font-size: 0.9rem;
+}
+
+.range input {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--player-title);
 }
 
 .swatch {

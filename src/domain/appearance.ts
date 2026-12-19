@@ -33,6 +33,8 @@ export const LEVELS = {
   rowHeight: { min: 1, max: 3 },
   nameSize: { min: 1, max: 5 },
   letterSpacing: { min: 0, max: 3 },
+  /** en pixels */
+  titleGap: { min: 0, max: 100 },
 } as const
 
 /** place du bouton « i » (fiche) dans chaque ligne */
@@ -61,6 +63,8 @@ export const ShapeSchema = v.strictObject({
     gradient: GradientSchema,
     buttonsAtBottom: v.boolean(),
     buttonHeight: level(LEVELS.buttonHeight.min, LEVELS.buttonHeight.max),
+    /** espace entre le titre et les boutons Lecture / Arrêt (sauf boutons en bas) */
+    titleGap: level(LEVELS.titleGap.min, LEVELS.titleGap.max),
   }),
   list: v.strictObject({
     rounded: v.boolean(),
@@ -153,6 +157,7 @@ export function defaultShape(): Shape {
       gradient: 'none',
       buttonsAtBottom: false,
       buttonHeight: 2,
+      titleGap: 8,
     },
     list: {
       rounded: true,

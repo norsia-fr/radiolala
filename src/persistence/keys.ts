@@ -40,7 +40,7 @@ export const HISTORY: PersistedSpec<typeof HistorySchema> = {
 
 export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
   key: 'appearance',
-  version: 5,
+  version: 6,
   schema: AppearanceSchema,
   migrations: {
     // v2 : le dégradé a un sens (oui → vers le bas)
@@ -91,6 +91,15 @@ export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
       }
       upgrade(old.shape)
       for (const style of old.styles ?? []) upgrade(style.shape)
+      return data
+    },
+    // v6 : espace réglable sous le titre du player
+    5: (data) => {
+      const old = data as { shape?: unknown; styles?: { shape?: unknown }[] }
+      for (const shape of [old.shape, ...(old.styles ?? []).map((style) => style.shape)]) {
+        const player = (shape as { player?: Record<string, unknown> } | null)?.player
+        if (player) player.titleGap = 8
+      }
       return data
     },
   },

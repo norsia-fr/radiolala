@@ -118,6 +118,31 @@ test('noms : interlettrage, gras des radios et des dossiers', async ({ page }) =
   await expect.poll(() => rootVar(page, '--list-weight')).toBe('700')
 })
 
+test('player : espace sous le titre, sans objet avec les boutons en bas', async ({ page }) => {
+  await setup(page)
+  await page.locator('.row-main', { hasText: 'Radio Test' }).click()
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  await page.getByRole('tab', { name: 'Apparence' }).click()
+  const section = page.getByRole('region', { name: 'Apparence' })
+  await section.locator('summary', { hasText: /^Style$/ }).click()
+  await section.locator('summary', { hasText: 'Retoucher le style' }).click()
+  const gap = section.getByRole('slider', { name: /Espace sous le titre/ })
+  const distance = () =>
+    page.evaluate(() => {
+      const title = document.querySelector('.player .title')?.getBoundingClientRect()
+      const buttons = document.querySelector('.player .buttons')?.getBoundingClientRect()
+      return Math.round((buttons?.top ?? 0) - (title?.bottom ?? 0))
+    })
+  await expect.poll(distance).toBe(8)
+  await gap.fill('40')
+  await expect(section.getByText('40 px')).toBeVisible()
+  await expect.poll(distance).toBe(40)
+
+  await section.locator('summary', { hasText: 'Affichage' }).click()
+  await section.getByRole('switch', { name: 'Boutons Lecture et Arrêt en bas de l’écran' }).check()
+  await expect(gap).toHaveCount(0)
+})
+
 test('affichage : « i » à droite ou masqué (fiches fermées)', async ({ page }) => {
   await setup(page)
   await page.getByRole('button', { name: 'Options', exact: true }).click()
@@ -132,7 +157,6 @@ test('affichage : « i » à droite ou masqué (fiches fermées)', async ({ page
 
   await info.getByTitle('Masqué').click()
   await expect(row.locator('.row-icon')).toHaveCount(0)
-  await expect(section.getByText(/ne s’ouvrent plus/)).toBeVisible()
   await page.keyboard.press('Escape')
   await row.locator('.row-main').click({ button: 'right' })
   await expect(page.getByRole('dialog', { name: 'Radio Test' })).toHaveCount(0)
