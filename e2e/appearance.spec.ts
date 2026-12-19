@@ -133,7 +133,7 @@ test('player : espace sous le titre, sans objet avec les boutons en bas', async 
       const buttons = document.querySelector('.player .buttons')?.getBoundingClientRect()
       return Math.round((buttons?.top ?? 0) - (title?.bottom ?? 0))
     })
-  await expect.poll(distance).toBe(8)
+  await expect.poll(distance).toBe(15)
   await gap.fill('40')
   await expect(section.getByText('40 px')).toBeVisible()
   await expect.poll(distance).toBe(40)

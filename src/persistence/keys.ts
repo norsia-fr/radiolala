@@ -98,7 +98,7 @@ export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
       const old = data as { shape?: unknown; styles?: { shape?: unknown }[] }
       for (const shape of [old.shape, ...(old.styles ?? []).map((style) => style.shape)]) {
         const player = (shape as { player?: Record<string, unknown> } | null)?.player
-        if (player) player.titleGap = 8
+        if (player) player.titleGap = 15
       }
       return data
     },

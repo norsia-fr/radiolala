@@ -66,7 +66,7 @@ export function randomShape(current: Shape, random: Random = Math.random): Shape
       gradient: pickOne(GRADIENTS, random),
       buttonsAtBottom: current.player.buttonsAtBottom,
       buttonHeight: pickOne([1, 2, 3], random),
-      titleGap: pickOne([4, 8, 12, 16], random),
+      titleGap: pickOne([8, 12, 15, 20], random),
     },
     list: {
       rounded: bool(),

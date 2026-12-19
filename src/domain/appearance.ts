@@ -157,7 +157,7 @@ export function defaultShape(): Shape {
       gradient: 'none',
       buttonsAtBottom: false,
       buttonHeight: 2,
-      titleGap: 8,
+      titleGap: 15,
     },
     list: {
       rounded: true,

@@ -147,7 +147,7 @@ describe('load / save', () => {
     expect(result.value.shape.list).toMatchObject({ info: 'left', fullWidth: false })
     expect(result.value.shape.names).toMatchObject({ letterSpacing: 0, folderBold: true })
     expect(result.value.styles[0]?.shape.names).toMatchObject({ bold: false, folderBold: false })
-    expect(result.value.styles[0]?.shape.player.titleGap).toBe(8)
+    expect(result.value.styles[0]?.shape.player.titleGap).toBe(15)
   })
 
   it('applique les migrations dans l’ordre', () => {
