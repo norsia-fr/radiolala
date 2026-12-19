@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, onScopeDispose, ref, useId } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
+import RangeSetting from '@/components/ui/RangeSetting.vue'
 import SegmentedChoice, { type Choice } from '@/components/ui/SegmentedChoice.vue'
-import { FONTS, LEVELS, type FontName, type Gradient, type InfoPosition } from '@/domain/appearance'
+import { FONTS, RANGES, type FontName, type Gradient, type InfoPosition } from '@/domain/appearance'
 import { radiosOf } from '@/domain/library'
 import { useAppearanceStore } from '@/stores/appearance'
 import { useLibraryStore } from '@/stores/library'
@@ -14,7 +15,6 @@ import StylesSection from './StylesSection.vue'
 const { appearance } = storeToRefs(useAppearanceStore())
 const { activePlaylist } = storeToRefs(useLibraryStore())
 const { settings } = storeToRefs(useSettingsStore())
-const titleGapId = useId()
 const shape = computed(() => appearance.value.shape)
 const colors = computed(() => appearance.value.colors)
 
@@ -28,17 +28,6 @@ const gradients: Choice<Gradient>[] = [
   { value: 'right', label: 'Dégradé vers la droite' },
   { value: 'left', label: 'Dégradé vers la gauche' },
 ]
-const sizes: Choice<number>[] = ['Très petite', 'Petite', 'Moyenne', 'Grande', 'Très grande'].map(
-  (label, i) => ({ value: i + 1, label }),
-)
-const heights: Choice<number>[] = ['Basse', 'Moyenne', 'Haute'].map((label, i) => ({
-  value: i + 1,
-  label,
-}))
-const spacings: Choice<number>[] = ['Normal', 'Léger', 'Moyen', 'Large'].map((label, i) => ({
-  value: i,
-  label,
-}))
 const infoPositions: Choice<InfoPosition>[] = [
   { value: 'left', label: 'À gauche' },
   { value: 'right', label: 'À droite' },
@@ -54,16 +43,6 @@ onScopeDispose(() => {
   wide.removeEventListener('change', onWide)
 })
 
-const gaps: Choice<number>[] = ['Aucun', 'Serré', 'Moyen', 'Large'].map((label, i) => ({
-  value: i,
-  label,
-}))
-
-/** échantillons dessinés dans les choix : on voit le résultat avant de choisir */
-const SAMPLE_SIZES = [0.8, 1, 1.2, 1.45, 1.7]
-const SAMPLE_SPACINGS = [0, 0.06, 0.12, 0.22]
-const PILL_HEIGHTS = [0.55, 0.8, 1.05]
-const GAP_PX = [0, 2, 4, 7]
 const rowColor = computed(
   () => radiosOf(activePlaylist.value).next().value?.radio.color ?? '#0d6efd',
 )
@@ -71,10 +50,6 @@ const rowColor = computed(
 const swatch = (color: string, gradient: Gradient) => ({
   backgroundColor: color,
   backgroundImage: gradientImage(gradient),
-})
-const letter = (font: FontName, size: number) => ({
-  fontFamily: fontStack(font),
-  fontSize: `${String(SAMPLE_SIZES[size - 1] ?? 1)}rem`,
 })
 </script>
 
@@ -98,51 +73,36 @@ const letter = (font: FontName, size: number) => ({
             </span>
           </template>
         </SegmentedChoice>
-        <SegmentedChoice v-model="shape.player.titleSize" label="Taille du titre" :choices="sizes">
-          <template #default="{ choice }">
-            <span class="letter" :style="letter(shape.player.font, choice.value)">A</span>
-          </template>
-        </SegmentedChoice>
+        <RangeSetting
+          v-model="shape.player.titleSize"
+          label="Taille du titre"
+          v-bind="RANGES.titleSize"
+        />
         <SegmentedChoice v-model="shape.player.gradient" label="Dégradé" :choices="gradients">
           <template #default="{ choice }">
             <span class="swatch" :style="swatch(colors.playerBg, choice.value)"></span>
           </template>
         </SegmentedChoice>
-        <SegmentedChoice
+        <RangeSetting
           v-model="shape.player.buttonHeight"
           label="Hauteur des boutons"
-          :choices="heights"
-        >
-          <template #default="{ choice }">
-            <span
-              class="pill"
-              :style="{
-                height: `${String(PILL_HEIGHTS[choice.value - 1])}rem`,
-                backgroundColor: colors.playBg,
-              }"
-            ></span>
-          </template>
-        </SegmentedChoice>
-        <div v-if="!shape.player.buttonsAtBottom" class="range">
-          <label :for="titleGapId">Espace sous le titre</label>
-          <output :for="titleGapId">{{ shape.player.titleGap }} px</output>
-          <input
-            :id="titleGapId"
-            v-model.number="shape.player.titleGap"
-            type="range"
-            :min="LEVELS.titleGap.min"
-            :max="LEVELS.titleGap.max"
-            step="1"
-          />
-        </div>
+          v-bind="RANGES.buttonHeight"
+        />
+        <RangeSetting
+          v-if="!shape.player.buttonsAtBottom"
+          v-model="shape.player.titleGap"
+          label="Espace sous le titre"
+          v-bind="RANGES.titleGap"
+        />
         <label class="switch setting">
           Titre en gras
           <input v-model="shape.player.titleBold" type="checkbox" role="switch" />
         </label>
-        <label class="switch setting">
-          Coins arrondis
-          <input v-model="shape.player.rounded" type="checkbox" role="switch" />
-        </label>
+        <RangeSetting
+          v-model="shape.player.radius"
+          label="Coins arrondis"
+          v-bind="RANGES.playerRadius"
+        />
 
         <h4>Liste</h4>
         <SegmentedChoice v-model="shape.list.gradient" label="Dégradé" :choices="gradients">
@@ -150,33 +110,17 @@ const letter = (font: FontName, size: number) => ({
             <span class="swatch" :style="swatch(rowColor, choice.value)"></span>
           </template>
         </SegmentedChoice>
-        <SegmentedChoice
+        <RangeSetting
           v-model="shape.list.rowHeight"
           label="Hauteur des lignes"
-          :choices="heights"
-        >
-          <template #default="{ choice }">
-            <span
-              class="pill wide"
-              :style="{
-                height: `${String(PILL_HEIGHTS[choice.value - 1])}rem`,
-                backgroundColor: rowColor,
-              }"
-            ></span>
-          </template>
-        </SegmentedChoice>
-        <SegmentedChoice v-model="shape.list.gap" label="Espacement" :choices="gaps">
-          <template #default="{ choice }">
-            <span class="stack" :style="{ gap: `${String(GAP_PX[choice.value])}px` }">
-              <i :style="{ backgroundColor: rowColor }"></i>
-              <i :style="{ backgroundColor: rowColor }"></i>
-            </span>
-          </template>
-        </SegmentedChoice>
-        <label class="switch setting">
-          Coins arrondis
-          <input v-model="shape.list.rounded" type="checkbox" role="switch" />
-        </label>
+          v-bind="RANGES.rowHeight"
+        />
+        <RangeSetting v-model="shape.list.gap" label="Espacement" v-bind="RANGES.gap" />
+        <RangeSetting
+          v-model="shape.list.radius"
+          label="Coins arrondis"
+          v-bind="RANGES.listRadius"
+        />
         <label class="switch setting">
           Noms centrés
           <input v-model="shape.list.centered" type="checkbox" role="switch" />
@@ -190,27 +134,12 @@ const letter = (font: FontName, size: number) => ({
             </span>
           </template>
         </SegmentedChoice>
-        <SegmentedChoice v-model="shape.names.size" label="Taille" :choices="sizes">
-          <template #default="{ choice }">
-            <span class="letter" :style="letter(shape.names.font, choice.value)">A</span>
-          </template>
-        </SegmentedChoice>
-        <SegmentedChoice
+        <RangeSetting v-model="shape.names.size" label="Taille" v-bind="RANGES.nameSize" />
+        <RangeSetting
           v-model="shape.names.letterSpacing"
           label="Interlettrage"
-          :choices="spacings"
-        >
-          <template #default="{ choice }">
-            <span
-              class="spacing"
-              :style="{
-                fontFamily: fontStack(shape.names.font),
-                letterSpacing: `${String(SAMPLE_SPACINGS[choice.value])}em`,
-              }"
-              >Abc</span
-            >
-          </template>
-        </SegmentedChoice>
+          v-bind="RANGES.letterSpacing"
+        />
         <label class="switch setting">
           Radios en gras
           <input v-model="shape.names.bold" type="checkbox" role="switch" />
@@ -318,53 +247,11 @@ summary {
   white-space: nowrap;
 }
 
-.letter {
-  line-height: 1;
-}
-
-.spacing {
-  font-size: 0.95rem;
-}
-
-.range {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.3rem 1rem;
-  margin: 0.7rem 0;
-  font-size: 0.9rem;
-}
-
-.range input {
-  grid-column: 1 / -1;
-  width: 100%;
-  accent-color: var(--player-title);
-}
-
 .swatch {
   width: 100%;
   max-width: 2.6rem;
   height: 1.6rem;
   border-radius: 0.3rem;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
-}
-
-.pill {
-  width: 1.8rem;
-  border-radius: 999px;
-}
-
-.pill.wide {
-  width: 2.4rem;
-  border-radius: 0.2rem;
-}
-
-.stack {
-  display: grid;
-  width: 2.2rem;
-}
-
-.stack i {
-  height: 0.45rem;
-  border-radius: 0.15rem;
 }
 </style>

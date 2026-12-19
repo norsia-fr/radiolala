@@ -19,7 +19,7 @@ describe('AppearanceSchema', () => {
     expect(v.safeParse(AppearanceSchema, font).success).toBe(false)
 
     const size = defaultAppearance()
-    size.shape.player.titleSize = 9
+    size.shape.player.titleSize = 200
     expect(v.safeParse(AppearanceSchema, size).success).toBe(false)
 
     const palette = {
@@ -40,14 +40,20 @@ describe('jetons', () => {
 
   it('traduit la forme en propriétés CSS', () => {
     const shape = defaultShape()
-    shape.player.buttonHeight = 3
+    shape.player.buttonHeight = 60
+    shape.player.titleSize = 40
     shape.list.centered = true
     shape.list.gap = 0
+    shape.list.radius = 12
+    shape.names.letterSpacing = -5
     shape.names.font = 'Rochester'
     const tokens = appearanceTokens(defaultColors(), shape)
     expect(tokens['--button-height']).toBe('3.75rem')
     expect(tokens['--row-align']).toBe('center')
     expect(tokens['--list-gap']).toBe('0rem')
+    expect(tokens['--list-radius']).toBe('0.75rem')
+    expect(tokens['--player-font-size']).toBe('clamp(1.9375rem, 5vw, 2.5rem)')
+    expect(tokens['--letter-spacing']).toBe('-0.05em')
     expect(tokens['--list-font']).toBe("'Rochester', system-ui, sans-serif")
     expect(tokens['--page-fg']).toBe('#e8e8f0')
   })

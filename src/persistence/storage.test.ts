@@ -150,6 +150,54 @@ describe('load / save', () => {
     expect(result.value.styles[0]?.shape.player.titleGap).toBe(15)
   })
 
+  it('apparence v6 : les niveaux deviennent des valeurs, rendu inchangé', () => {
+    const shape = {
+      player: {
+        font: 'Orbitron',
+        titleSize: 5,
+        titleBold: true,
+        rounded: true,
+        gradient: 'none',
+        buttonsAtBottom: false,
+        buttonHeight: 1,
+        titleGap: 15,
+      },
+      list: {
+        rounded: false,
+        gradient: 'none',
+        gap: 3,
+        rowHeight: 3,
+        centered: false,
+        info: 'left',
+        fullWidth: false,
+      },
+      names: {
+        font: 'SourceSans',
+        size: 1,
+        letterSpacing: 2,
+        bold: true,
+        folderBold: true,
+        shadow: false,
+      },
+    }
+    const v6 = {
+      ...defaultAppearance(),
+      shape,
+      styles: [{ id: '7b6aca3d-dfa3-47dd-9f57-820b04c3f339', name: 'Le mien', shape }],
+    }
+    localStorage.setItem(storageKey('appearance'), JSON.stringify({ version: 6, data: v6 }))
+    const result = load(APPEARANCE)
+    expect(result.status).toBe('ok')
+    if (result.status !== 'ok') return
+    const expected = {
+      player: { titleSize: 43, buttonHeight: 40, radius: 16 },
+      list: { gap: 16, rowHeight: 58, radius: 0 },
+      names: { size: 15, letterSpacing: 8 },
+    }
+    expect(result.value.shape).toMatchObject(expected)
+    expect(result.value.styles[0]?.shape).toMatchObject(expected)
+  })
+
   it('applique les migrations dans l’ordre', () => {
     const spec: PersistedSpec<typeof Counter> = {
       key: 'compteur',

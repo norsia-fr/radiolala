@@ -40,7 +40,7 @@ export const HISTORY: PersistedSpec<typeof HistorySchema> = {
 
 export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
   key: 'appearance',
-  version: 6,
+  version: 7,
   schema: AppearanceSchema,
   migrations: {
     // v2 : le dégradé a un sens (oui → vers le bas)
@@ -102,5 +102,40 @@ export const APPEARANCE: PersistedSpec<typeof AppearanceSchema> = {
       }
       return data
     },
+    // v7 : les niveaux deviennent des valeurs (curseurs), mêmes rendus qu'avant
+    6: (data) => {
+      const old = data as { shape?: unknown; styles?: { shape?: unknown }[] }
+      for (const shape of [old.shape, ...(old.styles ?? []).map((style) => style.shape)]) {
+        if (shape) levelsToValues(shape)
+      }
+      return data
+    },
   },
+}
+
+type LevelShape = {
+  player?: Record<string, unknown>
+  list?: Record<string, unknown>
+  names?: Record<string, unknown>
+}
+
+function levelsToValues({ player, list, names }: LevelShape) {
+  const at = (values: number[], level: unknown, base = 1) =>
+    values[Number(level) - base] ?? values[0]
+  if (player) {
+    player.titleSize = at([18, 22, 29, 35, 43], player.titleSize)
+    player.buttonHeight = at([40, 48, 60], player.buttonHeight)
+    player.radius = player.rounded ? 16 : 0
+    delete player.rounded
+  }
+  if (list) {
+    list.rowHeight = at([35, 45, 58], list.rowHeight)
+    list.gap = at([0, 5, 10, 16], list.gap, 0)
+    list.radius = list.rounded ? 8 : 0
+    delete list.rounded
+  }
+  if (names) {
+    names.size = at([15, 17, 18, 21, 24], names.size)
+    names.letterSpacing = at([0, 4, 8, 14], names.letterSpacing, 0)
+  }
 }

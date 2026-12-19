@@ -57,30 +57,31 @@ export function randomShape(current: Shape, random: Random = Math.random): Shape
   const fonts = Object.keys(FONTS) as FontName[]
   const bool = () => random() < 0.5
   const bold = bool()
+  const whole = (min: number, max: number) => Math.round(between(min, max, random))
   return {
     player: {
       font: pickOne(fonts, random),
-      titleSize: pickOne([2, 3, 4], random),
+      titleSize: whole(22, 40),
       titleBold: bool(),
-      rounded: bool(),
+      radius: pickOne([0, 8, 16, 32], random),
       gradient: pickOne(GRADIENTS, random),
       buttonsAtBottom: current.player.buttonsAtBottom,
-      buttonHeight: pickOne([1, 2, 3], random),
+      buttonHeight: whole(40, 64),
       titleGap: pickOne([8, 12, 15, 20], random),
     },
     list: {
-      rounded: bool(),
+      radius: pickOne([0, 4, 8, 14, 60], random),
       gradient: pickOne(GRADIENTS, random),
-      gap: pickOne([0, 1, 2, 3], random),
-      rowHeight: pickOne([1, 2, 3], random),
+      gap: pickOne([0, 2, 5, 10, 16], random),
+      rowHeight: whole(34, 60),
       centered: bool(),
       info: current.list.info,
       fullWidth: current.list.fullWidth,
     },
     names: {
       font: pickOne(fonts, random),
-      size: pickOne([2, 3, 4], random),
-      letterSpacing: pickOne([0, 0, 1, 2], random),
+      size: whole(16, 22),
+      letterSpacing: pickOne([0, 0, 4, 8], random),
       bold,
       folderBold: random() < 0.8 ? bold : !bold,
       shadow: bool(),

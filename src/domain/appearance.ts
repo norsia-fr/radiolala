@@ -22,20 +22,23 @@ const FontSchema = v.picklist(Object.keys(FONTS) as FontName[])
 export const GRADIENTS = ['none', 'down', 'up', 'right', 'left'] as const
 export type Gradient = (typeof GRADIENTS)[number]
 const GradientSchema = v.picklist(GRADIENTS)
-const level = (min: number, max: number) =>
-  v.pipe(v.number(), v.integer(), v.minValue(min), v.maxValue(max))
-
-/** bornes des réglages en niveaux (curseurs) */
-export const LEVELS = {
-  titleSize: { min: 1, max: 5 },
-  buttonHeight: { min: 1, max: 3 },
-  gap: { min: 0, max: 3 },
-  rowHeight: { min: 1, max: 3 },
-  nameSize: { min: 1, max: 5 },
-  letterSpacing: { min: 0, max: 3 },
-  /** en pixels */
-  titleGap: { min: 0, max: 100 },
+/** bornes des curseurs, en pixels (interlettrage : en % de la taille des lettres) */
+export const RANGES = {
+  titleSize: { min: 12, max: 80, unit: 'px' },
+  titleGap: { min: 0, max: 100, unit: 'px' },
+  buttonHeight: { min: 28, max: 120, unit: 'px' },
+  playerRadius: { min: 0, max: 80, unit: 'px' },
+  rowHeight: { min: 24, max: 120, unit: 'px' },
+  gap: { min: 0, max: 40, unit: 'px' },
+  /** au-delà de la demi-hauteur d'une ligne, le navigateur s'arrête au demi-cercle */
+  listRadius: { min: 0, max: 60, unit: 'px' },
+  nameSize: { min: 10, max: 48, unit: 'px' },
+  letterSpacing: { min: -5, max: 40, unit: '%' },
 } as const
+export type RangeName = keyof typeof RANGES
+
+const range = (name: RangeName) =>
+  v.pipe(v.number(), v.integer(), v.minValue(RANGES[name].min), v.maxValue(RANGES[name].max))
 
 /** place du bouton « i » (fiche) dans chaque ligne */
 export const INFO_POSITIONS = ['left', 'right', 'hidden'] as const
@@ -57,20 +60,20 @@ export type UiColors = v.InferOutput<typeof UiColorsSchema>
 export const ShapeSchema = v.strictObject({
   player: v.strictObject({
     font: FontSchema,
-    titleSize: level(LEVELS.titleSize.min, LEVELS.titleSize.max),
+    titleSize: range('titleSize'),
     titleBold: v.boolean(),
-    rounded: v.boolean(),
+    radius: range('playerRadius'),
     gradient: GradientSchema,
     buttonsAtBottom: v.boolean(),
-    buttonHeight: level(LEVELS.buttonHeight.min, LEVELS.buttonHeight.max),
+    buttonHeight: range('buttonHeight'),
     /** espace entre le titre et les boutons Lecture / Arrêt (sauf boutons en bas) */
-    titleGap: level(LEVELS.titleGap.min, LEVELS.titleGap.max),
+    titleGap: range('titleGap'),
   }),
   list: v.strictObject({
-    rounded: v.boolean(),
+    radius: range('listRadius'),
     gradient: GradientSchema,
-    gap: level(LEVELS.gap.min, LEVELS.gap.max),
-    rowHeight: level(LEVELS.rowHeight.min, LEVELS.rowHeight.max),
+    gap: range('gap'),
+    rowHeight: range('rowHeight'),
     centered: v.boolean(),
     info: v.picklist(INFO_POSITIONS),
     /** sur grand écran, player et liste occupent toute la largeur */
@@ -78,8 +81,8 @@ export const ShapeSchema = v.strictObject({
   }),
   names: v.strictObject({
     font: FontSchema,
-    size: level(LEVELS.nameSize.min, LEVELS.nameSize.max),
-    letterSpacing: level(LEVELS.letterSpacing.min, LEVELS.letterSpacing.max),
+    size: range('nameSize'),
+    letterSpacing: range('letterSpacing'),
     /** gras des noms de radios, et des noms de dossiers */
     bold: v.boolean(),
     folderBold: v.boolean(),
@@ -151,26 +154,26 @@ export function defaultShape(): Shape {
   return {
     player: {
       font: 'Orbitron',
-      titleSize: 3,
+      titleSize: 29,
       titleBold: true,
-      rounded: true,
+      radius: 16,
       gradient: 'none',
       buttonsAtBottom: false,
-      buttonHeight: 2,
+      buttonHeight: 48,
       titleGap: 15,
     },
     list: {
-      rounded: true,
+      radius: 8,
       gradient: 'none',
-      gap: 1,
-      rowHeight: 2,
+      gap: 5,
+      rowHeight: 45,
       centered: false,
       info: 'left',
       fullWidth: false,
     },
     names: {
       font: 'SourceSans',
-      size: 3,
+      size: 18,
       letterSpacing: 0,
       bold: true,
       folderBold: true,

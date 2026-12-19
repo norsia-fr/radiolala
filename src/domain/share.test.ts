@@ -23,7 +23,7 @@ function exported(library: Library) {
     radios: appearance.radios,
   })
   appearance.styles.push({ id: crypto.randomUUID(), name: 'Mon style', shape: appearance.shape })
-  appearance.shape.player.titleSize = 4
+  appearance.shape.player.titleSize = 40
   return buildShareFile(appearance, { playlists: library.playlists, ...ALL }, 0)
 }
 
@@ -108,7 +108,7 @@ describe('import', () => {
     const added = target.playlists.at(-1)
     expect(added?.name).toBe(`${source.playlists[0]?.name ?? ''} (2)`)
     expect(added?.id).not.toBe(source.playlists[0]?.id)
-    expect(appearance.shape.player.titleSize).toBe(4)
+    expect(appearance.shape.player.titleSize).toBe(40)
     expect(appearance.shape.player.buttonsAtBottom).toBe(true)
     expect(report).toEqual({
       playlists: 1,

@@ -17,10 +17,13 @@ const props = defineProps<{
 }>()
 defineEmits<{ choose: []; rename: []; remove: [] }>()
 
+/** l'aperçu est environ quatre fois plus petit que la page */
+const mini = (px: number) => `${String(px / 4)}px`
+
 const player = () => ({
   backgroundColor: props.colors.playerBg,
   backgroundImage: gradientImage(props.shape.player.gradient),
-  borderRadius: props.shape.player.rounded ? '0 0 0.35rem 0.35rem' : '0',
+  borderRadius: `0 0 ${mini(props.shape.player.radius)} ${mini(props.shape.player.radius)}`,
 })
 const title = () => ({
   color: props.colors.playerTitle,
@@ -30,7 +33,7 @@ const title = () => ({
 const row = (color: string) => ({
   backgroundColor: color,
   backgroundImage: gradientImage(props.shape.list.gradient),
-  borderRadius: props.shape.list.rounded ? '0.2rem' : '0',
+  borderRadius: mini(props.shape.list.radius),
 })
 </script>
 

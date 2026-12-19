@@ -104,15 +104,32 @@ test('retouches : couleurs, style, boutons en bas, mémorisés', async ({ page }
   expect(stored).toContain('"gradient":"left"')
 })
 
-test('noms : interlettrage, gras des radios et des dossiers', async ({ page }) => {
+test('noms : curseurs (interlettrage, taille, arrondi), gras des radios et des dossiers', async ({
+  page,
+}) => {
   await setup(page)
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Apparence' }).click()
   const section = page.getByRole('region', { name: 'Apparence' })
   await section.locator('summary', { hasText: /^Style$/ }).click()
   await section.locator('summary', { hasText: 'Retoucher le style' }).click()
-  await section.getByRole('group', { name: 'Interlettrage' }).getByTitle('Large').click()
+  await section.getByRole('slider', { name: 'Interlettrage' }).fill('14')
+  await expect(section.getByText('14 %')).toBeVisible()
   await expect.poll(() => rootVar(page, '--letter-spacing')).toBe('0.14em')
+  await section.getByRole('slider', { name: 'Taille', exact: true }).fill('30')
+  await expect.poll(() => rootVar(page, '--list-font-size')).toBe('1.875rem')
+  await section.getByRole('slider', { name: 'Coins arrondis' }).last().fill('60')
+  await expect
+    .poll(() =>
+      page
+        .locator('.library .row')
+        .first()
+        .evaluate((el) => {
+          const { borderTopLeftRadius } = getComputedStyle(el)
+          return parseFloat(borderTopLeftRadius) >= el.getBoundingClientRect().height / 2
+        }),
+    )
+    .toBe(true)
   await section.getByRole('switch', { name: 'Dossiers en gras' }).uncheck()
   await expect.poll(() => rootVar(page, '--folder-weight')).toBe('400')
   await expect.poll(() => rootVar(page, '--list-weight')).toBe('700')
