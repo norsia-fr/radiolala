@@ -1,0 +1,128 @@
+# Aide de Radiolala
+
+## Premiers pas
+
+Radiolala est un lecteur de radios en ligne. Il fonctionne dans le navigateur, sans compte ni publicité, et peut s'installer comme une application.
+
+### Écouter une radio
+
+- Touchez une radio de la liste pour l'écouter. Touchez-la à nouveau pour l'arrêter.
+- Les boutons **Lecture** et **Arrêt** du player font de même pour la radio en cours.
+- Le nom de la radio en cours s'affiche dans le player. Un clic sur ce nom la montre dans la liste (son dossier s'ouvre si besoin).
+- Les commandes du casque ou de l'écran verrouillé (lecture, arrêt, radio précédente ou suivante) fonctionnent aussi.
+
+### Le player
+
+- **Volume** (icône haut-parleur) : le curseur s'ouvre sous le player. Le **cadenas** mémorise le volume pour la radio en cours : elle retrouvera ce volume à chaque écoute. Un nouveau clic sur le cadenas l'oublie.
+- **Arrêt programmé** (icône sablier) : choisissez une durée, ou une durée toute prête, puis un **fondu de fin** (le son baisse doucement avant l'arrêt), et touchez **Démarrer**. Le décompte s'affiche en haut du player ; un clic dessus rouvre les réglages. Les deux listes de durées se modifient avec le crayon.
+- Pendant le fondu de fin, le player affiche « Arrêt… » : un clic dessus coupe tout de suite.
+- **Historique** (icône horloge) : voir plus bas.
+
+### Installer l'application
+
+- Quand le navigateur le permet, un bouton **Installer l'application** apparaît en bas du panneau Options. Radiolala s'ouvre alors depuis l'écran d'accueil ou le bureau, en plein écran.
+- Sur iPhone et iPad, dans Safari : bouton **Partager**, puis **Sur l'écran d'accueil**.
+- Pour jouer avec le pouce sur un téléphone : Options → Apparence → Style → Retoucher le style → **Boutons Lecture et Arrêt en bas de l'écran**.
+
+## Vos radios
+
+Les réglages se trouvent dans le panneau **Options** (icône en haut à gauche), rangés en onglets. Le panneau s'ouvre aussi en glissant le doigt depuis le bord gauche de l'écran ; l'historique, depuis le bord droit.
+
+### Ajouter des radios
+
+- Options → **Ajouter** : la radio va dans la playlist affichée.
+- **Rechercher une radio** interroge Radio-Browser, un annuaire libre de radios du monde entier. Les **filtres** affinent par pays, langue ou genre. Le bouton d'écoute de chaque résultat permet de l'essayer avant de l'ajouter avec **+**.
+- **Radio (saisie manuelle)** : pour une radio absente de l'annuaire, si vous connaissez l'adresse de son flux.
+- **Dossier** : pour ranger plusieurs radios ensemble. Un dossier se déplie d'un clic.
+
+### Fiches des radios et des dossiers
+
+- Le **i** d'une ligne ouvre sa fiche : genres, pays, langues, format, liens vers le site et le flux, volume mémorisé.
+- **Modifier** : nom, adresses, description, genres, couleurs, dossier ou playlist.
+- **Supprimer** : une confirmation est demandée. Un dossier peut être supprimé seul (ses radios restent) ou avec ses radios.
+
+### Mettre en ordre
+
+- Options → **Ordre** → **Trier** par nom, pays, langue ou genre (les dossiers restent en tête).
+- **Réorganiser la liste** : saisissez une radio par sa poignée et glissez-la. Au doigt, gardez le doigt appuyé un court instant avant de glisser. Déposée sur un dossier, la radio y entre. **Terminer** referme ce mode.
+- Au clavier, en mode réorganisation : les flèches haut et bas déplacent la ligne choisie, Échap annule un glissement en cours.
+
+### Playlists
+
+- Options → **Playlists** : **Afficher** une playlist, la **Renommer**, la **Dupliquer** (une vraie copie, indépendante), l'**Ajouter à la courante** (sans doublons), la **Supprimer**.
+- **Nouvelle playlist vide**, ou **Recharger la liste initiale** pour retrouver la sélection de départ dans une nouvelle playlist.
+
+### Historique
+
+- L'icône horloge, en haut à droite du player, ouvre les radios écoutées, avec le temps passé sur chacune et le total.
+- On peut y réécouter une radio, l'ajouter à la playlist affichée, ou la retirer de l'historique (deux clics, pour éviter les fausses manœuvres).
+- **Enregistrer l'historique** se coupe à tout moment ; **Vider** l'efface.
+
+## Apparence
+
+Options → **Apparence** réunit deux réglages indépendants : les **couleurs** et le **style**. Changer l'un ne touche jamais à l'autre, et chaque carte montre son aperçu avec l'autre réglage actuel.
+
+### Couleurs
+
+- Une palette contient **toutes** les couleurs : celles de l'interface et cinq couleurs pour les radios. Un clic l'applique ; la palette en cours est signalée.
+- **Au hasard** tire une palette harmonieuse.
+- **Ordre des couleurs des radios** : dans l'ordre, dans l'ordre inverse, ou au hasard (deux radios voisines n'ont jamais la même couleur). **Mélanger à nouveau** refait un tirage.
+- **Créer des couleurs** : choisissez une couleur principale, une **harmonie** (camaïeu, voisines, opposées, trio) et une **ambiance** sombre ou claire. La page change en direct.
+- **Retoucher les couleurs** : chaque couleur de l'interface et les cinq couleurs des radios. Si un texte devient difficile à lire, un avertissement **Peu lisible** l'indique. On y trouve aussi **Même couleur pour toutes** et **Noms en couleur automatique**.
+- Clair ou sombre : c'est la couleur du fond de la page qui décide, pas le réglage de l'appareil.
+
+### Style
+
+- Le style règle la forme : polices, tailles, arrondis, dégradés, espacements, ombre des noms. Six styles sont fournis, plus **Au hasard**.
+- **Retoucher le style** détaille chaque réglage pour le player, la liste et les noms des radios.
+
+### Enregistrer et annuler
+
+- **Enregistrer ces couleurs** et **Enregistrer ce style** ajoutent vos créations aux cartes (50 de chaque au plus). Le bouton n'apparaît que si la combinaison actuelle n'existe pas déjà. Vos cartes se renomment et se suppriment.
+- Les flèches **Annuler** et **Rétablir**, en haut du panneau Options, défont et refont tout ce que vous changez dans ce panneau (jusqu'à 50 étapes). Au clavier : Ctrl+Z, et Ctrl+Maj+Z ou Ctrl+Y.
+
+## Vos données
+
+### Où sont-elles ?
+
+- Tout reste **sur votre appareil**, dans le navigateur : playlists, apparence, historique et réglages. Il n'y a ni compte ni serveur Radiolala.
+- Radio-Browser n'est contacté que pour la recherche, et quand vous écoutez un résultat (l'annuaire compte les écoutes pour classer les radios populaires).
+- Effacer les données du site dans le navigateur efface donc aussi vos playlists : pensez à les exporter.
+
+### Exporter, importer, changer d'appareil
+
+- Options → **Données** → **Exporter** : choisissez les playlists et l'apparence à emporter, puis **Enregistrer le fichier**. Sur un téléphone, **Partager…** l'envoie directement (messagerie, mail, stockage en ligne).
+- **Importer** : choisissez le fichier, ou déposez-le dans le cadre. Un aperçu montre son contenu ; décochez ce que vous ne voulez pas, puis **Importer**. Les playlists s'ajoutent aux vôtres sans rien remplacer.
+- Pour passer sur un autre appareil : exportez sur l'ancien, importez sur le nouveau.
+- Seuls les fichiers de Radiolala 3 sont acceptés.
+
+### Nettoyer
+
+- Options → Données → **Nettoyer** : vider la playlist affichée, revenir à la liste initiale (tous deux annulables), ou **Tout effacer** (sans retour).
+- **Vider le cache de l'application** : en secours, si l'application installée se comporte bizarrement après une mise à jour. Vos données sont gardées.
+
+## Questions fréquentes
+
+### Une radio ne démarre pas
+
+- La radio peut être momentanément hors ligne, ou avoir changé d'adresse de flux. Si elle vient de Radio-Browser, cherchez-la à nouveau.
+- Une coupure réseau en cours d'écoute est rattrapée : Radiolala se reconnecte tout seul.
+- Certaines radios n'ont qu'un flux non sécurisé (http). Le navigateur peut alors le refuser : le player propose **Ouvrir le flux dans un nouvel onglet**.
+
+### Le son se coupe quand l'écran s'éteint
+
+Sur certains téléphones, le système met en veille les applications web au bout d'un moment. C'est une limite des navigateurs ; une application mobile est envisagée pour la lever.
+
+### Où sont mes playlists de la version 2 ?
+
+La version 3 est une réécriture complète, avec un nouveau format de données : les playlists, réglages et fichiers de partage de la version 2 ne sont pas repris.
+
+### Raccourcis clavier
+
+- **Échap** ferme la fenêtre ou le panneau ouvert.
+- **Ctrl+Z** / **Ctrl+Maj+Z** dans le panneau Options : annuler, rétablir.
+- **Flèches gauche et droite** sur les onglets des Options ; **flèches haut et bas** pour déplacer une ligne en mode réorganisation.
+
+### Une nouvelle version est disponible
+
+Un point apparaît sur l'icône Options, et le bas du panneau propose **Mettre à jour l'application**. La mise à jour ne se fait jamais toute seule, pour ne pas couper l'écoute. Les nouveautés s'affichent au lancement suivant ; toutes les versions sont décrites en cliquant sur le numéro de version, en bas du panneau.

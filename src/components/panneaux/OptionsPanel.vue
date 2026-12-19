@@ -5,6 +5,7 @@ import changelog from '@/assets/nouveautes.md?raw'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import AppIcon, { type IconName } from '@/components/ui/AppIcon.vue'
 import ChangelogDialog from '@/components/ui/ChangelogDialog.vue'
+import HelpDialog from '@/components/ui/HelpDialog.vue'
 import { parseChangelog } from '@/domain/changelog'
 import { useAppStore } from '@/stores/app'
 import { useEditsStore } from '@/stores/edits'
@@ -22,7 +23,7 @@ const { panel, optionsTab } = storeToRefs(ui)
 const { canReorder } = storeToRefs(useLibraryStore())
 const app = useAppStore()
 const { needRefresh, installMode } = storeToRefs(app)
-const shown = ref<'changelog' | 'ios' | null>(null)
+const shown = ref<'help' | 'changelog' | 'ios' | null>(null)
 const releases = computed(() => (shown.value === 'changelog' ? parseChangelog(changelog) : []))
 
 function install() {
@@ -138,14 +139,17 @@ async function onTabKey(event: KeyboardEvent) {
 
     <template #footer>
       <div class="app-info">
-        <button
-          type="button"
-          class="link-button"
-          title="Toutes les nouveautés"
-          @click="shown = 'changelog'"
-        >
-          Radiolala {{ app.version }}
-        </button>
+        <span class="about">
+          <button type="button" class="link-button" @click="shown = 'help'">Aide</button>
+          <button
+            type="button"
+            class="link-button"
+            title="Toutes les nouveautés"
+            @click="shown = 'changelog'"
+          >
+            Radiolala {{ app.version }}
+          </button>
+        </span>
         <button v-if="needRefresh" type="button" class="text-button primary" @click="app.update()">
           Mettre à jour l’application
         </button>
@@ -153,6 +157,7 @@ async function onTabKey(event: KeyboardEvent) {
           Installer l’application
         </button>
       </div>
+      <HelpDialog v-if="shown === 'help'" @close="shown = null" />
       <ChangelogDialog
         v-if="shown === 'changelog'"
         title="Nouveautés"
@@ -210,6 +215,11 @@ async function onTabKey(event: KeyboardEvent) {
     background: color-mix(in oklch, currentColor 10%, transparent);
     opacity: 1;
   }
+}
+
+.about {
+  display: flex;
+  gap: 1rem;
 }
 
 .link-button {

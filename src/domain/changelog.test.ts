@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import changelog from '@/assets/nouveautes.md?raw'
-import { compareVersions, parseChangelog, parseInline, releasesSince } from './changelog'
+import { compareVersions, parseChangelog, releasesSince } from './changelog'
+import { parseInline, parseSections } from './markdown'
 
 describe('changelog', () => {
   it('lit gras et code, sans rien interpréter d’autre', () => {
@@ -16,12 +17,29 @@ describe('changelog', () => {
     const releases = parseChangelog(changelog)
     expect(releases[0]?.version).toBe('3.0.0')
     expect(releases[0]?.title).toMatch(/^Version 3\.0\.0 — /)
-    expect(releases.every((r) => r.entries.length > 0)).toBe(true)
-    expect(releases.at(-1)?.entries).toEqual([
+    expect(releases.every((r) => r.blocks.length > 0)).toBe(true)
+    expect(releases.at(-1)?.blocks).toEqual([
       { kind: 'text', parts: [{ text: 'Première sortie publique.' }] },
     ])
-    expect(releases.flatMap((r) => r.entries).some((e) => e.kind === 'sub')).toBe(true)
+    expect(releases.flatMap((r) => r.blocks).some((e) => e.kind === 'sub')).toBe(true)
     expect(releases.map((r) => r.version)).toContain('1.9')
+  })
+
+  it('sections, intertitres, puces et paragraphes', () => {
+    expect(
+      parseSections('# Titre\nignoré\n## A\n### Sous\n- un\n  - deux\nTexte\n## B', 2),
+    ).toEqual([
+      {
+        title: 'A',
+        blocks: [
+          { kind: 'heading', text: 'Sous' },
+          { kind: 'item', parts: [{ text: 'un' }] },
+          { kind: 'sub', parts: [{ text: 'deux' }] },
+          { kind: 'text', parts: [{ text: 'Texte' }] },
+        ],
+      },
+      { title: 'B', blocks: [] },
+    ])
   })
 
   it('compare les versions', () => {
@@ -38,5 +56,20 @@ describe('changelog', () => {
       '2.0.1',
     ])
     expect(releasesSince(releases, '3.0.0', '3.0.0-dev')).toEqual([])
+  })
+})
+
+describe('aide', () => {
+  it('cinq rubriques, toutes remplies', async () => {
+    const help = (await import('@/assets/aide.md?raw')).default
+    const sections = parseSections(help, 2)
+    expect(sections.map((s) => s.title)).toEqual([
+      'Premiers pas',
+      'Vos radios',
+      'Apparence',
+      'Vos données',
+      'Questions fréquentes',
+    ])
+    expect(sections.every((s) => s.blocks.length > 2)).toBe(true)
   })
 })
