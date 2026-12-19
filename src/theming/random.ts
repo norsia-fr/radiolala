@@ -67,6 +67,7 @@ export function randomShape(current: Shape, random: Random = Math.random): Shape
       gradient: pickOne(GRADIENTS, random),
       buttonsAtBottom: current.player.buttonsAtBottom,
       buttonHeight: whole(40, 64),
+      titleGapAbove: pickOne([4, 8, 12], random),
       titleGap: pickOne([8, 12, 15, 20], random),
     },
     list: {

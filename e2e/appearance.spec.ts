@@ -116,6 +116,14 @@ test('noms : curseurs (interlettrage, taille, arrondi), gras des radios et des d
   await section.getByRole('slider', { name: 'Interlettrage' }).fill('14')
   await expect(section.getByText('14 %')).toBeVisible()
   await expect.poll(() => rootVar(page, '--letter-spacing')).toBe('0.14em')
+  await expect
+    .poll(() =>
+      page
+        .locator('.row-main')
+        .first()
+        .evaluate((el) => getComputedStyle(el).letterSpacing),
+    )
+    .not.toBe('normal')
   await section.getByRole('slider', { name: 'Taille', exact: true }).fill('30')
   await expect.poll(() => rootVar(page, '--list-font-size')).toBe('1.875rem')
   await section.getByRole('slider', { name: 'Coins arrondis' }).last().fill('60')
@@ -151,6 +159,15 @@ test('player : espace sous le titre, sans objet avec les boutons en bas', async 
       return Math.round((buttons?.top ?? 0) - (title?.bottom ?? 0))
     })
   await expect.poll(distance).toBe(15)
+  const above = () =>
+    page.evaluate(() => {
+      const top = document.querySelector('.player .top')?.getBoundingClientRect()
+      const title = document.querySelector('.player .title')?.getBoundingClientRect()
+      return Math.round((title?.top ?? 0) - (top?.bottom ?? 0))
+    })
+  await expect.poll(above).toBe(8)
+  await section.getByRole('slider', { name: 'Espace au-dessus du titre' }).fill('30')
+  await expect.poll(above).toBe(30)
   await gap.fill('40')
   await expect(section.getByText('40 px')).toBeVisible()
   await expect.poll(distance).toBe(40)

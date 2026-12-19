@@ -440,7 +440,8 @@ function onPlay() {
 }
 
 .title {
-  margin: 0;
+  /* --title-gap-above et --title-gap remplacent l'espacement normal de la grille */
+  margin: calc(var(--title-gap-above) - 0.5rem) 0 0;
   overflow-wrap: anywhere;
   text-align: center;
   color: var(--player-title);
@@ -450,7 +451,6 @@ function onPlay() {
   line-height: 1.2;
 }
 
-/* --title-gap remplace l'espacement normal de la grille */
 .title.above-buttons {
   margin-bottom: calc(var(--title-gap) - 0.5rem);
 }

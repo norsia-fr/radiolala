@@ -89,6 +89,11 @@ const swatch = (color: string, gradient: Gradient) => ({
           v-bind="RANGES.buttonHeight"
         />
         <RangeSetting
+          v-model="shape.player.titleGapAbove"
+          label="Espace au-dessus du titre"
+          v-bind="RANGES.titleGapAbove"
+        />
+        <RangeSetting
           v-if="!shape.player.buttonsAtBottom"
           v-model="shape.player.titleGap"
           label="Espace sous le titre"

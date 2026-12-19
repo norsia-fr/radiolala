@@ -25,6 +25,7 @@ const GradientSchema = v.picklist(GRADIENTS)
 /** bornes des curseurs, en pixels (interlettrage : en % de la taille des lettres) */
 export const RANGES = {
   titleSize: { min: 12, max: 80, unit: 'px' },
+  titleGapAbove: { min: 0, max: 100, unit: 'px' },
   titleGap: { min: 0, max: 100, unit: 'px' },
   buttonHeight: { min: 28, max: 120, unit: 'px' },
   playerRadius: { min: 0, max: 80, unit: 'px' },
@@ -66,6 +67,8 @@ export const ShapeSchema = v.strictObject({
     gradient: GradientSchema,
     buttonsAtBottom: v.boolean(),
     buttonHeight: range('buttonHeight'),
+    /** espace entre les icônes du haut et le titre */
+    titleGapAbove: range('titleGapAbove'),
     /** espace entre le titre et les boutons Lecture / Arrêt (sauf boutons en bas) */
     titleGap: range('titleGap'),
   }),
@@ -160,6 +163,7 @@ export function defaultShape(): Shape {
       gradient: 'none',
       buttonsAtBottom: false,
       buttonHeight: 48,
+      titleGapAbove: 8,
       titleGap: 15,
     },
     list: {

@@ -190,7 +190,7 @@ describe('load / save', () => {
     expect(result.status).toBe('ok')
     if (result.status !== 'ok') return
     const expected = {
-      player: { titleSize: 43, buttonHeight: 40, radius: 16 },
+      player: { titleSize: 43, buttonHeight: 40, radius: 16, titleGapAbove: 8 },
       list: { gap: 16, rowHeight: 58, radius: 0 },
       names: { size: 15, letterSpacing: 8 },
     }

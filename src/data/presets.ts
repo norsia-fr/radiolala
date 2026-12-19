@@ -151,6 +151,7 @@ export const BUILTIN_STYLES: BuiltinStyle[] = [
         gradient: 'none',
         buttonsAtBottom: false,
         buttonHeight: 48,
+        titleGapAbove: 8,
         titleGap: 15,
       },
       list: {
@@ -184,6 +185,7 @@ export const BUILTIN_STYLES: BuiltinStyle[] = [
         gradient: 'none',
         buttonsAtBottom: false,
         buttonHeight: 48,
+        titleGapAbove: 8,
         titleGap: 15,
       },
       list: {
@@ -217,6 +219,7 @@ export const BUILTIN_STYLES: BuiltinStyle[] = [
         gradient: 'down',
         buttonsAtBottom: false,
         buttonHeight: 48,
+        titleGapAbove: 8,
         titleGap: 15,
       },
       list: {
@@ -250,6 +253,7 @@ export const BUILTIN_STYLES: BuiltinStyle[] = [
         gradient: 'down',
         buttonsAtBottom: false,
         buttonHeight: 48,
+        titleGapAbove: 8,
         titleGap: 15,
       },
       list: {
@@ -283,6 +287,7 @@ export const BUILTIN_STYLES: BuiltinStyle[] = [
         gradient: 'down',
         buttonsAtBottom: false,
         buttonHeight: 60,
+        titleGapAbove: 8,
         titleGap: 15,
       },
       list: {
@@ -316,6 +321,7 @@ export const BUILTIN_STYLES: BuiltinStyle[] = [
         gradient: 'none',
         buttonsAtBottom: false,
         buttonHeight: 48,
+        titleGapAbove: 8,
         titleGap: 15,
       },
       list: {
