@@ -71,7 +71,7 @@ async function drag(page: Page, source: Locator, target: Locator, ratio: number)
   await page.mouse.up()
 }
 
-async function openOptions(page: Page, tab: 'Ajouter' | 'Playlists' | 'Ordre') {
+async function openOptions(page: Page, tab: 'Ajouter' | 'Playlists') {
   const panel = page.getByRole('complementary', { name: 'Options' })
   if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Options' }).click()
   await panel.getByRole('tab', { name: tab }).click()
@@ -79,7 +79,7 @@ async function openOptions(page: Page, tab: 'Ajouter' | 'Playlists' | 'Ordre') {
 }
 
 async function reorganize(page: Page) {
-  await openOptions(page, 'Ordre')
+  await openOptions(page, 'Playlists')
   await page.getByRole('button', { name: 'Réorganiser la liste' }).click()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('complementary', { name: 'Options' })).toBeHidden()
@@ -218,13 +218,6 @@ test('supprimer un dossier en gardant ses radios', async ({ page }) => {
     .click()
   expect(await order(page)).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta'])
   await expect(page.getByText('Dossier « Dossier » supprimé.')).toBeVisible()
-})
-
-test('trier par nom', async ({ page }) => {
-  await setup(page)
-  await openOptions(page, 'Ordre')
-  await page.getByRole('button', { name: 'Par nom' }).click()
-  expect(await order(page)).toEqual(['Dossier', 'Alpha', 'Charlie', 'Delta'])
 })
 
 test('playlists : renommer et créer sur place, recharger la liste initiale', async ({ page }) => {

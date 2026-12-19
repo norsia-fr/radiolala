@@ -16,12 +16,28 @@ import { mergePlaylist, radioCount, removePlaylist } from '@/domain/libraryOps'
 import { useDialogsStore } from '@/stores/dialogs'
 import { useLibraryStore } from '@/stores/library'
 import { useNoticesStore } from '@/stores/notices'
+import { useSettingsStore } from '@/stores/settings'
 import { useUiStore } from '@/stores/ui'
 
 const { library, activePlaylist } = storeToRefs(useLibraryStore())
 const dialogs = useDialogsStore()
 const notices = useNoticesStore()
 const ui = useUiStore()
+const { reorganizing, shownPlaylist } = storeToRefs(ui)
+const { settings } = storeToRefs(useSettingsStore())
+
+/** plusieurs éléments, ou un dossier de plusieurs radios : il y a quelque chose à ordonner */
+const canReorder = computed(
+  () =>
+    !settings.value.listHidden &&
+    (shownPlaylist.value.items.length > 1 ||
+      shownPlaylist.value.items.some((item) => item.kind === 'folder' && item.radios.length > 1)),
+)
+
+function reorganize() {
+  reorganizing.value = !reorganizing.value
+  if (reorganizing.value) ui.closePanelIfCovering()
+}
 
 const plural = (n: number, word: string) => `${String(n)} ${word}${n > 1 ? 's' : ''}`
 
@@ -113,14 +129,22 @@ function reloadInitial() {
 
 <template>
   <section class="playlists-section" aria-label="Playlists">
-    <button
-      v-if="canAdd && canReload"
-      type="button"
-      class="text-button reload"
-      @click="reloadInitial"
-    >
-      Recharger la liste initiale
-    </button>
+    <div v-if="canReorder || (canAdd && canReload)" class="top-actions">
+      <button
+        v-if="canReorder"
+        type="button"
+        class="text-button"
+        :class="{ primary: reorganizing }"
+        :aria-pressed="reorganizing"
+        @click="reorganize"
+      >
+        <AppIcon :name="reorganizing ? 'close' : 'move'" />
+        {{ reorganizing ? 'Terminer la réorganisation' : 'Réorganiser la liste' }}
+      </button>
+      <button v-if="canAdd && canReload" type="button" class="text-button" @click="reloadInitial">
+        Recharger la liste initiale
+      </button>
+    </div>
     <ul class="playlists">
       <li
         v-for="playlist in library.playlists"
@@ -279,7 +303,10 @@ function reloadInitial() {
   opacity: 0.7;
 }
 
-.reload {
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin-bottom: 0.75rem;
 }
 

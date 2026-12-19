@@ -1,6 +1,6 @@
 // Opérations sur la bibliothèque. Elles modifient les objets en place (ce sont les données
 // réactives des stores) et ne touchent qu'aux données : rien ici ne dépend de Vue.
-import { collator, countryName, languageName } from '@/utils/names'
+import { collator } from '@/utils/names'
 import { cloneData, newId, type Id } from './common'
 import {
   radiosOf,
@@ -136,39 +136,6 @@ export function shiftItem(library: Library, id: Id, offset: -1 | 1): boolean {
   list.splice(index, 1)
   list.splice(target, 0, item)
   return true
-}
-
-export type SortKey = 'name' | 'country' | 'language' | 'genre'
-
-const sortValue: Record<SortKey, (radio: Radio) => string> = {
-  name: (radio) => radio.name,
-  country: (radio) => (radio.country ? countryName(radio.country) : ''),
-  language: (radio) => (radio.languages[0] ? languageName(radio.languages[0]) : ''),
-  genre: (radio) => radio.tags[0] ?? '',
-}
-
-function compareRadios(key: SortKey) {
-  return (a: Radio, b: Radio) => {
-    const va = sortValue[key](a)
-    const vb = sortValue[key](b)
-    if (va !== vb) {
-      if (va === '') return 1
-      if (vb === '') return -1
-      const byKey = collator.compare(va, vb)
-      if (byKey !== 0) return byKey
-    }
-    return collator.compare(a.name, b.name)
-  }
-}
-
-/** tri : les dossiers d'abord (par nom), puis les radios ; les radios d'un dossier y sont triées */
-export function sortPlaylist(playlist: Playlist, key: SortKey): void {
-  const compare = compareRadios(key)
-  const folders = playlist.items.filter((item): item is Folder => item.kind === 'folder')
-  const radios = playlist.items.filter((item): item is Radio => item.kind === 'radio')
-  folders.sort((a, b) => collator.compare(a.name, b.name))
-  for (const folder of folders) folder.radios.sort(compare)
-  playlist.items.splice(0, playlist.items.length, ...folders, ...radios.sort(compare))
 }
 
 export function removePlaylist(library: Library, id: Id): boolean {

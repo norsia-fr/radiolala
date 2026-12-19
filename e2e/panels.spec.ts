@@ -90,7 +90,7 @@ test('panneaux : ouverture, un seul à la fois, Échap, retour du focus', async 
   expect(errors).toEqual([])
 })
 
-test('rien au-dessus de la liste ; rubrique Ordre seulement si utile', async ({ page }) => {
+test('rien au-dessus de la liste ; « Réorganiser » seulement si utile', async ({ page }) => {
   await setup(page, ['Seule'])
   await expect(page.locator('.library > :first-child')).toHaveJSProperty('tagName', 'UL')
   await page.getByRole('button', { name: 'Options' }).click()
@@ -100,6 +100,8 @@ test('rien au-dessus de la liste ; rubrique Ordre seulement si utile', async ({ 
     'Apparence',
     'Données',
   ])
+  await options(page).getByRole('tab', { name: 'Playlists' }).click()
+  await expect(options(page).getByRole('button', { name: 'Réorganiser la liste' })).toHaveCount(0)
 })
 
 test('playlist vide : le bouton mène à la rubrique Ajouter', async ({ page }) => {
@@ -114,7 +116,7 @@ test('playlist vide : le bouton mène à la rubrique Ajouter', async ({ page }) 
 test('réorganisation : barre du bas et « Terminer »', async ({ page }) => {
   await setup(page)
   await page.getByRole('button', { name: 'Options' }).click()
-  await options(page).getByRole('tab', { name: 'Ordre' }).click()
+  await options(page).getByRole('tab', { name: 'Playlists' }).click()
   await options(page).getByRole('button', { name: 'Réorganiser la liste' }).click()
   const bar = page.getByRole('region', { name: 'Réorganisation' })
   await expect(bar).toBeVisible()

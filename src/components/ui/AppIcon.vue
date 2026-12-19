@@ -21,7 +21,6 @@ export type IconName =
   | 'grip'
   | 'chevron'
   | 'folder-plus'
-  | 'sort'
   | 'move'
   | 'edit'
   | 'trash'
@@ -78,7 +77,6 @@ const ICONS: Record<IconName, Shape[]> = {
     },
     { d: 'M12 11v6M9 14h6' },
   ],
-  sort: [{ d: 'M7 4v16M3.5 16.5L7 20l3.5-3.5M14 6h7M14 12h5M14 18h3' }],
   move: [{ d: 'M8 7l4-4 4 4M8 17l4 4 4-4M12 3v18' }],
   edit: [{ d: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4' }],
   trash: [{ d: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3' }],

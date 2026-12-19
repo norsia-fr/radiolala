@@ -43,8 +43,7 @@ Les réglages se trouvent dans le panneau **Options** (icône en haut à gauche)
 
 ### Mettre en ordre
 
-- Options → **Ordre** → **Trier** par nom, pays, langue ou genre (les dossiers restent en tête).
-- **Réorganiser la liste** : saisissez une radio par sa poignée et glissez-la. Au doigt, gardez le doigt appuyé un court instant avant de glisser. Déposée sur un dossier, la radio y entre. **Terminer** referme ce mode.
+- Options → Playlists → **Réorganiser la liste** : saisissez une radio par sa poignée et glissez-la. Au doigt, gardez le doigt appuyé un court instant avant de glisser. Déposée sur un dossier, la radio y entre. **Terminer** referme ce mode.
 - Au clavier, en mode réorganisation : les flèches haut et bas déplacent la ligne choisie, Échap annule un glissement en cours.
 
 ### Playlists

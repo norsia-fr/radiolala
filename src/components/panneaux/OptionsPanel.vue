@@ -9,18 +9,15 @@ import HelpDialog from '@/components/ui/HelpDialog.vue'
 import { parseChangelog } from '@/domain/changelog'
 import { useAppStore } from '@/stores/app'
 import { useEditsStore } from '@/stores/edits'
-import { useLibraryStore } from '@/stores/library'
 import { useUiStore, type OptionsTab } from '@/stores/ui'
 import AddSection from './AddSection.vue'
 import AppearanceSection from './AppearanceSection.vue'
 import DataSection from './DataSection.vue'
-import OrderSection from './OrderSection.vue'
 import PlaylistsSection from './PlaylistsSection.vue'
 import SidePanel from './SidePanel.vue'
 
 const ui = useUiStore()
 const { panel, optionsTab } = storeToRefs(ui)
-const { canReorder } = storeToRefs(useLibraryStore())
 const app = useAppStore()
 const { needRefresh, installMode } = storeToRefs(app)
 const shown = ref<'help' | 'changelog' | 'ios' | null>(null)
@@ -50,26 +47,22 @@ function onKey(event: KeyboardEvent) {
   event.preventDefault()
 }
 
-const TABS: { key: OptionsTab; label: string; icon: IconName }[] = [
+const tabs: { key: OptionsTab; label: string; icon: IconName }[] = [
   { key: 'add', label: 'Ajouter', icon: 'plus' },
   { key: 'playlists', label: 'Playlists', icon: 'list' },
-  { key: 'order', label: 'Ordre', icon: 'sort' },
   { key: 'appearance', label: 'Apparence', icon: 'brush' },
   { key: 'data', label: 'Données', icon: 'data' },
 ]
 
-const tabs = computed(() => TABS.filter((tab) => tab.key !== 'order' || canReorder.value))
-const active = computed(() =>
-  tabs.value.some((tab) => tab.key === optionsTab.value) ? optionsTab.value : 'add',
-)
+const active = optionsTab
 
 async function onTabKey(event: KeyboardEvent) {
   const keys: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 }
   const offset = keys[event.key]
   if (offset === undefined) return
   event.preventDefault()
-  const index = tabs.value.findIndex((tab) => tab.key === active.value)
-  const next = tabs.value[(index + offset + tabs.value.length) % tabs.value.length]
+  const index = tabs.findIndex((tab) => tab.key === active.value)
+  const next = tabs[(index + offset + tabs.length) % tabs.length]
   if (!next) return
   optionsTab.value = next.key
   await nextTick()
@@ -132,7 +125,6 @@ async function onTabKey(event: KeyboardEvent) {
     <div id="options-tabpanel" role="tabpanel" :aria-labelledby="`options-tab-${active}`">
       <AddSection v-if="active === 'add'" />
       <PlaylistsSection v-else-if="active === 'playlists'" />
-      <OrderSection v-else-if="active === 'order'" />
       <AppearanceSection v-else-if="active === 'appearance'" />
       <DataSection v-else />
     </div>

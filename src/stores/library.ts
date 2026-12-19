@@ -16,13 +16,6 @@ export const useLibraryStore = defineStore('library', () => {
     return active
   })
 
-  /** plusieurs éléments, ou un dossier de plusieurs radios : il y a quelque chose à ordonner */
-  const canReorder = computed(
-    () =>
-      activePlaylist.value.items.length > 1 ||
-      activePlaylist.value.items.some((item) => item.kind === 'folder' && item.radios.length > 1),
-  )
-
   function find(radioId: Id) {
     return findRadio(library.value, radioId)
   }
@@ -45,5 +38,5 @@ export const useLibraryStore = defineStore('library', () => {
     )
   }
 
-  return { library, activePlaylist, canReorder, find, findByStreamUrl, inActivePlaylist }
+  return { library, activePlaylist, find, findByStreamUrl, inActivePlaylist }
 })

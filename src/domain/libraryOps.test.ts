@@ -19,7 +19,6 @@ import {
   removeItem,
   removePlaylist,
   shiftItem,
-  sortPlaylist,
 } from './libraryOps'
 
 const data = (name: string, extra: Partial<RadioData> = {}): RadioData => ({
@@ -136,43 +135,6 @@ describe('moveItem', () => {
     shiftItem(library, a.id, 1)
     shiftItem(library, c.id, -1)
     expect(names(playlist)).toEqual(['Dossier[C,B]', 'A', 'D'])
-  })
-})
-
-describe('sortPlaylist', () => {
-  it('trie par nom, dossiers d’abord, en ignorant accents et casse', () => {
-    const playlist = createPlaylist('Tri')
-    addRadio(playlist, data('zébre'))
-    addRadio(playlist, data('Éclair'))
-    const f2 = addFolder(playlist, { name: 'Jazz', color: '#000000' })
-    addRadio(playlist, data('ours'), f2.id)
-    addRadio(playlist, data('Abeille'), f2.id)
-    addFolder(playlist, { name: 'Blues', color: '#000000' })
-    addRadio(playlist, data('avion'))
-    sortPlaylist(playlist, 'name')
-    expect(names(playlist)).toEqual(['Blues[]', 'Jazz[Abeille,ours]', 'avion', 'Éclair', 'zébre'])
-  })
-
-  it('trie par pays et par langue en français, les inconnus à la fin', () => {
-    const playlist = createPlaylist('Tri')
-    addRadio(playlist, data('Sans pays'))
-    addRadio(playlist, data('Allemande', { country: 'DE', languages: ['de'] }))
-    addRadio(playlist, data('Espagnole', { country: 'ES', languages: ['es'] }))
-    addRadio(playlist, data('Française', { country: 'FR', languages: ['fr'] }))
-    sortPlaylist(playlist, 'country')
-    expect(names(playlist)).toEqual(['Allemande', 'Espagnole', 'Française', 'Sans pays'])
-    sortPlaylist(playlist, 'language')
-    // allemand, espagnol, français
-    expect(names(playlist)).toEqual(['Allemande', 'Espagnole', 'Française', 'Sans pays'])
-  })
-
-  it('trie par genre', () => {
-    const playlist = createPlaylist('Tri')
-    addRadio(playlist, data('R1', { tags: ['rock'] }))
-    addRadio(playlist, data('R2', { tags: ['jazz', 'soul'] }))
-    addRadio(playlist, data('R3'))
-    sortPlaylist(playlist, 'genre')
-    expect(names(playlist)).toEqual(['R2', 'R1', 'R3'])
   })
 })
 
