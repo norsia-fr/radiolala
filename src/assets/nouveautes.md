@@ -1,8 +1,24 @@
 # Radiolala
 
-Version actuelle : **2.0.1**
+Version actuelle : **3.0.0**
 
 ---  
+
+### Version 3.0.0 — décembre 2026
+
+- **Radiolala entièrement réécrite** : plus rapide, plus légère et plus sûre, avec une interface repensée. Les réglages et playlists de la version 2 ne sont pas repris : la liste initiale est proposée au premier lancement.
+- **Player épuré** : le volume et l'arrêt programmé s'ouvrent sous le player, le décompte de l'arrêt programmé s'affiche en haut, et pendant le fondu de fin un clic sur « Arrêt… » coupe tout de suite.
+- **Bibliothèque** : dossiers dépliables, glisser-déposer (appui long au doigt), tri, fiches des radios et des dossiers revues. Un clic sur le nom de la radio en cours la montre dans la liste.
+- **Recherche** de radios dans l'annuaire Radio-Browser, avec filtres (pays, langue, genre) et écoute avant l'ajout.
+- **Historique d'écoute**, avec le temps passé sur chaque radio.
+- **Apparence en deux réglages indépendants** : les **couleurs** (palettes complètes, générateur à partir d'une couleur, retouches avec alerte quand un texte devient peu lisible) et le **style** (polices, tailles, arrondis, dégradés).
+- **Annuler / Rétablir** : les flèches en haut du panneau Options défont et refont tout ce que vous y changez.
+- **Données** : export et import dans un nouveau format, partage direct depuis un téléphone, nettoyage qui ne touche qu'aux données de Radiolala.
+
+### Version 2.0.2 — décembre 2026
+
+- **Polices** : Conthrax et Budmo sont retirées, car leur licence n'autorise pas leur diffusion dans une application web. Elles sont remplacées par des polices libres proches : **Orbitron** (titre du thème « Néon nuit ») et **Bungee Inline**. Vos réglages et vos thèmes personnels qui les utilisaient basculent automatiquement sur les remplaçantes.
+- **Licences** : les licences de toutes les polices sont désormais fournies avec l'application (dossier `licences/polices`).
 
 ### Version 2.0.1 — décembre 2026
 

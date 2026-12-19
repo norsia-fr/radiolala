@@ -6,6 +6,7 @@ import { usePanelGestures } from '@/components/panneaux/usePanelGestures'
 import PlayerBar from '@/components/player/PlayerBar.vue'
 import DialogHost from '@/components/ui/DialogHost.vue'
 import NoticeArea from '@/components/ui/NoticeArea.vue'
+import WhatsNew from '@/components/ui/WhatsNew.vue'
 import { useAppearanceStore } from '@/stores/appearance'
 import { useEditsStore } from '@/stores/edits'
 
@@ -23,4 +24,5 @@ usePanelGestures()
   <HistoryPanel />
   <NoticeArea />
   <DialogHost />
+  <WhatsNew />
 </template>

@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, nextTick } from 'vue'
+import { computed, nextTick, ref } from 'vue'
+import changelog from '@/assets/nouveautes.md?raw'
+import AppDialog from '@/components/ui/AppDialog.vue'
 import AppIcon, { type IconName } from '@/components/ui/AppIcon.vue'
+import ChangelogDialog from '@/components/ui/ChangelogDialog.vue'
+import { parseChangelog } from '@/domain/changelog'
 import { useAppStore } from '@/stores/app'
 import { useEditsStore } from '@/stores/edits'
 import { useLibraryStore } from '@/stores/library'
@@ -17,7 +21,14 @@ const ui = useUiStore()
 const { panel, optionsTab } = storeToRefs(ui)
 const { canReorder } = storeToRefs(useLibraryStore())
 const app = useAppStore()
-const { needRefresh } = storeToRefs(app)
+const { needRefresh, installMode } = storeToRefs(app)
+const shown = ref<'changelog' | 'ios' | null>(null)
+const releases = computed(() => (shown.value === 'changelog' ? parseChangelog(changelog) : []))
+
+function install() {
+  if (installMode.value === 'ios') shown.value = 'ios'
+  else void app.install()
+}
 const edits = useEditsStore()
 const { canUndo, canRedo } = storeToRefs(edits)
 
@@ -127,11 +138,34 @@ async function onTabKey(event: KeyboardEvent) {
 
     <template #footer>
       <div class="app-info">
-        <span>Radiolala {{ app.version }}</span>
+        <button
+          type="button"
+          class="link-button"
+          title="Toutes les nouveautés"
+          @click="shown = 'changelog'"
+        >
+          Radiolala {{ app.version }}
+        </button>
         <button v-if="needRefresh" type="button" class="text-button primary" @click="app.update()">
           Mettre à jour l’application
         </button>
+        <button v-else-if="installMode" type="button" class="text-button" @click="install">
+          Installer l’application
+        </button>
       </div>
+      <ChangelogDialog
+        v-if="shown === 'changelog'"
+        title="Nouveautés"
+        :releases
+        @close="shown = null"
+      />
+      <AppDialog v-if="shown === 'ios'" title="Installer Radiolala" @close="shown = null">
+        <p>
+          Dans Safari, touchez le bouton <strong>Partager</strong> (le carré avec une flèche), puis
+          <strong>Sur l’écran d’accueil</strong>.
+        </p>
+        <p>Radiolala s’ouvrira alors comme une application, en plein écran.</p>
+      </AppDialog>
     </template>
   </SidePanel>
 </template>
@@ -176,6 +210,17 @@ async function onTabKey(event: KeyboardEvent) {
     background: color-mix(in oklch, currentColor 10%, transparent);
     opacity: 1;
   }
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
 .app-info {
