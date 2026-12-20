@@ -76,18 +76,20 @@ function addedFolder(data: FolderFormResult) {
       <p v-else>
         Dans « <strong>{{ addTarget.name }}</strong> »
       </p>
-      <button
-        v-if="addTarget !== activePlaylist"
-        type="button"
-        class="icon-button"
-        :class="{ on: previewing }"
-        :aria-pressed="previewing"
-        :aria-label="`Voir « ${addTarget.name} » dans la liste`"
-        :title="previewing ? `Revenir à « ${activePlaylist.name} »` : 'Voir cette playlist'"
-        @click="togglePreview"
-      >
-        <AppIcon name="eye" />
-      </button>
+      <Transition name="reveal">
+        <button
+          v-if="addTarget !== activePlaylist"
+          type="button"
+          class="icon-button"
+          :class="{ on: previewing }"
+          :aria-pressed="previewing"
+          :aria-label="`Voir « ${addTarget.name} » dans la liste`"
+          :title="previewing ? `Revenir à « ${activePlaylist.name} »` : 'Voir cette playlist'"
+          @click="togglePreview"
+        >
+          <AppIcon name="eye" />
+        </button>
+      </Transition>
     </div>
 
     <ToggleChoice
@@ -100,67 +102,78 @@ function addedFolder(data: FolderFormResult) {
       @update:model-value="done = null"
     />
 
-    <template v-if="kind === 'radio'">
-      <ToggleChoice
-        v-model="radioMode"
-        small
-        label="Comment ajouter la radio ?"
-        :choices="[
-          { value: 'search', label: 'Rechercher', icon: 'search' },
-          { value: 'manual', label: 'À la main', icon: 'edit' },
-        ]"
-        @update:model-value="done = null"
-      />
-      <SearchSection v-if="radioMode === 'search'" :playlist="addTarget" />
-      <template v-else-if="radioMode === 'manual'">
-        <div v-if="done" class="done" role="status">
-          <p><AppIcon name="check" /> « {{ done.name }} » ajoutée dans « {{ addTarget.name }} ».</p>
-          <div class="actions">
-            <button type="button" class="text-button" @click="restart">
-              Ajouter une autre radio
-            </button>
-            <button type="button" class="text-button primary" @click="finish">Terminé</button>
+    <Transition name="reveal" mode="out-in">
+      <div v-if="kind === 'radio'">
+        <ToggleChoice
+          v-model="radioMode"
+          small
+          label="Comment ajouter la radio ?"
+          :choices="[
+            { value: 'search', label: 'Rechercher', icon: 'search' },
+            { value: 'manual', label: 'À la main', icon: 'edit' },
+          ]"
+          @update:model-value="done = null"
+        />
+        <Transition name="reveal" mode="out-in">
+          <SearchSection v-if="radioMode === 'search'" :playlist="addTarget" />
+          <div v-else-if="radioMode === 'manual' && done" class="done" role="status">
+            <p>
+              <AppIcon name="check" /> « {{ done.name }} » ajoutée dans « {{ addTarget.name }} ».
+            </p>
+            <div class="actions">
+              <button type="button" class="text-button" @click="restart">
+                Ajouter une autre radio
+              </button>
+              <button type="button" class="text-button primary" @click="finish">Terminé</button>
+            </div>
           </div>
-        </div>
-        <RadioForm
-          v-else
-          :key="formKey"
-          form-id="add-radio"
-          :playlist-id="addTarget.id"
-          compact
-          @save="addedRadio"
-        >
-          <div class="actions">
-            <button type="submit" class="text-button primary">
-              <AppIcon name="plus" /> Ajouter
-            </button>
-          </div>
-        </RadioForm>
-      </template>
-    </template>
-
-    <template v-else-if="kind === 'folder'">
-      <div v-if="done" class="done" role="status">
-        <p>
-          <AppIcon name="check" /> Dossier « {{ done.name }} » créé dans « {{ addTarget.name }} ».
-        </p>
-        <div class="actions">
-          <button type="button" class="text-button" @click="restart">Créer un autre dossier</button>
-          <button type="button" class="text-button primary" @click="finish">Terminé</button>
-        </div>
+          <RadioForm
+            v-else-if="radioMode === 'manual'"
+            :key="formKey"
+            form-id="add-radio"
+            :playlist-id="addTarget.id"
+            compact
+            @save="addedRadio"
+          >
+            <div class="actions">
+              <button type="submit" class="text-button primary">
+                <AppIcon name="plus" /> Ajouter
+              </button>
+            </div>
+          </RadioForm>
+        </Transition>
       </div>
-      <FolderForm
-        v-else
-        :key="`${addTarget.id}-${String(formKey)}`"
-        form-id="add-folder"
-        :playlist="addTarget"
-        @save="addedFolder"
-      >
-        <div class="actions">
-          <button type="submit" class="text-button primary"><AppIcon name="plus" /> Créer</button>
-        </div>
-      </FolderForm>
-    </template>
+
+      <div v-else-if="kind === 'folder'">
+        <Transition name="reveal" mode="out-in">
+          <div v-if="done" class="done" role="status">
+            <p>
+              <AppIcon name="check" /> Dossier « {{ done.name }} » créé dans «
+              {{ addTarget.name }} ».
+            </p>
+            <div class="actions">
+              <button type="button" class="text-button" @click="restart">
+                Créer un autre dossier
+              </button>
+              <button type="button" class="text-button primary" @click="finish">Terminé</button>
+            </div>
+          </div>
+          <FolderForm
+            v-else
+            :key="`${addTarget.id}-${String(formKey)}`"
+            form-id="add-folder"
+            :playlist="addTarget"
+            @save="addedFolder"
+          >
+            <div class="actions">
+              <button type="submit" class="text-button primary">
+                <AppIcon name="plus" /> Créer
+              </button>
+            </div>
+          </FolderForm>
+        </Transition>
+      </div>
+    </Transition>
   </section>
 </template>
 

@@ -49,6 +49,12 @@ async function undoAll(page: Page) {
   while (await undoButton(page).isVisible()) await undoButton(page).click()
 }
 
+/** les choix progressifs du panneau : section, puis outil ou groupe */
+async function choose(page: Page, ...names: string[]) {
+  const section = page.getByRole('region', { name: 'Apparence' })
+  for (const name of names) await section.getByRole('button', { name, exact: true }).click()
+}
+
 const rootVar = (page: Page, name: string) =>
   page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n), name)
 
@@ -60,13 +66,12 @@ test('retouches : couleurs, style, boutons en bas, mémorisés', async ({ page }
   const section = page.getByRole('region', { name: 'Apparence' })
   const firstName = page.locator('.row-main').first()
 
-  await section.locator('summary', { hasText: 'Retoucher les couleurs' }).click()
+  await choose(page, 'Couleurs', 'Retoucher')
   await section.getByLabel('Fond de la page').fill('#f4f1e8')
   await expect.poll(() => rootVar(page, '--page-bg')).toBe('#f4f1e8')
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light')
 
-  await section.locator('summary', { hasText: /^Style$/ }).click()
-  await section.locator('summary', { hasText: 'Retoucher le style' }).click()
+  await choose(page, 'Style', 'Noms')
   const font = section.getByRole('group', { name: 'Police', exact: true })
   await font.getByTitle('Rochester').click()
   await expect(font.getByRole('radio', { name: 'Rochester' })).toBeChecked()
@@ -79,15 +84,12 @@ test('retouches : couleurs, style, boutons en bas, mémorisés', async ({ page }
     .poll(() => firstName.evaluate((el) => getComputedStyle(el).textShadow))
     .not.toBe('none')
 
-  await section
-    .getByRole('group', { name: 'Dégradé' })
-    .first()
-    .getByTitle('Dégradé vers la gauche')
-    .click()
+  await choose(page, 'Player')
+  await section.getByRole('group', { name: 'Dégradé' }).getByTitle('Dégradé vers la gauche').click()
   await expect
     .poll(() => page.locator('.player').evaluate((el) => getComputedStyle(el).backgroundImage))
     .toContain('linear-gradient(to left')
-  await section.locator('summary', { hasText: 'Affichage' }).click()
+  await choose(page, 'Affichage')
   await section.getByRole('switch', { name: 'Boutons Lecture et Arrêt en bas de l’écran' }).check()
   await expect(page.locator('html')).toHaveClass(/bottom-buttons/)
   const viewport = page.viewportSize()
@@ -111,8 +113,7 @@ test('noms : curseurs (interlettrage, taille, arrondi), gras des radios et des d
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Apparence' }).click()
   const section = page.getByRole('region', { name: 'Apparence' })
-  await section.locator('summary', { hasText: /^Style$/ }).click()
-  await section.locator('summary', { hasText: 'Retoucher le style' }).click()
+  await choose(page, 'Style', 'Noms')
   await section.getByRole('slider', { name: 'Interlettrage' }).fill('14')
   await expect(section.getByText('14 %')).toBeVisible()
   await expect.poll(() => rootVar(page, '--letter-spacing')).toBe('0.14em')
@@ -126,7 +127,8 @@ test('noms : curseurs (interlettrage, taille, arrondi), gras des radios et des d
     .not.toBe('normal')
   await section.getByRole('slider', { name: 'Taille', exact: true }).fill('30')
   await expect.poll(() => rootVar(page, '--list-font-size')).toBe('1.875rem')
-  await section.getByRole('slider', { name: 'Coins arrondis' }).last().fill('60')
+  await choose(page, 'Liste')
+  await section.getByRole('slider', { name: 'Coins arrondis' }).fill('60')
   await expect
     .poll(() =>
       page
@@ -138,6 +140,7 @@ test('noms : curseurs (interlettrage, taille, arrondi), gras des radios et des d
         }),
     )
     .toBe(true)
+  await choose(page, 'Noms')
   await section.getByRole('switch', { name: 'Dossiers en gras' }).uncheck()
   await expect.poll(() => rootVar(page, '--folder-weight')).toBe('400')
   await expect.poll(() => rootVar(page, '--list-weight')).toBe('700')
@@ -149,8 +152,7 @@ test('player : espace sous le titre, sans objet avec les boutons en bas', async 
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Apparence' }).click()
   const section = page.getByRole('region', { name: 'Apparence' })
-  await section.locator('summary', { hasText: /^Style$/ }).click()
-  await section.locator('summary', { hasText: 'Retoucher le style' }).click()
+  await choose(page, 'Style', 'Player')
   const gap = section.getByRole('slider', { name: /Espace sous le titre/ })
   const distance = () =>
     page.evaluate(() => {
@@ -172,8 +174,13 @@ test('player : espace sous le titre, sans objet avec les boutons en bas', async 
   await expect(section.getByText('40 px')).toBeVisible()
   await expect.poll(distance).toBe(40)
 
-  await section.locator('summary', { hasText: 'Affichage' }).click()
+  await choose(page, 'Affichage')
   await section.getByRole('switch', { name: 'Boutons Lecture et Arrêt en bas de l’écran' }).check()
+  await choose(page, 'Style')
+  await expect(section.getByRole('button', { name: 'Player', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await expect(gap).toHaveCount(0)
 })
 
@@ -182,7 +189,7 @@ test('affichage : « i » à droite ou masqué (fiches fermées)', async ({ page
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Apparence' }).click()
   const section = page.getByRole('region', { name: 'Apparence' })
-  await section.locator('summary', { hasText: 'Affichage' }).click()
+  await choose(page, 'Affichage')
   const info = section.getByRole('group', { name: 'Bouton « i » des fiches' })
   const row = page.locator('.library .row').first()
 
@@ -203,7 +210,7 @@ test('affichage : pleine largeur et liste masquée', async ({ page }) => {
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Apparence' }).click()
   const section = page.getByRole('region', { name: 'Apparence' })
-  await section.locator('summary', { hasText: 'Affichage' }).click()
+  await choose(page, 'Affichage')
   await section.getByRole('switch', { name: 'Player et liste sur toute la largeur' }).check()
   await expect.poll(width).toBeGreaterThan(narrow + 100)
 
@@ -223,10 +230,14 @@ test('couleurs : palettes complètes, ordre, annuler, enregistrer, outils', asyn
   const css = (prop: 'backgroundColor' | 'color') =>
     row.evaluate((el, p) => getComputedStyle(el)[p], prop)
 
+  await expect(section.getByRole('button', { name: 'Couleurs Néon nuit' })).toHaveCount(0)
+  await choose(page, 'Couleurs')
   await expect(section.getByRole('button', { name: 'Couleurs Néon nuit' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
+  await expect(section.getByTitle('Dans l’ordre inverse')).toHaveCount(0)
+  await choose(page, 'Retoucher')
   await section.getByTitle('Dans l’ordre inverse').click()
   await expect.poll(() => css('backgroundColor')).toBe('rgb(220, 53, 69)')
   await expect(section.getByRole('button', { name: 'Mélanger à nouveau' })).toHaveCount(0)
@@ -269,7 +280,6 @@ test('couleurs : palettes complètes, ordre, annuler, enregistrer, outils', asyn
   await page.getByRole('button', { name: 'Supprimer', exact: true }).click()
   await expect(section.locator('.preset', { hasText: /La n/ })).toHaveCount(0)
 
-  await section.locator('summary', { hasText: 'Retoucher les couleurs' }).click()
   await section.getByLabel('Couleur pour toutes les radios').fill('#00ff00')
   await section.getByRole('button', { name: 'Même couleur pour toutes' }).click()
   await expect.poll(() => css('backgroundColor')).toBe('rgb(0, 255, 0)')
@@ -290,7 +300,7 @@ test('générateur et retouches : en direct, annuler, rétablir, alerte de lisib
   const background = () => row.evaluate((el) => getComputedStyle(el).backgroundColor)
   const neon = section.getByRole('button', { name: 'Couleurs Néon nuit' })
 
-  await section.locator('summary', { hasText: 'Créer des couleurs' }).click()
+  await choose(page, 'Couleurs', 'Créer')
   await expect(neon).toHaveAttribute('aria-pressed', 'true')
   await section.getByLabel('Couleur principale').fill('#ff0000')
   await expect(neon).toHaveAttribute('aria-pressed', 'false')
@@ -308,7 +318,7 @@ test('générateur et retouches : en direct, annuler, rétablir, alerte de lisib
   await undoAll(page)
   await expect(neon).toHaveAttribute('aria-pressed', 'true')
 
-  await section.locator('summary', { hasText: 'Retoucher les couleurs' }).click()
+  await choose(page, 'Retoucher')
   await section.getByLabel('Couleur de radio 1').fill('#123456')
   await expect.poll(background).toBe('rgb(18, 52, 86)')
   await expect(section.getByRole('list', { name: 'Couleurs peu lisibles' })).toHaveCount(0)
@@ -325,7 +335,7 @@ test('style : choisir, annuler, enregistrer ; les couleurs ne bougent pas', asyn
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Apparence' }).click()
   const section = page.getByRole('region', { name: 'Apparence' })
-  await section.locator('summary', { hasText: /^Style$/ }).click()
+  await choose(page, 'Style')
   const pageBg = () => rootVar(page, '--page-bg')
   const before = await pageBg()
 
@@ -339,7 +349,7 @@ test('style : choisir, annuler, enregistrer ; les couleurs ne bougent pas', asyn
   await undoButton(page).click()
   await expect.poll(() => rootVar(page, '--list-font')).toContain('SourceSans')
 
-  await section.getByRole('button', { name: 'Au hasard' }).nth(1).click()
+  await section.getByRole('button', { name: 'Au hasard' }).click()
   await expect(section.getByRole('button', { name: 'Style Néon' })).toHaveAttribute(
     'aria-pressed',
     'false',

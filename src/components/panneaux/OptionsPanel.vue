@@ -123,10 +123,12 @@ async function onTabKey(event: KeyboardEvent) {
     </template>
 
     <div id="options-tabpanel" role="tabpanel" :aria-labelledby="`options-tab-${active}`">
-      <AddSection v-if="active === 'add'" />
-      <PlaylistsSection v-else-if="active === 'playlists'" />
-      <AppearanceSection v-else-if="active === 'appearance'" />
-      <DataSection v-else />
+      <Transition name="tab">
+        <AddSection v-if="active === 'add'" />
+        <PlaylistsSection v-else-if="active === 'playlists'" />
+        <AppearanceSection v-else-if="active === 'appearance'" />
+        <DataSection v-else />
+      </Transition>
     </div>
 
     <template #footer>

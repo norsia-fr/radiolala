@@ -145,7 +145,7 @@ function reloadInitial() {
         Recharger la liste initiale
       </button>
     </div>
-    <ul class="playlists">
+    <TransitionGroup tag="ul" name="reveal" class="playlists">
       <li
         v-for="playlist in library.playlists"
         :key="playlist.id"
@@ -234,39 +234,41 @@ function reloadInitial() {
           </span>
         </div>
       </li>
-    </ul>
+    </TransitionGroup>
     <div v-if="canAdd" class="new">
-      <form v-if="creating" class="inline-form" @submit.prevent="create">
-        <input
-          v-model="newName"
-          v-focus
-          type="text"
-          maxlength="80"
-          placeholder="Nom de la playlist"
-          aria-label="Nom de la nouvelle playlist"
-          @keydown.esc.stop.prevent="creating = false"
-        />
-        <button type="submit" class="text-button primary">Créer</button>
+      <Transition name="reveal" mode="out-in">
+        <form v-if="creating" class="inline-form" @submit.prevent="create">
+          <input
+            v-model="newName"
+            v-focus
+            type="text"
+            maxlength="80"
+            placeholder="Nom de la playlist"
+            aria-label="Nom de la nouvelle playlist"
+            @keydown.esc.stop.prevent="creating = false"
+          />
+          <button type="submit" class="text-button primary">Créer</button>
+          <button
+            type="button"
+            class="icon-button"
+            aria-label="Annuler la création"
+            title="Annuler"
+            @click="creating = false"
+          >
+            <AppIcon name="close" />
+          </button>
+        </form>
         <button
+          v-else
           type="button"
-          class="icon-button"
-          aria-label="Annuler la création"
-          title="Annuler"
-          @click="creating = false"
+          class="add"
+          aria-label="Nouvelle playlist"
+          title="Nouvelle playlist"
+          @click="creating = true"
         >
-          <AppIcon name="close" />
+          <AppIcon name="plus" />
         </button>
-      </form>
-      <button
-        v-else
-        type="button"
-        class="add"
-        aria-label="Nouvelle playlist"
-        title="Nouvelle playlist"
-        @click="creating = true"
-      >
-        <AppIcon name="plus" />
-      </button>
+      </Transition>
     </div>
   </section>
 </template>

@@ -6,6 +6,9 @@ import { useLibraryStore } from './library'
 export type Sheet = { kind: 'item'; id: Id }
 export type PanelName = 'options' | 'history'
 export type OptionsTab = 'add' | 'playlists' | 'appearance' | 'data'
+export type AppearancePart = 'colors' | 'style' | 'display'
+export type ColorsTool = 'create' | 'edit'
+export type StyleGroup = 'player' | 'list' | 'names'
 
 export const useUiStore = defineStore('ui', () => {
   const libraryStore = useLibraryStore()
@@ -15,6 +18,10 @@ export const useUiStore = defineStore('ui', () => {
   /** un seul panneau latéral à la fois */
   const panel = ref<PanelName | null>(null)
   const optionsTab = ref<OptionsTab>('add')
+  /** choix ouverts dans « Apparence » : retrouvés en revenant sur l'onglet (session seulement) */
+  const appearancePart = ref<AppearancePart | null>(null)
+  const colorsTool = ref<ColorsTool | null>(null)
+  const styleGroup = ref<StyleGroup | null>(null)
   /** élément à faire défiler jusqu'à l'écran (consommé par la liste) */
   const revealId = ref<Id | null>(null)
   /** playlist où « Ajouter » range les nouveautés (null : la playlist affichée) */
@@ -72,6 +79,9 @@ export const useUiStore = defineStore('ui', () => {
     sheet,
     panel,
     optionsTab,
+    appearancePart,
+    colorsTool,
+    styleGroup,
     revealId,
     addTargetId,
     addTarget,

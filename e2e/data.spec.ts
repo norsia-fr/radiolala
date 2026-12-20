@@ -98,8 +98,9 @@ test('nettoyer : vider et revenir à la liste initiale (annulables), tout efface
   await page.getByRole('tab', { name: 'Données' }).click()
   await section.locator('summary', { hasText: 'Nettoyer' }).click()
   await section.getByRole('button', { name: 'Tout effacer' }).click()
+  const cleared = page.waitForEvent('load')
   await page.getByRole('dialog').getByRole('button', { name: 'Tout effacer' }).click()
-  await page.waitForLoadState('load')
+  await cleared
   await expect(rows).toHaveCount(count)
   await expect(page.locator('.empty-playlist')).toHaveCount(0)
   const keys = await page.evaluate(() => Object.keys(localStorage))
@@ -114,8 +115,9 @@ test('nettoyer : vider et revenir à la liste initiale (annulables), tout efface
   await page.getByRole('tab', { name: 'Données' }).click()
   await section.locator('summary', { hasText: 'Nettoyer' }).click()
   await section.getByRole('button', { name: 'Vider le cache de l’application' }).click()
+  const reloaded = page.waitForEvent('load')
   await page.getByRole('button', { name: 'Vider et recharger', exact: true }).click()
-  await page.waitForLoadState('load')
+  await reloaded
   await expect(rows).toHaveCount(count)
   expect(await page.evaluate(() => caches.keys())).toContain('autre-appli')
 })

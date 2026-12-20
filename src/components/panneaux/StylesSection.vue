@@ -51,14 +51,16 @@ const radios = computed(() => appearance.value.radios)
       <button type="button" class="text-button" @click="store.randomStyle()">
         <AppIcon name="dice" /> Au hasard
       </button>
-      <button
-        v-if="canSave"
-        type="button"
-        class="text-button"
-        @click="actions.save(store.saveStyle)"
-      >
-        <AppIcon name="plus" /> Enregistrer ce style
-      </button>
+      <Transition name="reveal">
+        <button
+          v-if="canSave"
+          type="button"
+          class="text-button"
+          @click="actions.save(store.saveStyle)"
+        >
+          <AppIcon name="plus" /> Enregistrer ce style
+        </button>
+      </Transition>
     </div>
   </div>
 </template>

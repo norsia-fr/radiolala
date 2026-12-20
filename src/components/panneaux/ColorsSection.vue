@@ -3,12 +3,14 @@ import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import SegmentedChoice, { type Choice } from '@/components/ui/SegmentedChoice.vue'
+import ToggleChoice from '@/components/ui/ToggleChoice.vue'
 import type { UiColors } from '@/domain/appearance'
 import { hasNameColors, type PaletteOrder } from '@/domain/paletteOps'
 import { contrastIssues } from '@/theming/generator'
 import { BUILTIN_PALETTES } from '@/data/presets'
 import { sameColors, useAppearanceStore } from '@/stores/appearance'
 import { useLibraryStore } from '@/stores/library'
+import { useUiStore, type ColorsTool } from '@/stores/ui'
 import ColorGenerator from './ColorGenerator.vue'
 import PresetCard from './PresetCard.vue'
 import { usePresetActions } from './presetActions'
@@ -16,6 +18,11 @@ import { usePresetActions } from './presetActions'
 const store = useAppearanceStore()
 const { appearance } = storeToRefs(store)
 const { activePlaylist } = storeToRefs(useLibraryStore())
+const { colorsTool: tool } = storeToRefs(useUiStore())
+const tools: { value: ColorsTool; label: string }[] = [
+  { value: 'create', label: 'Créer' },
+  { value: 'edit', label: 'Retoucher' },
+]
 const actions = usePresetActions({
   kind: 'palettes',
   the: 'la palette',
@@ -92,84 +99,90 @@ const issues = computed(() => contrastIssues(appearance.value.colors))
       <button type="button" class="text-button" @click="store.randomColors()">
         <AppIcon name="dice" /> Au hasard
       </button>
-      <button
-        v-if="canSave"
-        type="button"
-        class="text-button"
-        @click="actions.save(store.savePalette)"
-      >
-        <AppIcon name="plus" /> Enregistrer ces couleurs
-      </button>
+      <Transition name="reveal">
+        <button
+          v-if="canSave"
+          type="button"
+          class="text-button"
+          @click="actions.save(store.savePalette)"
+        >
+          <AppIcon name="plus" /> Enregistrer ces couleurs
+        </button>
+      </Transition>
     </div>
 
-    <SegmentedChoice v-model="order" label="Ordre des couleurs des radios" :choices="orders">
-      <template #default="{ choice }">
-        <span class="sequence">
-          <i
-            v-for="i in SAMPLES[choice.value]"
-            :key="i"
-            :style="{ backgroundColor: SAMPLE[i] }"
-          ></i>
-        </span>
-      </template>
-    </SegmentedChoice>
-    <button
-      v-if="order === 'random'"
-      type="button"
-      class="text-button"
-      @click="store.setRadioOrder('random')"
-    >
-      <AppIcon name="dice" /> Mélanger à nouveau
-    </button>
+    <ToggleChoice v-model="tool" label="Personnaliser les couleurs" :choices="tools" small />
 
-    <details class="sub">
-      <summary>Créer des couleurs</summary>
-      <ColorGenerator />
-    </details>
+    <Transition name="reveal" mode="out-in">
+      <ColorGenerator v-if="tool === 'create'" />
 
-    <details class="sub">
-      <summary>Retoucher les couleurs</summary>
-      <div class="pickers">
-        <label v-for="c in COLORS" :key="c.key" class="color">
+      <div v-else-if="tool === 'edit'">
+        <h4>Interface</h4>
+        <div class="pickers">
+          <label v-for="c in COLORS" :key="c.key" class="color">
+            <input
+              type="color"
+              :value="appearance.colors[c.key]"
+              @input="store.setUiColor(c.key, ($event.target as HTMLInputElement).value)"
+            />
+            {{ c.label }}
+          </label>
+        </div>
+        <ul v-if="issues.length" class="issues" aria-label="Couleurs peu lisibles">
+          <li v-for="issue in issues" :key="issue.label">
+            <AppIcon name="warning" /> Peu lisible : {{ issue.label.toLowerCase() }}
+          </li>
+        </ul>
+
+        <h4>Radios</h4>
+        <fieldset class="radios">
+          <legend>Couleurs de la palette</legend>
           <input
+            v-for="(color, i) in appearance.radios"
+            :key="i"
             type="color"
-            :value="appearance.colors[c.key]"
-            @input="store.setUiColor(c.key, ($event.target as HTMLInputElement).value)"
+            :value="color"
+            :aria-label="`Couleur de radio ${i + 1}`"
+            @input="store.setRadioColor(i, ($event.target as HTMLInputElement).value)"
           />
-          {{ c.label }}
-        </label>
-      </div>
-      <ul v-if="issues.length" class="issues" aria-label="Couleurs peu lisibles">
-        <li v-for="issue in issues" :key="issue.label">
-          <AppIcon name="warning" /> Peu lisible : {{ issue.label.toLowerCase() }}
-        </li>
-      </ul>
-      <fieldset class="radios">
-        <legend>Couleurs des radios</legend>
-        <input
-          v-for="(color, i) in appearance.radios"
-          :key="i"
-          type="color"
-          :value="color"
-          :aria-label="`Couleur de radio ${i + 1}`"
-          @input="store.setRadioColor(i, ($event.target as HTMLInputElement).value)"
-        />
-      </fieldset>
-      <div class="fill">
-        <input v-model="fill" type="color" aria-label="Couleur pour toutes les radios" />
-        <button type="button" class="text-button" @click="store.fillList(fill)">
-          Même couleur pour toutes
+        </fieldset>
+        <SegmentedChoice v-model="order" label="Ordre des couleurs des radios" :choices="orders">
+          <template #default="{ choice }">
+            <span class="sequence">
+              <i
+                v-for="i in SAMPLES[choice.value]"
+                :key="i"
+                :style="{ backgroundColor: SAMPLE[i] }"
+              ></i>
+            </span>
+          </template>
+        </SegmentedChoice>
+        <Transition name="reveal">
+          <button
+            v-if="order === 'random'"
+            type="button"
+            class="text-button"
+            @click="store.setRadioOrder('random')"
+          >
+            <AppIcon name="dice" /> Mélanger à nouveau
+          </button>
+        </Transition>
+        <div class="fill">
+          <input v-model="fill" type="color" aria-label="Couleur pour toutes les radios" />
+          <button type="button" class="text-button" @click="store.fillList(fill)">
+            Même couleur pour toutes
+          </button>
+        </div>
+        <button
+          v-if="canResetNames"
+          type="button"
+          class="text-button"
+          @click="store.autoNameColors()"
+        >
+          Noms en couleur automatique
         </button>
       </div>
-      <button
-        v-if="canResetNames"
-        type="button"
-        class="text-button"
-        @click="store.autoNameColors()"
-      >
-        Noms en couleur automatique
-      </button>
-    </details>
+    </Transition>
   </div>
 </template>
 
@@ -209,10 +222,12 @@ const issues = computed(() => contrastIssues(appearance.value.colors))
   border-radius: 0.15rem;
 }
 
-.sub summary {
-  padding: 0.6rem 0;
-  font-size: 0.95rem;
-  cursor: pointer;
+h4 {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
 }
 
 .pickers {

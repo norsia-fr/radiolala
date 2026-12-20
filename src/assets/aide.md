@@ -59,21 +59,21 @@ Les réglages se trouvent dans le panneau **Options** (icône en haut à gauche)
 
 ## Apparence
 
-Options → **Apparence** réunit deux réglages indépendants, les **couleurs** et le **style**, plus quelques préférences d'**affichage**. Changer l'un ne touche jamais à l'autre, et chaque carte montre son aperçu avec l'autre réglage actuel.
+Options → **Apparence** propose trois boutons : **Couleurs**, **Style** et **Affichage**. Les couleurs et le style sont indépendants : changer l'un ne touche jamais à l'autre, et chaque carte montre son aperçu avec l'autre réglage actuel.
 
 ### Couleurs
 
 - Une palette contient **toutes** les couleurs : celles de l'interface et cinq couleurs pour les radios. Un clic l'applique ; la palette en cours est signalée.
 - **Au hasard** tire une palette harmonieuse.
-- **Ordre des couleurs des radios** : dans l'ordre, dans l'ordre inverse, ou au hasard (deux radios voisines n'ont jamais la même couleur). **Mélanger à nouveau** refait un tirage.
-- **Créer des couleurs** : choisissez une couleur principale, une **harmonie** (camaïeu, voisines, opposées, trio) et une **ambiance** sombre ou claire. La page change en direct.
-- **Retoucher les couleurs** : chaque couleur de l'interface et les cinq couleurs des radios. Si un texte devient difficile à lire, un avertissement **Peu lisible** l'indique. On y trouve aussi **Même couleur pour toutes** et **Noms en couleur automatique**.
+- **Créer** : choisissez une couleur principale, une **harmonie** (camaïeu, voisines, opposées, trio) et une **ambiance** sombre ou claire. La page change en direct.
+- **Retoucher**, partie **Interface** : chaque couleur du player et de la page. Si un texte devient difficile à lire, un avertissement **Peu lisible** l'indique.
+- **Retoucher**, partie **Radios** : les cinq couleurs de la palette, puis leur **ordre** (dans l'ordre, dans l'ordre inverse, ou au hasard : deux radios voisines n'ont jamais la même couleur ; **Mélanger à nouveau** refait un tirage). On y trouve aussi **Même couleur pour toutes** et **Noms en couleur automatique**.
 - Clair ou sombre : c'est la couleur du fond de la page qui décide, pas le réglage de l'appareil.
 
 ### Style
 
 - Le style règle la forme : polices, tailles, arrondis, dégradés, espacements, interlettrage, gras, ombre des noms. Six styles sont fournis, plus **Au hasard**.
-- **Retoucher le style** détaille chaque réglage pour le player, la liste et les noms des radios.
+- Sous les cartes, **Player**, **Liste** et **Noms** détaillent chaque réglage de leur partie.
 
 ### Affichage
 

@@ -18,6 +18,9 @@ export type IconName =
   | 'radio'
   | 'folder'
   | 'copy'
+  | 'palette'
+  | 'shapes'
+  | 'layout'
   | 'grip'
   | 'chevron'
   | 'folder-plus'
@@ -91,6 +94,16 @@ const ICONS: Record<IconName, Shape[]> = {
   ],
   folder: [{ d: 'M3.5 6h6l2 2.5h9V19h-17z' }],
   copy: [{ d: 'M8.5 8.5h11v11h-11zM15.5 8.5v-4h-11v11h4' }],
+  palette: [
+    {
+      d: 'M12 3.5a8.5 8.5 0 0 0 0 17c1.1 0 1.8-.7 1.8-1.6 0-1.2-1-1.6-1-2.7 0-.9.7-1.6 1.6-1.6h2.4a3.7 3.7 0 0 0 3.7-3.7c0-4.2-3.8-7.4-8.5-7.4z',
+    },
+    { d: 'M7.5 12v.1M9 8v.1M14 7v.1' },
+  ],
+  shapes: [
+    { d: 'M4 13.5h6.5V20H4zM16.5 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM16.5 13.5l4 6.5h-8z' },
+  ],
+  layout: [{ d: 'M4 4h16v16H4zM4 9.5h16M10 9.5V20' }],
   options: [
     { d: 'M3.5 7h9M18.5 7h2M3.5 17h3M12.5 17h8' },
     {

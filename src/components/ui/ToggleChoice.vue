@@ -4,7 +4,7 @@ import AppIcon, { type IconName } from './AppIcon.vue'
 /** gros boutons de choix : un choix ouvre ses options, un second clic les referme */
 defineProps<{
   label: string
-  choices: { value: T; label: string; icon: IconName }[]
+  choices: { value: T; label: string; icon?: IconName }[]
   /** second niveau de choix : plus discret */
   small?: boolean
 }>()
@@ -20,7 +20,7 @@ const model = defineModel<T | null>({ required: true })
       :aria-pressed="model === choice.value"
       @click="model = model === choice.value ? null : choice.value"
     >
-      <AppIcon :name="choice.icon" /> {{ choice.label }}
+      <AppIcon v-if="choice.icon" :name="choice.icon" /> {{ choice.label }}
     </button>
   </div>
 </template>
