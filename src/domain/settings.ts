@@ -54,3 +54,14 @@ export function defaultSettings(): Settings {
     lastSeenVersion: null,
   }
 }
+
+/** réglages remis par défaut ; restent le volume, la dernière radio, la version vue et le choix
+ * d'enregistrer l'historique (un choix de vie privée ne se renverse pas en passant) */
+export function withDefaultPreferences(settings: Settings): Settings {
+  const { volume, lastRadioId, historyEnabled, lastSeenVersion } = settings
+  return { ...defaultSettings(), volume, lastRadioId, historyEnabled, lastSeenVersion }
+}
+
+export function hasDefaultPreferences(settings: Settings): boolean {
+  return JSON.stringify(withDefaultPreferences(settings)) === JSON.stringify(settings)
+}

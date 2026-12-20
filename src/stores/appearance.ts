@@ -1,7 +1,10 @@
 import { defineStore, storeToRefs } from 'pinia'
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 import {
   defaultAppearance,
+  defaultColors,
+  defaultRadios,
+  defaultShape,
   PALETTE_SIZE,
   type CustomPalette,
   type CustomStyle,
@@ -112,6 +115,21 @@ export const useAppearanceStore = defineStore('appearance', () => {
     fillColor(activePlaylist.value, color)
   }
 
+  /** couleurs, ordre et forme du premier lancement ; palettes et styles personnels restent */
+  const isDefault = computed(
+    () =>
+      sameColors(appearance.value.colors, defaultColors()) &&
+      appearance.value.radios.join() === defaultRadios().join() &&
+      appearance.value.radioOrder === 'forward' &&
+      JSON.stringify(appearance.value.shape) === JSON.stringify(defaultShape()),
+  )
+
+  function resetToDefault() {
+    appearance.value.radioOrder = 'forward'
+    choosePalette({ name: 'par défaut', colors: defaultColors(), radios: defaultRadios() })
+    appearance.value.shape = defaultShape()
+  }
+
   function autoNameColors() {
     clearNameColors(activePlaylist.value)
   }
@@ -158,6 +176,8 @@ export const useAppearanceStore = defineStore('appearance', () => {
     randomStyle,
     fillList,
     autoNameColors,
+    isDefault,
+    resetToDefault,
     savePalette,
     saveStyle,
     rename,

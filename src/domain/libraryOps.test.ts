@@ -11,6 +11,8 @@ import {
 import {
   addFolder,
   addRadio,
+  duplicateIds,
+  forgetVolumes,
   locate,
   mergePlaylist,
   moveItem,
@@ -18,6 +20,7 @@ import {
   radioCount,
   removeItem,
   removePlaylist,
+  removeRadios,
   shiftItem,
 } from './libraryOps'
 
@@ -158,6 +161,44 @@ describe('playlists', () => {
 
     expect(mergePlaylist(playlist, other)).toEqual({ added: 2, skipped: 3 })
     expect(names(playlist)).toEqual(['A', 'Dossier[B,C,F]', 'D', 'E'])
+    valid(library)
+  })
+})
+
+describe('nettoyage', () => {
+  it('retire les doublons (même flux) en gardant le premier, dossiers compris', () => {
+    const { library, playlist, folder, a, d } = setup()
+    addRadio(playlist, data('A', { color: '#999999' }), folder.id)
+    addRadio(playlist, data('D'))
+    const ids = duplicateIds(playlist)
+    expect(ids.size).toBe(2)
+    expect(ids.has(a.id) || ids.has(d.id)).toBe(false)
+    removeRadios(playlist, ids)
+    expect(names(playlist)).toEqual(['A', 'Dossier[B,C]', 'D'])
+    expect(duplicateIds(playlist).size).toBe(0)
+    valid(library)
+  })
+
+  it('garde la radio en cours si elle a un double', () => {
+    const { playlist, a } = setup()
+    const copy = addRadio(playlist, data('A'))
+    expect([...duplicateIds(playlist, copy.id)]).toEqual([a.id])
+    expect([...duplicateIds(playlist, 'inconnue')]).toEqual([copy.id])
+  })
+
+  it('les mêmes radios dans deux playlists ne sont pas des doublons', () => {
+    const { other } = setup()
+    addRadio(other, data('A'))
+    expect(duplicateIds(other).size).toBe(0)
+  })
+
+  it('oublie les volumes mémorisés de toutes les playlists', () => {
+    const { library, a, other } = setup()
+    a.volume = 0.3
+    addRadio(other, data('X')).volume = 0
+    expect(forgetVolumes(library.playlists)).toBe(2)
+    expect(a.volume).toBeUndefined()
+    expect(forgetVolumes(library.playlists)).toBe(0)
     valid(library)
   })
 })

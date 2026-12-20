@@ -135,11 +135,18 @@ export const useEditsStore = defineStore('edits', () => {
     restore(next)
   }
 
+  /** « ce qui est fait reste fait » : vide Annuler et Rétablir */
+  function clear() {
+    flush()
+    forget()
+  }
+
   return {
     canUndo: computed(() => past.value.length > 0 || pending.value),
     canRedo: computed(() => future.value.length > 0),
     undo,
     redo,
     flush,
+    clear,
   }
 })

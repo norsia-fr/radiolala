@@ -104,9 +104,16 @@ Ces préférences ne changent pas quand vous choisissez un autre style :
 - Pour passer sur un autre appareil : exportez sur l'ancien, importez sur le nouveau.
 - Seuls les fichiers de Radiolala 3 sont acceptés.
 
-### Nettoyer
+### Nettoyage
 
-- Options → Données → **Nettoyer** : vider la playlist affichée, revenir à la liste initiale (tous deux annulables), ou **Tout effacer** (sans retour).
+Options → Données → **Nettoyage**. Chaque action n'apparaît que s'il y a quelque chose à nettoyer ; la corbeille rouge la lance :
+
+- **Retirer les doublons** : les radios au même flux dans une même playlist ; une seule est gardée (annulable).
+- **Oublier les volumes** mémorisés par radio (cadenas) : toutes reprennent le volume général.
+- **Oublier les modifications** : vide Annuler et Rétablir, ce qui est fait reste fait.
+- **Réglages par défaut** : couleurs, style, affichage et minuterie du premier lancement. Playlists, palettes et styles personnels, volume et historique sont gardés.
+- **Tout effacer** : toutes les données de Radiolala sur cet appareil, sans retour.
+- Pour repartir de la liste de départ : Playlists → **Recharger la liste initiale**.
 - **Vider le cache de l'application** : en secours, si l'application installée se comporte bizarrement après une mise à jour. Vos données sont gardées.
 
 ## Questions fréquentes

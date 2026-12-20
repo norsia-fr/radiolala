@@ -180,3 +180,38 @@ export function mergePlaylist(
   }
   return { added, skipped }
 }
+
+/** radios en double dans une playlist (même adresse de flux) : on garde la première, ou `keepId`
+ * s'il fait partie du lot (la radio en cours d'écoute ne doit pas disparaître) */
+export function duplicateIds(playlist: Playlist, keepId?: Id | null): Set<Id> {
+  const keeper = new Map<string, Id>()
+  for (const { radio } of radiosOf(playlist)) {
+    if (!keeper.has(radio.streamUrl) || radio.id === keepId) keeper.set(radio.streamUrl, radio.id)
+  }
+  const ids = new Set<Id>()
+  for (const { radio } of radiosOf(playlist)) {
+    if (keeper.get(radio.streamUrl) !== radio.id) ids.add(radio.id)
+  }
+  return ids
+}
+
+/** retire ces radios, à la racine comme dans les dossiers (les dossiers restent) */
+export function removeRadios(playlist: Playlist, ids: ReadonlySet<Id>): void {
+  playlist.items = playlist.items.filter((item) => item.kind === 'folder' || !ids.has(item.id))
+  for (const item of playlist.items) {
+    if (item.kind === 'folder') item.radios = item.radios.filter((radio) => !ids.has(radio.id))
+  }
+}
+
+/** oublie le volume mémorisé de chaque radio ; renvoie combien en avaient un */
+export function forgetVolumes(playlists: readonly Playlist[]): number {
+  let count = 0
+  for (const playlist of playlists) {
+    for (const { radio } of radiosOf(playlist)) {
+      if (radio.volume === undefined) continue
+      delete radio.volume
+      count++
+    }
+  }
+  return count
+}

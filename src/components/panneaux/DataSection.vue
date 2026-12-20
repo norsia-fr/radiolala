@@ -2,9 +2,11 @@
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, reactive, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import CleanupAction from './CleanupAction.vue'
 import type { Id } from '@/domain/common'
-import { createInitialPlaylist, isInitialPlaylist } from '@/domain/initialLibrary'
-import { radioCount } from '@/domain/libraryOps'
+import { duplicateIds, forgetVolumes, radioCount, removeRadios } from '@/domain/libraryOps'
+import { radiosOf } from '@/domain/library'
+import { hasDefaultPreferences, withDefaultPreferences } from '@/domain/settings'
 import {
   buildShareFile,
   describeReport,
@@ -18,11 +20,17 @@ import { appRegistration, clearAppCache } from '@/persistence/appCache'
 import { clearAll } from '@/persistence/storage'
 import { useAppearanceStore } from '@/stores/appearance'
 import { useDialogsStore } from '@/stores/dialogs'
+import { useEditsStore } from '@/stores/edits'
 import { useLibraryStore } from '@/stores/library'
 import { useNoticesStore } from '@/stores/notices'
+import { useSettingsStore } from '@/stores/settings'
 
-const { library, activePlaylist } = storeToRefs(useLibraryStore())
-const { appearance } = storeToRefs(useAppearanceStore())
+const { library } = storeToRefs(useLibraryStore())
+const appearanceStore = useAppearanceStore()
+const { appearance, isDefault } = storeToRefs(appearanceStore)
+const { settings } = storeToRefs(useSettingsStore())
+const edits = useEditsStore()
+const { canUndo, canRedo } = storeToRefs(edits)
 const notices = useNoticesStore()
 const dialogs = useDialogsStore()
 
@@ -145,39 +153,82 @@ function runImport() {
   notices.notify(describeReport(report))
 }
 
-/* ---- Nettoyer ---- */
+/* ---- Nettoyage ---- */
 
 const UNDO_HINT = 'Vous pourrez annuler avec la flèche ↶ en haut du panneau.'
 
-async function emptyPlaylist() {
-  const playlist = activePlaylist.value
-  const ok = await dialogs.confirm({
-    title: `Vider « ${playlist.name} »`,
-    message: `Ses ${plural(radioCount(playlist), 'radio')} et ses dossiers seront retirés. ${UNDO_HINT}`,
-    confirmLabel: 'Vider',
-    danger: true,
-  })
-  if (ok) playlist.items = []
-}
-
-/** déjà la seule liste initiale, intacte ? alors rien à réinitialiser */
-const isInitial = computed(() => {
-  const [only, ...others] = library.value.playlists
-  return Boolean(only && others.length === 0 && isInitialPlaylist(only))
+/** doublons par playlist ; la radio en cours d'écoute est celle qu'on garde */
+const duplicates = computed(() =>
+  library.value.playlists
+    .map((playlist) => ({ playlist, ids: duplicateIds(playlist, settings.value.lastRadioId) }))
+    .filter(({ ids }) => ids.size > 0),
+)
+const duplicatesSummary = computed(() => {
+  const found = duplicates.value
+  const count = found.reduce((sum, { ids }) => sum + ids.size, 0)
+  const where =
+    found.length === 1
+      ? `dans « ${found[0]?.playlist.name ?? ''} »`
+      : `dans ${String(found.length)} playlists`
+  return `${plural(count, 'radio')} en double ${where}`
 })
 
-async function resetPlaylists() {
-  const count = library.value.playlists.length
+async function removeDuplicates() {
   const ok = await dialogs.confirm({
-    title: 'Revenir à la liste initiale',
-    message: `${count > 1 ? `Vos ${String(count)} playlists seront remplacées` : 'Votre playlist sera remplacée'} par la liste initiale. ${UNDO_HINT}`,
-    confirmLabel: 'Remplacer',
+    title: 'Retirer les doublons',
+    message: `${duplicatesSummary.value} (même adresse de flux) : une seule de chaque est gardée. ${UNDO_HINT}`,
+    confirmLabel: 'Retirer',
     danger: true,
   })
   if (!ok) return
-  const initial = createInitialPlaylist()
-  library.value.playlists = [initial]
-  library.value.activePlaylistId = initial.id
+  for (const { playlist, ids } of duplicates.value) removeRadios(playlist, ids)
+  notices.notify('Doublons retirés.')
+}
+
+const lockedVolumes = computed(() =>
+  library.value.playlists.reduce(
+    (sum, playlist) =>
+      sum + Array.from(radiosOf(playlist)).filter(({ radio }) => radio.volume !== undefined).length,
+    0,
+  ),
+)
+
+const volumesSummary = computed(() =>
+  lockedVolumes.value > 1
+    ? `${String(lockedVolumes.value)} radios ont un volume mémorisé (cadenas) : elles reprendront le volume général.`
+    : 'Une radio a un volume mémorisé (cadenas) : elle reprendra le volume général.',
+)
+
+async function forgetAllVolumes() {
+  const ok = await dialogs.confirm({
+    title: 'Oublier les volumes',
+    message: `${volumesSummary.value} Cela ne peut pas être annulé.`,
+    confirmLabel: 'Oublier',
+    danger: true,
+  })
+  if (!ok) return
+  forgetVolumes(library.value.playlists)
+  notices.notify('Volumes oubliés.')
+}
+
+function forgetChanges() {
+  edits.clear()
+  notices.notify('Modifications oubliées : ce qui est fait reste fait.')
+}
+
+const allDefault = computed(() => isDefault.value && hasDefaultPreferences(settings.value))
+
+async function resetDefaults() {
+  const ok = await dialogs.confirm({
+    title: 'Réglages par défaut',
+    message:
+      'Couleurs, style, affichage et minuterie reviennent comme au premier lancement. Vos playlists, palettes et styles personnels, le volume et l’historique sont gardés. L’apparence pourra être rétablie avec la flèche ↶ en haut du panneau.',
+    confirmLabel: 'Remettre par défaut',
+    danger: true,
+  })
+  if (!ok) return
+  appearanceStore.resetToDefault()
+  Object.assign(settings.value, withDefaultPreferences(settings.value))
 }
 
 async function eraseAll() {
@@ -354,31 +405,58 @@ const exportedOn = computed(() =>
     </details>
 
     <details>
-      <summary>Nettoyer</summary>
-      <div class="cleanup">
-        <div v-if="activePlaylist.items.length" class="action">
-          <button type="button" class="text-button danger" @click="emptyPlaylist">
-            Vider « {{ activePlaylist.name }} »
-          </button>
-          <span class="hint">Retire toutes ses radios et ses dossiers.</span>
-        </div>
-        <div v-if="!isInitial" class="action">
-          <button type="button" class="text-button danger" @click="resetPlaylists">
-            Revenir à la liste initiale
-          </button>
-          <span class="hint">Remplace toutes vos playlists par celle de départ.</span>
-        </div>
-        <div class="action">
-          <button type="button" class="text-button danger" @click="eraseAll">Tout effacer</button>
-          <span class="hint">Toutes les données de Radiolala sur cet appareil, sans retour.</span>
-        </div>
-        <div v-if="installed" class="action">
-          <button type="button" class="text-button" @click="resetCache">
-            Vider le cache de l’application
-          </button>
-          <span class="hint">En secours après une mise à jour ; vos données sont gardées.</span>
-        </div>
-      </div>
+      <summary>Nettoyage</summary>
+      <TransitionGroup tag="div" name="reveal" class="cleanup">
+        <CleanupAction
+          v-if="duplicates.length"
+          key="duplicates"
+          title="Retirer les doublons"
+          @run="removeDuplicates"
+        >
+          {{ duplicatesSummary }} (même adresse de flux). Une seule de chaque est gardée ; vous
+          pourrez annuler avec la flèche ↶.
+        </CleanupAction>
+        <CleanupAction
+          v-if="lockedVolumes"
+          key="volumes"
+          title="Oublier les volumes"
+          @run="forgetAllVolumes"
+        >
+          {{ volumesSummary }}
+        </CleanupAction>
+        <CleanupAction
+          v-if="canUndo || canRedo"
+          key="changes"
+          title="Oublier les modifications"
+          @run="forgetChanges"
+        >
+          Vide l’historique des flèches Annuler et Rétablir. Ce qui est fait reste fait : plus de
+          retour en arrière possible.
+        </CleanupAction>
+        <CleanupAction
+          v-if="!allDefault"
+          key="defaults"
+          title="Réglages par défaut"
+          @run="resetDefaults"
+        >
+          Remet l’apparence (couleurs, style, affichage) et la minuterie comme au premier lancement.
+          Vos playlists sont conservées.
+        </CleanupAction>
+        <CleanupAction key="erase" title="Tout effacer" @run="eraseAll">
+          Efface toutes les données de Radiolala sur cet appareil : playlists, apparence, palettes
+          et styles personnels, historique et réglages. Sans retour : exportez d’abord ce que vous
+          voulez garder.
+        </CleanupAction>
+        <CleanupAction
+          v-if="installed"
+          key="cache"
+          title="Vider le cache de l’application"
+          @run="resetCache"
+        >
+          En secours, si l’application installée se comporte bizarrement après une mise à jour. Elle
+          se recharge ; vos données sont conservées.
+        </CleanupAction>
+      </TransitionGroup>
     </details>
   </section>
 </template>
@@ -451,21 +529,6 @@ small {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-}
-
-.cleanup {
-  display: grid;
-  gap: 0.9rem;
-}
-
-.action {
-  display: grid;
-  justify-items: start;
-  gap: 0.2rem;
-}
-
-.action .hint {
-  margin: 0;
 }
 
 .drop {

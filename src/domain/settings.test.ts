@@ -1,6 +1,11 @@
 import * as v from 'valibot'
 import { describe, expect, it } from 'vitest'
-import { SettingsSchema, defaultSettings } from './settings'
+import {
+  SettingsSchema,
+  defaultSettings,
+  hasDefaultPreferences,
+  withDefaultPreferences,
+} from './settings'
 
 describe('réglages', () => {
   it('les valeurs par défaut sont valides', () => {
@@ -26,5 +31,21 @@ describe('réglages', () => {
     ['champ inconnu', { radioVolumes: {} }],
   ])('refuse : %s', (_label, patch) => {
     expect(v.is(SettingsSchema, { ...defaultSettings(), ...patch })).toBe(false)
+  })
+
+  it('remet les préférences par défaut sans toucher au volume ni à l’historique', () => {
+    const settings = defaultSettings()
+    settings.volume = 0.2
+    settings.historyEnabled = false
+    settings.lastSeenVersion = '3.0.0'
+    expect(hasDefaultPreferences(settings)).toBe(true)
+    settings.listHidden = true
+    settings.sleepTimer.presets = [7]
+    expect(hasDefaultPreferences(settings)).toBe(false)
+    const reset = withDefaultPreferences(settings)
+    expect(reset).toMatchObject({ volume: 0.2, historyEnabled: false, lastSeenVersion: '3.0.0' })
+    expect(reset.listHidden).toBe(false)
+    expect(reset.sleepTimer).toEqual(defaultSettings().sleepTimer)
+    expect(hasDefaultPreferences(reset)).toBe(true)
   })
 })

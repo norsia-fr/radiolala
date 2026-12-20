@@ -35,7 +35,7 @@ onMounted(async () => {
   >
     <template v-if="installed" #footer>
       <p class="tip">
-        Un comportement étrange après la mise à jour ? Options → Données → Nettoyer → « Vider le
+        Un comportement étrange après la mise à jour ? Options → Données → Nettoyage → « Vider le
         cache de l’application » (vos données sont gardées).
       </p>
     </template>

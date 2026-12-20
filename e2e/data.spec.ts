@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
@@ -57,36 +58,89 @@ test('exporter, réimporter (aperçu, choix, annuler), refuser un fichier incomp
   await expect(section.getByRole('button', { name: 'Choisir un fichier…' })).toBeVisible()
 })
 
-test('nettoyer : vider et revenir à la liste initiale (annulables), tout effacer, vider le cache', async ({
-  page,
-}) => {
+test('nettoyer : doublons, volumes, modifications, réglages par défaut', async ({ page }) => {
+  const playlistId = randomUUID()
+  const radio = (name: string, url: string, extra = {}) => ({
+    kind: 'radio',
+    id: randomUUID(),
+    name,
+    streamUrl: `https://flux.exemple.test/${url}.mp3`,
+    tags: [],
+    languages: [],
+    color: '#0d6efd',
+    ...extra,
+  })
+  const library = {
+    version: 1,
+    data: {
+      playlists: [
+        {
+          id: playlistId,
+          name: 'Tests',
+          createdAt: 0,
+          items: [radio('Une', 'a'), radio('Deux', 'b', { volume: 0.4 }), radio('Une bis', 'a')],
+        },
+      ],
+      activePlaylistId: playlistId,
+    },
+  }
+  await page.addInitScript((value) => {
+    if (!localStorage.getItem('radiolala:library')) localStorage.setItem('radiolala:library', value)
+  }, JSON.stringify(library))
+  await page.goto('/')
+  const rows = page.locator('.library .row')
+  await expect(rows).toHaveCount(3)
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  await page.getByRole('tab', { name: 'Données' }).click()
+  const section = page.getByRole('region', { name: 'Données' })
+  const cleanup = () => section.locator('summary', { hasText: 'Nettoyage' }).click()
+  await cleanup()
+  const forgetChanges = section.getByRole('button', { name: 'Oublier les modifications' })
+  const defaults = section.getByRole('button', { name: 'Réglages par défaut' })
+  await expect(forgetChanges).toHaveCount(0)
+  await expect(defaults).toHaveCount(0)
+
+  await expect(section.getByText(/1 radio en double dans « Tests »/)).toBeVisible()
+  await section.getByRole('button', { name: 'Retirer les doublons' }).click()
+  await page.getByRole('button', { name: 'Retirer', exact: true }).click()
+  await expect(rows).toHaveCount(2)
+  await expect(section.getByRole('button', { name: 'Retirer les doublons' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Annuler', exact: true }).click()
+  await expect(rows).toHaveCount(3)
+  await forgetChanges.click()
+  await expect(page.getByRole('button', { name: 'Annuler', exact: true })).toHaveCount(0)
+  await expect(forgetChanges).toHaveCount(0)
+
+  await expect(section.getByText(/Une radio a un volume mémorisé/)).toBeVisible()
+  await section.getByRole('button', { name: 'Oublier les volumes' }).click()
+  await page.getByRole('button', { name: 'Oublier', exact: true }).click()
+  await expect(section.getByRole('button', { name: 'Oublier les volumes' })).toHaveCount(0)
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('radiolala:library') ?? ''))
+    .not.toContain('"volume"')
+
+  await page.getByRole('tab', { name: 'Apparence' }).click()
+  await page.getByRole('button', { name: 'Affichage', exact: true }).click()
+  await page.getByRole('switch', { name: /Masquer la liste/ }).check()
+  await expect(page.getByRole('region', { name: 'Liste des radios' })).toHaveCount(0)
+  await page.getByRole('tab', { name: 'Données' }).click()
+  await cleanup()
+  await defaults.click()
+  await page.getByRole('button', { name: 'Remettre par défaut', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Liste des radios' })).toBeVisible()
+  await expect(defaults).toHaveCount(0)
+})
+
+test('nettoyer : tout effacer, vider le cache', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {
     localStorage.setItem('autre-appli:prefs', 'à garder')
   })
-  await page.getByRole('button', { name: 'Options', exact: true }).click()
-  await page.getByRole('tab', { name: 'Données' }).click()
-  const section = page.getByRole('region', { name: 'Données' })
-  await section.locator('summary', { hasText: 'Nettoyer' }).click()
   const rows = page.locator('.library .row')
   const count = await rows.count()
   expect(count).toBeGreaterThan(3)
-  await expect(section.getByRole('button', { name: 'Revenir à la liste initiale' })).toHaveCount(0)
-
-  await section.getByRole('button', { name: /^Vider « / }).click()
-  await page.getByRole('button', { name: 'Vider', exact: true }).click()
-  await expect(page.locator('.empty-playlist')).toBeVisible()
-  await expect(section.getByRole('button', { name: /^Vider « / })).toHaveCount(0)
-  await expect(section.getByRole('button', { name: 'Revenir à la liste initiale' })).toBeVisible()
-  await page.getByRole('button', { name: 'Annuler', exact: true }).click()
-  await expect(rows).toHaveCount(count)
-
-  await section.getByRole('button', { name: /^Vider « / }).click()
-  await page.getByRole('button', { name: 'Vider', exact: true }).click()
-  await section.getByRole('button', { name: 'Revenir à la liste initiale' }).click()
-  await page.getByRole('button', { name: 'Remplacer', exact: true }).click()
-  await expect(rows).toHaveCount(count)
-  await expect(section.getByRole('button', { name: 'Revenir à la liste initiale' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Options', exact: true }).click()
+  const section = page.getByRole('region', { name: 'Données' })
 
   await page.getByRole('tab', { name: 'Playlists' }).click()
   await page.getByRole('button', { name: 'Nouvelle playlist' }).click()
@@ -96,7 +150,7 @@ test('nettoyer : vider et revenir à la liste initiale (annulables), tout efface
   await expect(page.locator('.empty-playlist')).toBeVisible()
   await page.waitForTimeout(600)
   await page.getByRole('tab', { name: 'Données' }).click()
-  await section.locator('summary', { hasText: 'Nettoyer' }).click()
+  await section.locator('summary', { hasText: 'Nettoyage' }).click()
   await section.getByRole('button', { name: 'Tout effacer' }).click()
   const cleared = page.waitForEvent('load')
   await page.getByRole('dialog').getByRole('button', { name: 'Tout effacer' }).click()
@@ -113,7 +167,7 @@ test('nettoyer : vider et revenir à la liste initiale (annulables), tout efface
   })
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Données' }).click()
-  await section.locator('summary', { hasText: 'Nettoyer' }).click()
+  await section.locator('summary', { hasText: 'Nettoyage' }).click()
   await section.getByRole('button', { name: 'Vider le cache de l’application' }).click()
   const reloaded = page.waitForEvent('load')
   await page.getByRole('button', { name: 'Vider et recharger', exact: true }).click()
