@@ -39,6 +39,9 @@ export type IconName =
   | 'undo'
   | 'redo'
   | 'data'
+  | 'export'
+  | 'import'
+  | 'broom'
 
 interface Shape {
   d: string
@@ -127,6 +130,13 @@ const ICONS: Record<IconName, Shape[]> = {
   warning: [{ d: 'M12 3.5L2.5 20h19zM12 10v4.5' }, { d: 'M12 17.3v.1' }],
   undo: [{ d: 'M8.5 13.5L4 9l4.5-4.5M4 9h10.5a5.5 5.5 0 0 1 0 11H10' }],
   data: [{ d: 'M8 4v12M4.5 12.5L8 16l3.5-3.5M16 20V8M12.5 11.5L16 8l3.5 3.5' }],
+  export: [{ d: 'M12 15V4M7.5 8.5L12 4l4.5 4.5M4 14v6h16v-6' }],
+  import: [{ d: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M4 14v6h16v-6' }],
+  broom: [
+    {
+      d: 'M20 4l-7.5 7.5M9.5 9.5l5 5M9.5 9.5C6.5 10 4.5 12.5 4 20c4-.5 8-2 10.5-5.5M8 15l-2 3M11 16.5l-1.5 2.5',
+    },
+  ],
   redo: [{ d: 'M15.5 13.5L20 9l-4.5-4.5M20 9H9.5a5.5 5.5 0 0 0 0 11H14' }],
 }
 

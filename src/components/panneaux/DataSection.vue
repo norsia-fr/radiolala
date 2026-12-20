@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, reactive, ref } from 'vue'
-import AppIcon from '@/components/ui/AppIcon.vue'
+import AppIcon, { type IconName } from '@/components/ui/AppIcon.vue'
+import ToggleChoice from '@/components/ui/ToggleChoice.vue'
 import CleanupAction from './CleanupAction.vue'
 import type { Id } from '@/domain/common'
 import { duplicateIds, forgetVolumes, radioCount, removeRadios } from '@/domain/libraryOps'
@@ -24,6 +25,7 @@ import { useEditsStore } from '@/stores/edits'
 import { useLibraryStore } from '@/stores/library'
 import { useNoticesStore } from '@/stores/notices'
 import { useSettingsStore } from '@/stores/settings'
+import { useUiStore, type DataPart } from '@/stores/ui'
 
 const { library } = storeToRefs(useLibraryStore())
 const appearanceStore = useAppearanceStore()
@@ -33,6 +35,13 @@ const edits = useEditsStore()
 const { canUndo, canRedo } = storeToRefs(edits)
 const notices = useNoticesStore()
 const dialogs = useDialogsStore()
+const { dataPart: part } = storeToRefs(useUiStore())
+
+const parts: { value: DataPart; label: string; icon: IconName }[] = [
+  { value: 'export', label: 'Exporter', icon: 'export' },
+  { value: 'import', label: 'Importer', icon: 'import' },
+  { value: 'cleanup', label: 'Nettoyage', icon: 'broom' },
+]
 
 const plural = (n: number, word: string) => `${String(n)} ${word}${n > 1 ? 's' : ''}`
 
@@ -269,215 +278,207 @@ const exportedOn = computed(() =>
 
 <template>
   <section class="data" aria-label="Données">
-    <details open>
-      <summary>Exporter</summary>
-      <p class="hint">Un fichier à garder ou à envoyer, à ouvrir ensuite avec « Importer ».</p>
-      <fieldset>
-        <legend>Playlists</legend>
-        <label v-for="playlist in library.playlists" :key="playlist.id" class="switch setting">
-          <span>
-            {{ playlist.name }} <small>{{ plural(radioCount(playlist), 'radio') }}</small>
-          </span>
-          <input
-            type="checkbox"
-            role="switch"
-            :checked="!leftOut.has(playlist.id)"
-            @change="toggle(leftOut, playlist.id, ($event.target as HTMLInputElement).checked)"
-          />
-        </label>
-      </fieldset>
-      <fieldset>
-        <legend>Apparence</legend>
-        <label class="switch setting">
-          <span>Apparence actuelle <small>couleurs et style</small></span>
-          <input v-model="keep.appearance" type="checkbox" role="switch" />
-        </label>
-        <label v-if="appearance.palettes.length" class="switch setting">
-          <span>
-            Palettes personnelles <small>{{ appearance.palettes.length }}</small>
-          </span>
-          <input v-model="keep.palettes" type="checkbox" role="switch" />
-        </label>
-        <label v-if="appearance.styles.length" class="switch setting">
-          <span>
-            Styles personnels <small>{{ appearance.styles.length }}</small>
-          </span>
-          <input v-model="keep.styles" type="checkbox" role="switch" />
-        </label>
-      </fieldset>
-      <div v-if="somethingToExport" class="buttons">
-        <button v-if="canShare" type="button" class="text-button primary" @click="share">
-          <AppIcon name="external" /> Partager…
-        </button>
-        <button type="button" class="text-button" :class="{ primary: !canShare }" @click="download">
-          <AppIcon name="data" /> Enregistrer le fichier
-        </button>
-      </div>
-      <p v-else class="hint">Choisissez au moins un élément.</p>
-    </details>
+    <ToggleChoice v-model="part" label="Que faire ?" :choices="parts" />
 
-    <details open>
-      <summary>Importer</summary>
-      <div
-        v-if="!pending"
-        class="drop"
-        :class="{ dragging }"
-        @dragover.prevent="dragging = true"
-        @dragleave="dragging = false"
-        @drop.prevent="onDrop"
-      >
-        <button type="button" class="text-button primary" @click="picker?.click()">
-          Choisir un fichier…
-        </button>
-        <span class="hint">ou déposez-le ici</span>
-        <input
-          ref="picker"
-          type="file"
-          accept=".json,application/json"
-          class="visually-hidden"
-          tabindex="-1"
-          aria-label="Fichier à importer"
-          @change="onPick"
-        />
-      </div>
-
-      <div v-else class="preview">
-        <p class="hint">
-          Fichier du {{ exportedOn }}.
-          <template v-if="pending.playlists?.length">
-            Ses playlists s’ajoutent aux vôtres, sans rien remplacer.
-          </template>
-        </p>
-        <fieldset v-if="pending.playlists?.length">
+    <Transition name="reveal" mode="out-in">
+      <div v-if="part === 'export'" key="export" class="part">
+        <p class="hint">Un fichier à garder ou à envoyer, à ouvrir ensuite avec « Importer ».</p>
+        <fieldset>
           <legend>Playlists</legend>
-          <label v-for="(playlist, i) in pending.playlists" :key="i" class="switch setting">
+          <label v-for="playlist in library.playlists" :key="playlist.id" class="switch setting">
             <span>
-              {{ playlist.name }}
-              <small>{{
-                plural(
-                  playlist.items.reduce(
-                    (n, item) => n + (item.kind === 'radio' ? 1 : item.radios.length),
-                    0,
-                  ),
-                  'radio',
-                )
-              }}</small>
+              {{ playlist.name }} <small>{{ plural(radioCount(playlist), 'radio') }}</small>
             </span>
             <input
               type="checkbox"
               role="switch"
-              :checked="!skipped.has(i)"
-              @change="toggle(skipped, i, ($event.target as HTMLInputElement).checked)"
+              :checked="!leftOut.has(playlist.id)"
+              @change="toggle(leftOut, playlist.id, ($event.target as HTMLInputElement).checked)"
             />
           </label>
         </fieldset>
-        <fieldset v-if="pending.appearance || pending.palettes?.length || pending.styles?.length">
+        <fieldset>
           <legend>Apparence</legend>
-          <label v-if="pending.appearance" class="switch setting">
-            <span>Apparence <small>remplace couleurs et style actuels</small></span>
-            <input v-model="take.appearance" type="checkbox" role="switch" />
+          <label class="switch setting">
+            <span>Apparence actuelle <small>couleurs et style</small></span>
+            <input v-model="keep.appearance" type="checkbox" role="switch" />
           </label>
-          <label v-if="pending.palettes?.length" class="switch setting">
+          <label v-if="appearance.palettes.length" class="switch setting">
             <span>
-              Palettes personnelles <small>{{ pending.palettes.length }}</small>
+              Palettes personnelles <small>{{ appearance.palettes.length }}</small>
             </span>
-            <input v-model="take.palettes" type="checkbox" role="switch" />
+            <input v-model="keep.palettes" type="checkbox" role="switch" />
           </label>
-          <label v-if="pending.styles?.length" class="switch setting">
+          <label v-if="appearance.styles.length" class="switch setting">
             <span>
-              Styles personnels <small>{{ pending.styles.length }}</small>
+              Styles personnels <small>{{ appearance.styles.length }}</small>
             </span>
-            <input v-model="take.styles" type="checkbox" role="switch" />
+            <input v-model="keep.styles" type="checkbox" role="switch" />
           </label>
         </fieldset>
-        <div class="buttons">
-          <button
-            v-if="somethingToImport"
-            type="button"
-            class="text-button primary"
-            @click="runImport"
-          >
-            Importer
+        <div v-if="somethingToExport" class="buttons">
+          <button v-if="canShare" type="button" class="text-button primary" @click="share">
+            <AppIcon name="external" /> Partager…
           </button>
-          <button type="button" class="text-button" @click="pending = null">Abandonner</button>
+          <button
+            type="button"
+            class="text-button"
+            :class="{ primary: !canShare }"
+            @click="download"
+          >
+            <AppIcon name="data" /> Enregistrer le fichier
+          </button>
+        </div>
+        <p v-else class="hint">Choisissez au moins un élément.</p>
+      </div>
+
+      <div v-else-if="part === 'import'" key="import" class="part">
+        <div
+          v-if="!pending"
+          class="drop"
+          :class="{ dragging }"
+          @dragover.prevent="dragging = true"
+          @dragleave="dragging = false"
+          @drop.prevent="onDrop"
+        >
+          <button type="button" class="text-button primary" @click="picker?.click()">
+            Choisir un fichier…
+          </button>
+          <span class="hint">ou déposez-le ici</span>
+          <input
+            ref="picker"
+            type="file"
+            accept=".json,application/json"
+            class="visually-hidden"
+            tabindex="-1"
+            aria-label="Fichier à importer"
+            @change="onPick"
+          />
+        </div>
+
+        <div v-else class="preview">
+          <p class="hint">
+            Fichier du {{ exportedOn }}.
+            <template v-if="pending.playlists?.length">
+              Ses playlists s’ajoutent aux vôtres, sans rien remplacer.
+            </template>
+          </p>
+          <fieldset v-if="pending.playlists?.length">
+            <legend>Playlists</legend>
+            <label v-for="(playlist, i) in pending.playlists" :key="i" class="switch setting">
+              <span>
+                {{ playlist.name }}
+                <small>{{
+                  plural(
+                    playlist.items.reduce(
+                      (n, item) => n + (item.kind === 'radio' ? 1 : item.radios.length),
+                      0,
+                    ),
+                    'radio',
+                  )
+                }}</small>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                :checked="!skipped.has(i)"
+                @change="toggle(skipped, i, ($event.target as HTMLInputElement).checked)"
+              />
+            </label>
+          </fieldset>
+          <fieldset v-if="pending.appearance || pending.palettes?.length || pending.styles?.length">
+            <legend>Apparence</legend>
+            <label v-if="pending.appearance" class="switch setting">
+              <span>Apparence <small>remplace couleurs et style actuels</small></span>
+              <input v-model="take.appearance" type="checkbox" role="switch" />
+            </label>
+            <label v-if="pending.palettes?.length" class="switch setting">
+              <span>
+                Palettes personnelles <small>{{ pending.palettes.length }}</small>
+              </span>
+              <input v-model="take.palettes" type="checkbox" role="switch" />
+            </label>
+            <label v-if="pending.styles?.length" class="switch setting">
+              <span>
+                Styles personnels <small>{{ pending.styles.length }}</small>
+              </span>
+              <input v-model="take.styles" type="checkbox" role="switch" />
+            </label>
+          </fieldset>
+          <div class="buttons">
+            <button
+              v-if="somethingToImport"
+              type="button"
+              class="text-button primary"
+              @click="runImport"
+            >
+              Importer
+            </button>
+            <button type="button" class="text-button" @click="pending = null">Abandonner</button>
+          </div>
         </div>
       </div>
-    </details>
 
-    <details>
-      <summary>Nettoyage</summary>
-      <TransitionGroup tag="div" name="reveal" class="cleanup">
-        <CleanupAction
-          v-if="duplicates.length"
-          key="duplicates"
-          title="Retirer les doublons"
-          @run="removeDuplicates"
-        >
-          {{ duplicatesSummary }} (même adresse de flux). Une seule de chaque est gardée ; vous
-          pourrez annuler avec la flèche ↶.
-        </CleanupAction>
-        <CleanupAction
-          v-if="lockedVolumes"
-          key="volumes"
-          title="Oublier les volumes"
-          @run="forgetAllVolumes"
-        >
-          {{ volumesSummary }}
-        </CleanupAction>
-        <CleanupAction
-          v-if="canUndo || canRedo"
-          key="changes"
-          title="Oublier les modifications"
-          @run="forgetChanges"
-        >
-          Vide l’historique des flèches Annuler et Rétablir. Ce qui est fait reste fait : plus de
-          retour en arrière possible.
-        </CleanupAction>
-        <CleanupAction
-          v-if="!allDefault"
-          key="defaults"
-          title="Réglages par défaut"
-          @run="resetDefaults"
-        >
-          Remet l’apparence (couleurs, style, affichage) et la minuterie comme au premier lancement.
-          Vos playlists sont conservées.
-        </CleanupAction>
-        <CleanupAction key="erase" title="Tout effacer" @run="eraseAll">
-          Efface toutes les données de Radiolala sur cet appareil : playlists, apparence, palettes
-          et styles personnels, historique et réglages. Sans retour : exportez d’abord ce que vous
-          voulez garder.
-        </CleanupAction>
-        <CleanupAction
-          v-if="installed"
-          key="cache"
-          title="Vider le cache de l’application"
-          @run="resetCache"
-        >
-          En secours, si l’application installée se comporte bizarrement après une mise à jour. Elle
-          se recharge ; vos données sont conservées.
-        </CleanupAction>
-      </TransitionGroup>
-    </details>
+      <div v-else-if="part === 'cleanup'" key="cleanup" class="part">
+        <TransitionGroup tag="div" name="reveal" class="cleanup">
+          <CleanupAction
+            v-if="duplicates.length"
+            key="duplicates"
+            title="Retirer les doublons"
+            @run="removeDuplicates"
+          >
+            {{ duplicatesSummary }} (même adresse de flux). Une seule de chaque est gardée ; vous
+            pourrez annuler avec la flèche ↶.
+          </CleanupAction>
+          <CleanupAction
+            v-if="lockedVolumes"
+            key="volumes"
+            title="Oublier les volumes"
+            @run="forgetAllVolumes"
+          >
+            {{ volumesSummary }}
+          </CleanupAction>
+          <CleanupAction
+            v-if="canUndo || canRedo"
+            key="changes"
+            title="Oublier les modifications"
+            @run="forgetChanges"
+          >
+            Vide l’historique des flèches Annuler et Rétablir. Ce qui est fait reste fait : plus de
+            retour en arrière possible.
+          </CleanupAction>
+          <CleanupAction
+            v-if="!allDefault"
+            key="defaults"
+            title="Réglages par défaut"
+            @run="resetDefaults"
+          >
+            Remet l’apparence (couleurs, style, affichage) et la minuterie comme au premier
+            lancement. Vos playlists sont conservées.
+          </CleanupAction>
+          <CleanupAction key="erase" title="Tout effacer" @run="eraseAll">
+            Efface toutes les données de Radiolala sur cet appareil : playlists, apparence, palettes
+            et styles personnels, historique et réglages. Sans retour : exportez d’abord ce que vous
+            voulez garder.
+          </CleanupAction>
+          <CleanupAction
+            v-if="installed"
+            key="cache"
+            title="Vider le cache de l’application"
+            @run="resetCache"
+          >
+            En secours, si l’application installée se comporte bizarrement après une mise à jour.
+            Elle se recharge ; vos données sont conservées.
+          </CleanupAction>
+        </TransitionGroup>
+      </div>
+    </Transition>
   </section>
 </template>
 
 <style scoped>
-details {
-  border-bottom: 1px solid color-mix(in oklch, currentColor 15%, transparent);
-}
-
-details[open] {
-  padding-bottom: 0.75rem;
-}
-
-summary {
-  padding: 0.75rem 0.25rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-details > :not(summary) {
-  margin-inline: 0.25rem;
+.part {
+  margin: 0.75rem 0.25rem 0;
 }
 
 fieldset {

@@ -1,6 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+/** ouvre une partie de l'onglet Données (sans la refermer si elle est déjà ouverte) */
+async function choose(page: Page, name: string) {
+  const button = page
+    .getByRole('group', { name: 'Que faire ?' })
+    .getByRole('button', { name, exact: true })
+  if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click()
+}
 
 test('exporter, réimporter (aperçu, choix, annuler), refuser un fichier incompatible', async ({
   page,
@@ -9,6 +17,8 @@ test('exporter, réimporter (aperçu, choix, annuler), refuser un fichier incomp
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Données' }).click()
   const section = page.getByRole('region', { name: 'Données' })
+  await expect(section.getByRole('switch')).toHaveCount(0)
+  await choose(page, 'Exporter')
 
   await expect(section.getByText('Palettes personnelles')).toHaveCount(0)
   const appearanceSwitch = section.getByRole('switch', { name: /Apparence actuelle/ })
@@ -33,11 +43,12 @@ test('exporter, réimporter (aperçu, choix, annuler), refuser un fichier incomp
   await page.getByRole('tab', { name: 'Playlists' }).click()
   const before = await page.getByRole('region', { name: 'Playlists' }).locator('li').count()
   await page.getByRole('tab', { name: 'Données' }).click()
+  await choose(page, 'Importer')
 
   await section.getByLabel('Fichier à importer').setInputFiles(path)
   await expect(section.locator('p', { hasText: 'Fichier du' })).toBeVisible()
   await section.getByRole('switch', { name: /remplace couleurs et style/ }).uncheck()
-  await section.getByRole('button', { name: 'Importer', exact: true }).click()
+  await section.locator('.preview').getByRole('button', { name: 'Importer', exact: true }).click()
   await expect(page.getByText('Importé : 1 playlist.')).toBeVisible()
   await expect(section.getByRole('button', { name: 'Choisir un fichier…' })).toBeVisible()
 
@@ -93,7 +104,7 @@ test('nettoyer : doublons, volumes, modifications, réglages par défaut', async
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Données' }).click()
   const section = page.getByRole('region', { name: 'Données' })
-  const cleanup = () => section.locator('summary', { hasText: 'Nettoyage' }).click()
+  const cleanup = () => choose(page, 'Nettoyage')
   await cleanup()
   const forgetChanges = section.getByRole('button', { name: 'Oublier les modifications' })
   const defaults = section.getByRole('button', { name: 'Réglages par défaut' })
@@ -150,7 +161,7 @@ test('nettoyer : tout effacer, vider le cache', async ({ page }) => {
   await expect(page.locator('.empty-playlist')).toBeVisible()
   await page.waitForTimeout(600)
   await page.getByRole('tab', { name: 'Données' }).click()
-  await section.locator('summary', { hasText: 'Nettoyage' }).click()
+  await choose(page, 'Nettoyage')
   await section.getByRole('button', { name: 'Tout effacer' }).click()
   const cleared = page.waitForEvent('load')
   await page.getByRole('dialog').getByRole('button', { name: 'Tout effacer' }).click()
@@ -167,7 +178,7 @@ test('nettoyer : tout effacer, vider le cache', async ({ page }) => {
   })
   await page.getByRole('button', { name: 'Options', exact: true }).click()
   await page.getByRole('tab', { name: 'Données' }).click()
-  await section.locator('summary', { hasText: 'Nettoyage' }).click()
+  await choose(page, 'Nettoyage')
   await section.getByRole('button', { name: 'Vider le cache de l’application' }).click()
   const reloaded = page.waitForEvent('load')
   await page.getByRole('button', { name: 'Vider et recharger', exact: true }).click()

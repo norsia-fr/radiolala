@@ -28,7 +28,7 @@ const model = defineModel<T | null>({ required: true })
 <style scoped>
 .toggle-choice {
   display: grid;
-  grid-auto-columns: 1fr;
+  grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: 0.5rem;
   margin: 0.75rem 0;
@@ -37,10 +37,11 @@ const model = defineModel<T | null>({ required: true })
 button {
   display: flex;
   align-items: center;
+  flex-direction: column;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.2rem;
   min-height: 2.75rem;
-  padding: 0.4rem 0.6rem;
+  padding: 0.45rem 0.4rem;
   border: 2px solid color-mix(in oklch, currentColor 18%, transparent);
   border-radius: 0.55rem;
   background: none;
@@ -52,11 +53,17 @@ button {
     border-color 0.15s;
 }
 
+button > :deep(svg) {
+  width: 1.3em;
+  height: 1.3em;
+}
+
 .small {
   margin-top: -0.25rem;
 }
 
 .small button {
+  flex-direction: row;
   min-height: 2.2rem;
   border-width: 1px;
   font-size: 0.92rem;

@@ -9,6 +9,7 @@ export type OptionsTab = 'add' | 'playlists' | 'appearance' | 'data'
 export type AppearancePart = 'colors' | 'style' | 'display'
 export type ColorsTool = 'create' | 'edit'
 export type StyleGroup = 'player' | 'list' | 'names'
+export type DataPart = 'export' | 'import' | 'cleanup'
 
 export const useUiStore = defineStore('ui', () => {
   const libraryStore = useLibraryStore()
@@ -22,6 +23,7 @@ export const useUiStore = defineStore('ui', () => {
   const appearancePart = ref<AppearancePart | null>(null)
   const colorsTool = ref<ColorsTool | null>(null)
   const styleGroup = ref<StyleGroup | null>(null)
+  const dataPart = ref<DataPart | null>(null)
   /** élément à faire défiler jusqu'à l'écran (consommé par la liste) */
   const revealId = ref<Id | null>(null)
   /** playlist où « Ajouter » range les nouveautés (null : la playlist affichée) */
@@ -82,6 +84,7 @@ export const useUiStore = defineStore('ui', () => {
     appearancePart,
     colorsTool,
     styleGroup,
+    dataPart,
     revealId,
     addTargetId,
     addTarget,
