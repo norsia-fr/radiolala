@@ -12,6 +12,7 @@ describe('safeUrl', () => {
     expect(safeUrl('JaVaScRiPt:alert(1)')).toBeNull()
     expect(safeUrl('data:text/html,<script>alert(1)</script>')).toBeNull()
     expect(safeUrl('vbscript:msgbox(1)')).toBeNull()
+    expect(safeUrl('https://bbc.co.uk@piege.fr/')).toBeNull()
   })
 
   it('refuse les valeurs qui ne sont pas des adresses', () => {

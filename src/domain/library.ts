@@ -4,16 +4,27 @@ import {
   HttpUrlSchema,
   IdSchema,
   TimestampSchema,
+  cleanLine,
+  cleanText,
   nameSchema,
   cloneData,
   newId,
   type Id,
 } from './common'
 
-const TextSchema = v.pipe(v.string(), v.trim(), v.maxLength(1000))
+const TextSchema = v.pipe(v.string(), v.transform(cleanText), v.trim(), v.maxLength(1000))
 
 const TagsSchema = v.pipe(
-  v.array(v.pipe(v.string(), v.trim(), v.toLowerCase(), v.minLength(1), v.maxLength(50))),
+  v.array(
+    v.pipe(
+      v.string(),
+      v.transform(cleanLine),
+      v.trim(),
+      v.toLowerCase(),
+      v.minLength(1),
+      v.maxLength(50),
+    ),
+  ),
   v.maxLength(30),
   v.transform((tags) => [...new Set(tags)]),
 )
@@ -26,7 +37,7 @@ const radioData = {
   tags: TagsSchema,
   country: v.optional(v.pipe(v.string(), v.regex(/^[A-Z]{2}$/))),
   languages: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[a-z]{2,3}$/))), v.maxLength(10)),
-  codec: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(20))),
+  codec: v.optional(v.pipe(v.string(), v.transform(cleanLine), v.trim(), v.maxLength(20))),
   bitrate: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(10_000))),
   radioBrowserId: v.optional(IdSchema),
   color: ColorSchema,
