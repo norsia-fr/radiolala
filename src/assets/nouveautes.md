@@ -6,14 +6,16 @@ Version actuelle : **3.0.0**
 
 ### Version 3.0.0 — décembre 2026
 
-- **Radiolala entièrement réécrite** : plus rapide, plus légère et plus sûre, avec une interface repensée. Les réglages et playlists de la version 2 ne sont pas repris : la liste initiale est proposée au premier lancement.
-- **Player épuré** : le volume et l'arrêt programmé s'ouvrent sous le player, le décompte de l'arrêt programmé s'affiche en haut, et pendant le fondu de fin un clic sur « Arrêt… » coupe tout de suite.
-- **Bibliothèque** : dossiers dépliables, glisser-déposer (appui long au doigt), fiches des radios et des dossiers revues. Un clic sur le nom de la radio en cours la montre dans la liste.
-- **Recherche** de radios dans l'annuaire Radio-Browser, avec filtres (pays, langue, genre) et écoute avant l'ajout.
+- **Radiolala entièrement réécrite** : plus rapide, plus légère et plus sûre, avec une interface repensée. Les playlists et réglages de la version 2 ne sont pas repris : la liste initiale est proposée au premier lancement.
+- **Options pas à pas** : chaque panneau ne montre que ce qui sert, un choix après l'autre, et de légères animations montrent ce qui apparaît ou disparaît.
+- **Player épuré** : le volume et l'arrêt programmé s'ouvrent sous le player, le décompte s'affiche en haut, et pendant le fondu de fin un clic sur « Arrêt… » coupe tout de suite. Un clic sur le nom de la radio en cours la montre dans la liste.
+- **Ajouter** : recherche dans l'annuaire Radio-Browser (filtres pays, langue, genre, écoute avant l'ajout) ou saisie à la main, dans la playlist de votre choix sans quitter celle que vous écoutez.
+- **Playlists** : création, renommage et duplication sur place ; « Réorganiser la liste » par glisser-déposer (appui long au doigt). Le tri automatique est retiré.
+- **Fiches des radios et des dossiers** : tout s'y règle directement, et « Tout annuler » remet comme à l'ouverture. Un dossier peut colorer ses radios (palette, sa propre couleur ou une couleur choisie) et avoir son propre fond.
+- **Apparence en trois parties** : les **couleurs** (palettes complètes, générateur, retouches avec alerte quand un texte devient peu lisible), le **style** (polices, tailles, arrondis, dégradés, réglés au curseur) et l'**affichage** (bouton « i » à gauche, à droite ou masqué, boutons en bas, pleine largeur, liste masquée).
 - **Historique d'écoute**, avec le temps passé sur chaque radio.
-- **Apparence en deux réglages indépendants** : les **couleurs** (palettes complètes, générateur à partir d'une couleur, retouches avec alerte quand un texte devient peu lisible) et le **style** (polices, tailles, arrondis, dégradés).
 - **Annuler / Rétablir** : les flèches en haut du panneau Options défont et refont tout ce que vous y changez.
-- **Données** : export et import dans un nouveau format, partage direct depuis un téléphone, nettoyage qui ne touche qu'aux données de Radiolala.
+- **Données** : export et import dans un nouveau format, vérifié strictement, et partage direct depuis un téléphone. Le **nettoyage** retire les doublons, oublie les volumes mémorisés ou l'historique des modifications, remet les réglages par défaut ou efface tout, sans toucher aux autres applications.
 
 ### Version 2.0.2 — décembre 2026
 

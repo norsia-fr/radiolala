@@ -30,9 +30,9 @@ Les réglages se trouvent dans le panneau **Options** (icône en haut à gauche)
 
 ### Ajouter des radios
 
-- Options → **Ajouter** : la radio va dans la playlist affichée.
-- **Rechercher une radio** interroge Radio-Browser, un annuaire libre de radios du monde entier. Les **filtres** affinent par pays, langue ou genre. Le bouton d'écoute de chaque résultat permet de l'essayer avant de l'ajouter avec **+**.
-- **Radio (saisie manuelle)** : pour une radio absente de l'annuaire, si vous connaissez l'adresse de son flux.
+- Options → **Ajouter**. En haut, **Dans** indique la playlist où ranger les ajouts ; en choisir une autre ne change pas celle que vous écoutez. L'**œil** la montre dans la liste, le temps de vérifier.
+- **Radio**, puis **Rechercher** : interroge Radio-Browser, un annuaire libre de radios du monde entier. Les **filtres** affinent par pays, langue ou genre. Le bouton d'écoute de chaque résultat permet de l'essayer avant de l'ajouter avec **+**.
+- **Radio**, puis **À la main** : pour une radio absente de l'annuaire, si vous connaissez l'adresse de son flux. L'essentiel d'abord ; le reste sous **Plus de détails**.
 - **Dossier** : pour ranger plusieurs radios ensemble. Un dossier se déplie d'un clic.
 
 ### Fiches des radios et des dossiers
@@ -50,8 +50,8 @@ Les réglages se trouvent dans le panneau **Options** (icône en haut à gauche)
 
 ### Playlists
 
-- Options → **Playlists** : **Afficher** une playlist, la **Renommer**, la **Dupliquer** (une vraie copie, indépendante), l'**Ajouter à la courante** (sans doublons), la **Supprimer**.
-- **Nouvelle playlist vide**, ou **Recharger la liste initiale** pour retrouver la sélection de départ dans une nouvelle playlist.
+- Options → **Playlists** : **Afficher** une playlist, ou l'**Ajouter à la courante** (sans doublons). Les icônes de chaque carte la **renomment** sur place, la **dupliquent** (une vraie copie, indépendante) ou la **suppriment**.
+- Le **+** sous les cartes crée une playlist vide. **Recharger la liste initiale**, en haut, retrouve la sélection de départ dans une nouvelle playlist.
 
 ### Historique
 
@@ -75,7 +75,7 @@ Options → **Apparence** propose trois boutons : **Couleurs**, **Style** et **A
 ### Style
 
 - Le style règle la forme : polices, tailles, arrondis, dégradés, espacements, interlettrage, gras, ombre des noms. Six styles sont fournis, plus **Au hasard**.
-- Sous les cartes, **Player**, **Liste** et **Noms** détaillent chaque réglage de leur partie.
+- Sous les cartes, **Retoucher le style** : **Player**, **Liste** et **Noms** détaillent chaque réglage de leur partie, au curseur.
 
 ### Affichage
 
@@ -89,7 +89,7 @@ Ces préférences ne changent pas quand vous choisissez un autre style :
 ### Enregistrer et annuler
 
 - **Enregistrer ces couleurs** et **Enregistrer ce style** ajoutent vos créations aux cartes (50 de chaque au plus). Le bouton n'apparaît que si la combinaison actuelle n'existe pas déjà. Vos cartes se renomment et se suppriment.
-- Les flèches **Annuler** et **Rétablir**, en haut du panneau Options, défont et refont tout ce que vous changez dans ce panneau (jusqu'à 50 étapes). Au clavier : Ctrl+Z, et Ctrl+Maj+Z ou Ctrl+Y.
+- Les flèches **Annuler** et **Rétablir**, en haut du panneau Options, défont et refont tout ce que vous changez dans ce panneau (jusqu'à 50 étapes). Au clavier : Ctrl+Z, et Ctrl+Maj+Z ou Ctrl+Y. Dans les fiches des radios et des dossiers, c'est **Tout annuler**.
 
 ## Vos données
 
