@@ -211,13 +211,61 @@ test('modifier une radio et la sortir de son dossier', async ({ page }) => {
 test('supprimer un dossier en gardant ses radios', async ({ page }) => {
   await setup(page)
   await page.getByRole('button', { name: 'Fiche du dossier Dossier' }).click()
-  await page.getByRole('button', { name: 'Supprimer le dossier seul' }).click()
-  await page
-    .getByRole('dialog', { name: 'Supprimer le dossier' })
-    .getByRole('button', { name: 'Supprimer' })
-    .click()
+  const sheet = page.getByRole('dialog', { name: 'Dossier' })
+  await sheet.getByRole('button', { name: 'Supprimer le dossier' }).click()
+  await sheet.getByRole('button', { name: 'Annuler' }).click()
+  await sheet.getByRole('button', { name: 'Supprimer le dossier' }).click()
+  await expect(sheet.getByRole('button', { name: /Supprimer avec ses 1 radio/ })).toBeVisible()
+  await sheet.getByRole('button', { name: /Supprimer le dossier seul/ }).click()
   expect(await order(page)).toEqual(['Alpha', 'Bravo', 'Charlie', 'Delta'])
   await expect(page.getByText('Dossier « Dossier » supprimé.')).toBeVisible()
+})
+
+test('fiche dossier : réglages directs, puis « Tout annuler »', async ({ page }) => {
+  await setup(page)
+  await page.getByRole('button', { name: 'Fiche du dossier Dossier' }).click()
+  let sheet = page.getByRole('dialog', { name: 'Dossier' })
+  await expect(sheet.getByRole('button', { name: 'Tout annuler' })).toHaveCount(0)
+
+  await sheet.getByRole('button', { name: 'Renommer le dossier' }).click()
+  await sheet.getByLabel('Nouveau nom du dossier').fill('Classique')
+  await page.keyboard.press('Enter')
+  sheet = page.getByRole('dialog', { name: 'Classique' })
+  await expect(sheet).toBeVisible()
+  expect(await order(page)).toEqual(['Alpha', 'Classique', 'Charlie', 'Delta'])
+
+  await sheet.getByLabel('Description').fill('Pour travailler')
+  await sheet.getByLabel('Description').blur()
+  await sheet.getByRole('switch', { name: 'Couleur du nom personnalisée' }).check()
+  await expect(sheet.getByLabel('Couleur du nom du dossier')).toBeVisible()
+  const likeFolder = sheet.getByRole('button', { name: 'Comme le dossier' })
+  const custom = sheet.getByRole('button', { name: 'Personnalisée' })
+  await expect(custom).toHaveAttribute('aria-pressed', 'true')
+  await likeFolder.click()
+  await expect(likeFolder).toHaveAttribute('aria-pressed', 'true')
+  await expect(custom).toHaveAttribute('aria-pressed', 'false')
+  await custom.click()
+  await expect(sheet.getByRole('group', { name: 'Couleur des radios' })).toBeVisible()
+  await sheet.getByText('Personnalisé', { exact: true }).click()
+  await expect(sheet.getByLabel('Couleur du fond du dossier ouvert')).toBeVisible()
+  let saved = await stored(page)
+  expect(saved).toContain('"description":"Pour travailler"')
+  expect(saved).toContain('"listColor":"#198754"')
+  expect(saved).toContain('"nameColor"')
+  const bravo = (
+    JSON.parse(saved) as { data: { playlists: { items: { radios?: { color: string }[] }[] }[] } }
+  ).data.playlists[0]?.items[1]?.radios?.[0]
+  expect(bravo?.color).toBe('#198754')
+
+  await sheet.getByRole('button', { name: 'Tout annuler' }).click()
+  sheet = page.getByRole('dialog', { name: 'Dossier' })
+  await expect(sheet.getByRole('button', { name: 'Tout annuler' })).toHaveCount(0)
+  expect(await order(page)).toEqual(['Alpha', 'Dossier', 'Charlie', 'Delta'])
+  saved = await stored(page)
+  expect(saved).not.toContain('Pour travailler')
+  expect(saved).not.toContain('listColor')
+  await sheet.getByRole('button', { name: 'Terminé' }).click()
+  await expect(sheet).toBeHidden()
 })
 
 test('playlists : renommer et créer sur place, recharger la liste initiale', async ({ page }) => {

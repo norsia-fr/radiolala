@@ -26,7 +26,8 @@ const colors = computed(() => {
   return { backgroundColor: props.folder.color, color: text, '--shadow-color': shadowFor(text) }
 })
 const tint = computed(() => ({
-  backgroundColor: `color-mix(in oklch, ${props.folder.color} 22%, var(--page-bg))`,
+  backgroundColor:
+    props.folder.listColor ?? `color-mix(in oklch, ${props.folder.color} 22%, var(--page-bg))`,
 }))
 
 function onKeyDown(event: KeyboardEvent) {

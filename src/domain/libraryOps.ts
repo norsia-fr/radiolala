@@ -215,3 +215,26 @@ export function forgetVolumes(playlists: readonly Playlist[]): number {
   }
   return count
 }
+
+/** les volumes mémorisés de `from` reportés dans `into` (radio par radio) : remettre un
+ * instantané ne doit pas défaire un volume réglé entre-temps depuis le player */
+export function keepVolumes(into: Library, from: Library): Library {
+  const volumes = new Map<Id, number | undefined>()
+  for (const playlist of from.playlists) {
+    for (const { radio } of radiosOf(playlist)) volumes.set(radio.id, radio.volume)
+  }
+  for (const playlist of into.playlists) {
+    for (const { radio } of radiosOf(playlist)) {
+      if (!volumes.has(radio.id)) continue
+      const volume = volumes.get(radio.id)
+      if (volume === undefined) delete radio.volume
+      else radio.volume = volume
+    }
+  }
+  return into
+}
+
+/** comparaison de deux états de la bibliothèque, volumes mis à part */
+export function libraryKey(library: Library): string {
+  return JSON.stringify(library, (key, value: unknown) => (key === 'volume' ? undefined : value))
+}

@@ -34,7 +34,10 @@ defineExpose({ close })
   >
     <div class="frame">
       <header>
-        <h2 :id="titleId">{{ title }}</h2>
+        <h2 :id="titleId">
+          <slot name="title">{{ title }}</slot>
+        </h2>
+        <slot name="header-actions" />
         <button
           v-if="!hideClose"
           type="button"

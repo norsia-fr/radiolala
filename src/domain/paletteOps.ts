@@ -1,4 +1,4 @@
-import type { Playlist, Radio } from './library'
+import type { Folder, Playlist, Radio } from './library'
 
 import type { PaletteOrder } from './appearance'
 
@@ -38,18 +38,32 @@ export function applyPalette(
   random: () => number = Math.random,
 ): void {
   const top = paletteSequence(colors, playlist.items.length, order, random)
-  const ordered = order === 'reverse' ? [...colors].reverse() : [...colors]
   playlist.items.forEach((item, i) => {
     const color = top[i]
     if (!color) return
     item.color = color
     if (item.kind !== 'folder') return
-    const start = ordered.indexOf(color) + 1
-    const children = paletteSequence(colors, item.radios.length, order, random, start)
-    item.radios.forEach((radio, j) => {
-      const childColor = children[j]
-      if (childColor) radio.color = childColor
-    })
+    colorFolderRadios(item, folderPalette(item, colors, order, random))
+  })
+}
+
+/** les couleurs que `applyPalette` donnerait aux radios du dossier, à partir de la couleur
+ * qui suit celle du dossier */
+export function folderPalette(
+  folder: Folder,
+  colors: readonly string[],
+  order: PaletteOrder = 'forward',
+  random: () => number = Math.random,
+): string[] {
+  const ordered = order === 'reverse' ? [...colors].reverse() : [...colors]
+  const start = ordered.indexOf(folder.color) + 1
+  return paletteSequence(colors, folder.radios.length, order, random, start)
+}
+
+export function colorFolderRadios(folder: Folder, colors: readonly string[]): void {
+  folder.radios.forEach((radio, i) => {
+    const color = colors[i]
+    if (color) radio.color = color
   })
 }
 

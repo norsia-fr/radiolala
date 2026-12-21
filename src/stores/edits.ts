@@ -1,7 +1,8 @@
 import { defineStore, storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import type { Appearance } from '@/domain/appearance'
-import { radiosOf, type Library } from '@/domain/library'
+import type { Library } from '@/domain/library'
+import { keepVolumes } from '@/domain/libraryOps'
 import { useAppearanceStore } from './appearance'
 import { useLibraryStore } from './library'
 
@@ -100,19 +101,7 @@ export const useEditsStore = defineStore('edits', () => {
   /** remet un instantané en place, en gardant les volumes actuels des radios */
   function restore(snapshot: string) {
     const state = JSON.parse(snapshot) as State
-    const volumes = new Map<string, number | undefined>()
-    for (const playlist of library.value.playlists) {
-      for (const { radio } of radiosOf(playlist)) volumes.set(radio.id, radio.volume)
-    }
-    for (const playlist of state.library.playlists) {
-      for (const { radio } of radiosOf(playlist)) {
-        if (!volumes.has(radio.id)) continue
-        const volume = volumes.get(radio.id)
-        if (volume === undefined) delete radio.volume
-        else radio.volume = volume
-      }
-    }
-    library.value = state.library
+    library.value = keepVolumes(state.library, library.value)
     appearance.value = state.appearance
     current = serialize()
   }

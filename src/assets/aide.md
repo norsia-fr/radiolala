@@ -37,9 +37,10 @@ Les réglages se trouvent dans le panneau **Options** (icône en haut à gauche)
 
 ### Fiches des radios et des dossiers
 
-- Le **i** d'une ligne ouvre sa fiche : genres, pays, langues, format, liens vers le site et le flux, volume mémorisé.
-- **Modifier** : nom, adresses, description, genres, couleurs, dossier ou playlist.
-- **Supprimer** : une confirmation est demandée. Un dossier peut être supprimé seul (ses radios restent) ou avec ses radios.
+- Le **i** d'une ligne ouvre sa fiche.
+- Fiche d'une radio : genres, pays, langues, format, liens vers le site et le flux, volume mémorisé. **Modifier** : nom, adresses, description, genres, couleurs, dossier ou playlist. **Supprimer** demande une confirmation.
+- Fiche d'un dossier : tout se règle directement et se voit aussitôt dans la liste. Le crayon renomme ; la playlist, la description, la couleur du dossier et de son nom, les couleurs de ses radios (**Palette**, **Comme le dossier** ou **Personnalisée** ; le choix actuel est en surbrillance) et le fond du dossier ouvert se changent sur place. **Tout annuler** remet le dossier comme à l'ouverture de la fiche.
+- La corbeille rouge d'un dossier propose de le supprimer seul (ses radios restent à sa place) ou avec ses radios.
 
 ### Mettre en ordre
 

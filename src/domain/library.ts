@@ -49,6 +49,8 @@ const folderData = {
   description: v.optional(TextSchema),
   color: ColorSchema,
   nameColor: v.optional(ColorSchema),
+  /** fond de la liste dépliée ; absent : nuance de la couleur du dossier */
+  listColor: v.optional(ColorSchema),
 }
 
 export const RadioDataSchema = v.strictObject(radioData)

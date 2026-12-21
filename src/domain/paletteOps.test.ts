@@ -4,7 +4,9 @@ import type { Folder, Playlist, Radio } from './library'
 import {
   applyPalette,
   clearNameColors,
+  colorFolderRadios,
   fillColor,
+  folderPalette,
   hasNameColors,
   paletteFromPlaylist,
   paletteSequence,
@@ -92,5 +94,22 @@ describe('replaceColors', () => {
       '#333333',
     ])
     expect(inside[0]?.color).toBe('#444444')
+  })
+})
+
+describe('couleurs des radios d’un dossier', () => {
+  const colors = ['#111111', '#222222', '#333333']
+
+  it('suit la palette à partir de la couleur qui suit celle du dossier', () => {
+    const f = { ...folder([radio(), radio(), radio()]), color: '#222222' }
+    expect(folderPalette(f, colors)).toEqual(['#333333', '#111111', '#222222'])
+    expect(folderPalette(f, colors, 'reverse')).toEqual(['#111111', '#333333', '#222222'])
+    colorFolderRadios(f, folderPalette(f, colors))
+    expect(f.radios.map((r) => r.color)).toEqual(['#333333', '#111111', '#222222'])
+  })
+
+  it('dossier hors palette : depuis la première couleur', () => {
+    const f = folder([radio(), radio()])
+    expect(folderPalette(f, colors)).toEqual(['#111111', '#222222'])
   })
 })

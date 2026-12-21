@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { describe, expect, it } from 'vitest'
-import { newId } from './common'
+import { cloneData, newId } from './common'
 import {
   LibrarySchema,
   createPlaylist,
@@ -13,6 +13,8 @@ import {
   addRadio,
   duplicateIds,
   forgetVolumes,
+  keepVolumes,
+  libraryKey,
   locate,
   mergePlaylist,
   moveItem,
@@ -200,5 +202,29 @@ describe('nettoyage', () => {
     expect(a.volume).toBeUndefined()
     expect(forgetVolumes(library.playlists)).toBe(0)
     valid(library)
+  })
+})
+
+describe('remise en place d’un instantané', () => {
+  it('garde les volumes actuels et ignore les volumes dans la comparaison', () => {
+    const { library, b } = setup()
+    const snapshot = cloneData(library)
+    b.volume = 0.3
+    b.name = 'B modifiée'
+    expect(libraryKey(library)).not.toBe(libraryKey(snapshot))
+    const restored = keepVolumes(cloneData(snapshot), library)
+    const found = locate(restored, b.id)?.item
+    expect(found).toMatchObject({ name: 'B', volume: 0.3 })
+    b.name = 'B'
+    expect(libraryKey(library)).toBe(libraryKey(snapshot))
+    valid(restored)
+  })
+
+  it('le fond du dossier ouvert est facultatif et validé', () => {
+    const { library, folder } = setup()
+    folder.listColor = '#123456'
+    valid(library)
+    folder.listColor = 'rouge'
+    expect(v.safeParse(LibrarySchema, library).success).toBe(false)
   })
 })
