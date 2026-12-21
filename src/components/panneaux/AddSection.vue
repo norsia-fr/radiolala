@@ -132,7 +132,6 @@ function addedFolder(data: FolderFormResult) {
             :key="formKey"
             form-id="add-radio"
             :playlist-id="addTarget.id"
-            compact
             @save="addedRadio"
           >
             <div class="actions">

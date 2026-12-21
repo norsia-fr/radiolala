@@ -6,13 +6,14 @@ import AppDialog from '@/components/ui/AppDialog.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import ColorSwatches from '@/components/ui/ColorSwatches.vue'
 import SegmentedChoice from '@/components/ui/SegmentedChoice.vue'
-import { cleanText, cloneData, nameSchema, type Id } from '@/domain/common'
-import { keepVolumes, libraryKey, locate, moveItem, removeItem } from '@/domain/libraryOps'
+import { cleanText, nameSchema, type Id } from '@/domain/common'
+import { locate, moveItem, removeItem } from '@/domain/libraryOps'
 import { colorFolderRadios, folderPalette } from '@/domain/paletteOps'
 import { useAppearanceStore } from '@/stores/appearance'
 import { useLibraryStore } from '@/stores/library'
 import { useNoticesStore } from '@/stores/notices'
 import { readableTextColor } from '@/utils/color'
+import { useSheetSnapshot } from './useSheetSnapshot'
 
 const props = defineProps<{ folderId: Id }>()
 const emit = defineEmits<{ close: [] }>()
@@ -29,12 +30,11 @@ const radiosLabel = computed(() => `${String(count.value)} radio${count.value > 
 
 /* ---- Annuler les changements : la bibliothèque telle qu'à l'ouverture de la fiche ---- */
 
-const initial = cloneData(library.value)
-const initialKey = libraryKey(initial)
-const changed = computed(() => libraryKey(library.value) !== initialKey)
+const snapshot = useSheetSnapshot()
+const changed = snapshot.changed
 
 function revert() {
-  library.value = keepVolumes(cloneData(initial), library.value)
+  snapshot.revert()
   renaming.value = false
   customChosen.value = false
 }

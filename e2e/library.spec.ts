@@ -163,8 +163,8 @@ test('ajouter : radio à la main avec vérification, puis « Terminé »', async
 
   await page.getByRole('button', { name: 'Fiche de Écho' }).click()
   const sheet = page.getByRole('dialog', { name: 'Écho' })
-  await expect(sheet.getByText('Belgique')).toBeVisible()
-  await expect(sheet.getByText('jazz, soul')).toBeVisible()
+  await expect(sheet.getByLabel('Pays')).toHaveValue('BE')
+  await expect(sheet.getByLabel('Genres (séparés par des virgules)')).toHaveValue('jazz, soul')
 })
 
 test('ajouter : dossier dans une autre playlist, aperçu sans changer la courante', async ({
@@ -194,18 +194,42 @@ test('ajouter : dossier dans une autre playlist, aperçu sans changer la courant
   await expect(panel.getByLabel('Nom du dossier')).toHaveCount(0)
 })
 
-test('modifier une radio et la sortir de son dossier', async ({ page }) => {
+test('fiche radio : réglages directs, valeur refusée, sortir du dossier, tout annuler', async ({
+  page,
+}) => {
   await setup(page)
   await page.locator('.folder .row-main').click()
   await page.getByRole('button', { name: 'Fiche de Bravo' }).click()
-  await page.getByRole('button', { name: 'Modifier' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Modifier la radio' })
-  await dialog.getByLabel('Nom').fill('Bravo bis')
-  await dialog.getByLabel('Dossier').selectOption({ label: 'Aucun' })
-  await dialog.getByRole('button', { name: 'Enregistrer' }).click()
-  await expect(page.getByRole('dialog', { name: 'Bravo bis' })).toBeVisible()
-  await page.keyboard.press('Escape')
+  let sheet = page.getByRole('dialog', { name: 'Bravo' })
+  await expect(sheet.getByRole('button', { name: 'Tout annuler' })).toHaveCount(0)
+
+  await sheet.getByRole('button', { name: 'Renommer la radio' }).click()
+  await sheet.getByLabel('Nouveau nom de la radio').fill('Bravo bis')
+  await page.keyboard.press('Enter')
+  sheet = page.getByRole('dialog', { name: 'Bravo bis' })
+  await expect(sheet).toBeVisible()
+
+  const streamField = sheet.getByLabel('Adresse du flux')
+  await streamField.fill('javascript:alert(1)')
+  await streamField.blur()
+  await expect(
+    sheet.getByText('Indiquez une adresse commençant par http:// ou https://.'),
+  ).toBeVisible()
+  expect(await stored(page)).not.toContain('javascript:')
+
+  await sheet.getByLabel('Genres (séparés par des virgules)').fill('rock, pop')
+  await sheet.getByLabel('Genres (séparés par des virgules)').blur()
+  await sheet.getByLabel('Dossier de la radio').selectOption({ label: 'Aucun dossier' })
   expect(await order(page)).toEqual(['Alpha', 'Dossier', 'Charlie', 'Delta', 'Bravo bis'])
+  expect(await stored(page)).toContain('"tags":["rock","pop"]')
+
+  await sheet.getByRole('button', { name: 'Tout annuler' }).click()
+  sheet = page.getByRole('dialog', { name: 'Bravo' })
+  await expect(sheet.getByText(/Indiquez une adresse/)).toHaveCount(0)
+  await expect(sheet.getByLabel('Adresse du flux')).toHaveValue(/Bravo\.mp3$/)
+  expect(await order(page)).toEqual(['Alpha', 'Dossier', '› Bravo', 'Charlie', 'Delta'])
+  await sheet.getByRole('button', { name: 'Terminé' }).click()
+  await expect(sheet).toBeHidden()
 })
 
 test('supprimer un dossier en gardant ses radios', async ({ page }) => {
@@ -305,11 +329,10 @@ test('playlists : dupliquer (copie indépendante), fusionner, supprimer', async 
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
   await page.getByRole('button', { name: 'Fiche de Alpha' }).click()
-  await page.getByRole('button', { name: 'Supprimer' }).click()
-  await page
-    .getByRole('dialog', { name: 'Supprimer la radio' })
-    .getByRole('button', { name: 'Supprimer' })
-    .click()
+  const alpha = page.getByRole('dialog', { name: 'Alpha' })
+  await alpha.getByRole('button', { name: 'Supprimer la radio' }).click()
+  await expect(alpha.getByText('Supprimer « Alpha » de la playlist ?')).toBeVisible()
+  await alpha.getByRole('button', { name: 'Supprimer la radio' }).click()
   expect(await order(page)).toEqual(['Dossier', 'Charlie', 'Delta'])
 
   await openOptions(page, 'Playlists')

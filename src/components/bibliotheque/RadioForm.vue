@@ -6,7 +6,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import ColorSwatches from '@/components/ui/ColorSwatches.vue'
 import { COUNTRY_CODES, LANGUAGE_CODES } from '@/data/codes'
 import type { Id } from '@/domain/common'
-import { RadioDataSchema, type Radio, type RadioData } from '@/domain/library'
+import { RadioDataSchema, type RadioData } from '@/domain/library'
 import { nextItemColors } from '@/domain/libraryOps'
 import { useAppearanceStore } from '@/stores/appearance'
 import { useLibraryStore } from '@/stores/library'
@@ -18,19 +18,8 @@ export interface RadioFormResult {
   folderId: Id | null
 }
 
-/**
- * Formulaire d'une radio (nouvelle ou existante).
- * compact : l'essentiel d'abord, le reste dans « Plus de détails ».
- */
-const props = defineProps<{
-  formId: string
-  playlistId: Id
-  radio?: Radio
-  folderId?: Id | null
-  compact?: boolean
-  /** proposer de changer de playlist (la fiche d'une radio existante) */
-  choosePlaylist?: boolean
-}>()
+/** Formulaire d'une nouvelle radio : l'essentiel d'abord, le reste dans « Plus de détails » */
+const props = defineProps<{ formId: string; playlistId: Id }>()
 const emit = defineEmits<{ save: [result: RadioFormResult] }>()
 
 const { library } = storeToRefs(useLibraryStore())
@@ -46,38 +35,35 @@ const languageOptions = LANGUAGE_CODES.map((code) => ({ code, name: languageName
 const playlistOf = (id: Id) => library.value.playlists.find((p) => p.id === id)
 
 function initialForm() {
-  const r = props.radio
   const target = playlistOf(props.playlistId)
   const colors = target ? nextItemColors(target, appearance.value.radios) : { color: '#0d6efd' }
   return {
-    name: r?.name ?? '',
-    streamUrl: r?.streamUrl ?? '',
-    homepage: r?.homepage ?? '',
-    description: r?.description ?? '',
-    tags: r?.tags.join(', ') ?? '',
-    country: r?.country ?? '',
-    languages: [...(r?.languages ?? [])],
+    name: '',
+    streamUrl: '',
+    homepage: '',
+    description: '',
+    tags: '',
+    country: '',
+    languages: [] as string[],
     addLanguage: '',
-    color: r?.color ?? colors.color,
-    customNameColor: Boolean(r ? r.nameColor : colors.nameColor),
-    nameColor: r?.nameColor ?? colors.nameColor ?? '#ffffff',
-    playlistId: props.playlistId,
-    folderId: props.folderId ?? '',
+    color: colors.color,
+    customNameColor: Boolean(colors.nameColor),
+    nameColor: colors.nameColor ?? '#ffffff',
+    folderId: '',
   }
 }
 
 const form = reactive(initialForm())
 watch(
   () => props.playlistId,
-  (id) => {
-    form.playlistId = id
+  () => {
     form.folderId = ''
   },
 )
 const errors = ref<Partial<Record<keyof RadioData, string>>>({})
 
 const folders = computed(
-  () => playlistOf(form.playlistId)?.items.filter((item) => item.kind === 'folder') ?? [],
+  () => playlistOf(props.playlistId)?.items.filter((item) => item.kind === 'folder') ?? [],
 )
 
 const MESSAGES: Partial<Record<keyof RadioData, string>> = {
@@ -98,9 +84,7 @@ function addLanguage() {
 }
 
 function candidate(): Record<string, unknown> {
-  const r = props.radio
   const optional = (value: string) => (value.trim() ? value.trim() : undefined)
-  const sameStream = r?.streamUrl === form.streamUrl.trim()
   const data: Record<string, unknown> = {
     name: form.name,
     streamUrl: form.streamUrl,
@@ -109,9 +93,6 @@ function candidate(): Record<string, unknown> {
     tags: form.tags.split(',').filter((tag) => tag.trim()),
     country: optional(form.country),
     languages: form.languages,
-    codec: sameStream ? r.codec : undefined,
-    bitrate: sameStream ? r.bitrate : undefined,
-    radioBrowserId: r?.radioBrowserId,
     color: form.color,
     nameColor: form.customNameColor ? form.nameColor : undefined,
   }
@@ -133,7 +114,7 @@ function submit() {
   errors.value = {}
   emit('save', {
     data: result.output,
-    playlistId: form.playlistId,
+    playlistId: props.playlistId,
     folderId: form.folderId || null,
   })
 }
@@ -152,32 +133,20 @@ function submit() {
       <span v-if="errors.streamUrl" class="error">{{ errors.streamUrl }}</span>
     </label>
     <ColorSwatches v-model="form.color" label="Couleur" :colors="appearance.radios" />
-    <div
-      v-if="(choosePlaylist && library.playlists.length > 1) || folders.length > 0"
-      class="columns"
-    >
-      <label v-if="choosePlaylist && library.playlists.length > 1" class="field">
-        Playlist
-        <select v-model="form.playlistId" @change="form.folderId = ''">
-          <option v-for="p in library.playlists" :key="p.id" :value="p.id">{{ p.name }}</option>
-        </select>
-      </label>
-      <label v-if="folders.length > 0" class="field">
-        Dossier
-        <select v-model="form.folderId">
-          <option value="">Aucun</option>
-          <option v-for="f in folders" :key="f.id" :value="f.id">{{ f.name }}</option>
-        </select>
-      </label>
-    </div>
+    <label v-if="folders.length > 0" class="field">
+      Dossier
+      <select v-model="form.folderId">
+        <option value="">Aucun</option>
+        <option v-for="f in folders" :key="f.id" :value="f.id">{{ f.name }}</option>
+      </select>
+    </label>
 
-    <component
-      :is="compact ? 'details' : 'div'"
+    <details
       class="more"
-      :open="compact ? detailsOpen : undefined"
+      :open="detailsOpen"
       @toggle="detailsOpen = ($event.target as HTMLDetailsElement).open"
     >
-      <summary v-if="compact">Plus de détails</summary>
+      <summary>Plus de détails</summary>
       <label class="field">
         Site de la radio
         <input v-model="form.homepage" type="url" placeholder="https://…" />
@@ -237,7 +206,7 @@ function submit() {
           />
         </label>
       </div>
-    </component>
+    </details>
     <slot />
   </form>
 </template>
